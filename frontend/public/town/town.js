@@ -911,6 +911,30 @@ function loop(){
 document.getElementById('overview').addEventListener('click',()=>fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,10,160)));
 document.getElementById('below').addEventListener('click',e=>{const b=e.currentTarget; const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); setBelow(on)});
 
+/* ===== Embedded in the home page (owner, 2026-12-08) =====
+   The home page shows this town in an iframe right under its headline. Two things differ there:
+   1. The first view stands further back, so the whole office building shows with the street, the tower and the bridge
+      around it; a narrow stage stands back more, so the building still fits.
+   2. The page keeps the scroll wheel: zoom wakes when the visitor clicks the model and sleeps when the pointer leaves it.
+      On a touch screen the model stays still until it is tapped, so a swipe over it scrolls the page; it sleeps again
+      when the visitor taps outside the town. */
+const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function embed(){
+  const canvas=renderer.domElement, hint=document.querySelector('.hint'), touch=matchMedia('(pointer: coarse)').matches;
+  const wake=on=>{
+    controls.enableZoom=on; if(touch) controls.enabled=on;
+    if(!hint) return;
+    if(touch){ hint.textContent='Tap the model to orbit and zoom'; hint.style.display=on?'none':'block'; hint.style.bottom='52px' }
+    else hint.textContent=(on?'Drag to orbit · scroll to zoom':'Drag to orbit · click, then scroll to zoom')+' · click a part';
+  };
+  wake(false);
+  canvas.addEventListener('pointerup',()=>wake(true));
+  canvas.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') wake(false) });
+  addEventListener('blur',()=>wake(false));
+  const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.2,Math.min(1.8,1/camera.aspect));
+  fly(new THREE.Vector3(...S.cam).sub(t).multiplyScalar(k).add(t),t);
+}
+
 render();
-if(window.THREE&&THREE.OrbitControls){ init(); select('bldg',null,true) } else { document.getElementById('fallback').hidden=false }
+if(window.THREE&&THREE.OrbitControls){ init(); select('bldg',null,true); if(embedded&&renderer&&controls) embed() } else { document.getElementById('fallback').hidden=false }
 

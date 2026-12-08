@@ -8,37 +8,68 @@
 // built, shows the check library (the 3D town, public/town/, general
 // engineering content from the public codes) and says who builds it.
 //
+// THE PAGE, TOP TO BOTTOM (owner, 2026-12-08):
+//   1. the headline and, right under it, the live 3D town, unchanged;
+//   2. the work on this site and where each part stands;
+//   3. one building in five views: the site, two structural sheets
+//      (StructuralSheets.jsx) and the checks and failure cards of its walls;
+//   4. the evaluation results and how the test tasks are built;
+//   5. how the review will work;
+//   6. the two talks, each with its cover, playing in the page;
+//   7. who builds it.
+// The small apps moved out of the header into one "More work" menu and the
+// footer, so the header carries the structural engineering sections only.
+//
+// Every engineering statement in the five views is the town's own content
+// (public/town/town.js): the geometry table of the office building, the parts
+// and their failure-card counts, and the checks and failure cards of
+// "Structural walls and core". When the town changes, change this with it.
+//
 // Loaded on its own by main.jsx, without the finance product's wallet
 // providers, so the home page carries none of that code.
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown, Maximize2, FileSearch, ListChecks, Calculator, Users, ShieldAlert, Linkedin, PlayCircle, BookOpen } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Maximize2, Linkedin } from 'lucide-react';
 import Brand from '../shell/Brand';
 import ThemeToggle from '../theme/ThemeToggle';
 import { updatePageMeta } from '../seoMeta';
 import { ENGINEERING_COPY } from '../siteCopy';
+import { SheetS101, SheetS201 } from './StructuralSheets';
 
 const LINKEDIN = 'https://www.linkedin.com/in/saba-azadegan-2974b622a/';
-// The owner's talk on YouTube (2026-10-26), embedded from youtube-nocookie.com (allowed in vercel.json frame-src).
-const VIDEO_ID = 'JYRgS2VCLQQ';
-const VIDEO_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
-// The micro1 Eval Hackathon walkthrough (2026-11-05). Plays in the page: the still from the video
-// is shown first, and the youtube-nocookie player replaces it on click.
-const HACKATHON_VIDEO_ID = 'IWcEG7c-mQU';
-const HACKATHON_VIDEO_URL = `https://www.youtube.com/watch?v=${HACKATHON_VIDEO_ID}`;
+const HARNESS = 'https://github.com/sabaazdn73/expert-eval-harness';
 
-const STEPS = [
-  { icon: FileSearch, title: 'Read the drawing set', text: 'Every sheet of the PDF, at full resolution: plans, sections, schedules and general notes, with the code edition of record taken from the notes, never assumed.' },
-  { icon: ListChecks, title: 'Run the checks for each member', text: 'One check module per member type, from the library in the town below: the governing clauses, the inputs each one needs, and what to ask for when an input is missing.' },
-  { icon: Calculator, title: 'Calculate in code, not in the model', text: 'Lap lengths, shear capacities and drift limits are computed by deterministic code. The model decides which provision applies; it does not do the arithmetic.' },
-  { icon: Users, title: 'Check it a second time, independently', text: 'A second reviewer that has not seen the first answer repeats the check. Where the two disagree, the finding is marked for the engineer.' },
-  { icon: ShieldAlert, title: 'The engineer decides', text: 'Disagreements, missing inputs and every life-safety finding go to an engineer first. The report cites each clause, its consequence and the fix. The engineer of record signs, not the agent.' },
+// The two talks. Each shows its cover first; the youtube-nocookie player
+// (allowed in vercel.json frame-src) replaces the cover on click, so nothing
+// is fetched from YouTube until the visitor asks for the video. The covers
+// are served from this site: talk-video.jpg is the talk's YouTube cover,
+// hackathon-video.jpg the opening slide of the walkthrough.
+const TALKS = [
+  {
+    key: 'talk', id: 'JYRgS2VCLQQ', cover: '/eval/talk-video.jpg',
+    coverAlt: 'Cover of the talk: a slide titled tnega.app showing the RC Code Town',
+    kind: 'Talk, 4 minutes', title: 'How AI is trained on structural engineering',
+    text: 'How a realistic engineering task is designed, how models attempt it and are graded against an answer key, and why a structural engineer who knows the governing codes has to stay in control of the loop.',
+  },
+  {
+    key: 'walkthrough', id: 'IWcEG7c-mQU', cover: '/eval/hackathon-video.jpg',
+    coverAlt: 'Opening slide of the Structural Review Eval walkthrough, with Saba Azadegan presenting',
+    kind: 'Walkthrough, under 5 minutes', title: 'Structural Review Eval: where frontier models sign off on unsafe engineering',
+    text: 'The six tasks, how each answer is graded against the expert key, the results, and why the models fail at choosing the governing rule rather than at the arithmetic.',
+  },
 ];
 
-// The owner's small apps, grouped in the header (owner, 2026-11-24): mini apps
-// are tools that run in the browser; mini dApps are the ones that work onchain.
-// Cross-Border was the team project of the University of Zurich summer school
-// that Saba led; TrustCycle is her IOTA hackathon app. Both live off this site.
+const NAV = [
+  ['#town', 'Code town'],
+  ['#eval', 'Evaluation'],
+  ['#how', 'Review pipeline'],
+  ['#talks', 'Talks'],
+];
+
+// The owner's small apps (owner, 2026-11-24): mini apps are tools that run in
+// the browser; mini dApps are the ones that work onchain. Cross-Border was the
+// team project of the University of Zurich summer school that Saba led;
+// TrustCycle is her IOTA hackathon app. Both live off this site.
 const APP_GROUPS = [
   { title: 'Mini apps', links: [
     { href: '/notebook/', label: 'Review notebook', note: 'evaluating frontier models on civil engineering' },
@@ -50,32 +81,57 @@ const APP_GROUPS = [
     { href: 'https://f2f-uzh.vercel.app', label: 'Cross-Border', note: 'fiat-to-fiat settlement, a summer school team project', external: true },
     { href: 'https://trustcycle.tech', label: 'TrustCycle', note: 'recommendation letters on IOTA', external: true },
   ] },
+  { title: 'Also here', links: [
+    { href: '/photography/', label: 'Photography', note: "Saba's photography portfolio" },
+  ] },
 ];
 
-// One header menu. A <details> element, so it opens with a click or the
-// keyboard without any script; the page closes it again on an outside click.
-function AppMenu({ group }) {
-  return (
-    <details className="app-menu relative">
-      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-1 hover:underline">
-        {group.title} <ChevronDown size={13} aria-hidden="true" />
-      </summary>
-      <div className="absolute right-0 top-full mt-3 z-30 w-[300px] rounded border border-line bg-page shadow-lg p-2 whitespace-normal">
-        {group.links.map((l) => (
-          <a
-            key={l.href}
-            href={l.href}
-            {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
-            className="block rounded px-3 py-2 hover:bg-inset"
-          >
-            <span className="inline-flex items-center gap-1 font-semibold">{l.label}{l.external && <ArrowUpRight size={12} aria-hidden="true" />}</span>
-            <span className="block text-[12px] font-normal text-muted leading-[17px]">{l.note}</span>
-          </a>
-        ))}
-      </div>
-    </details>
-  );
-}
+// The work on this site and where each part stands. tone: 'live' | 'plain' | 'dev'.
+const WORK = [
+  { name: 'Code town', status: 'Live', tone: 'live', href: '/town/', link: 'Open the town', newTab: true,
+    text: 'Six kinds of concrete structure at true scale. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 6 structure types, 16 member groups, 84 failure cards, 25 review scenarios.' },
+  { name: 'Structural Review Eval', status: 'Results published', tone: 'live', href: '#eval', link: 'See the results',
+    text: 'Six review tasks on US codes, written and keyed by a structural engineer, run on four frontier models in 42 trials.' },
+  { name: 'Task pipeline', status: 'Public, read only', tone: 'plain', href: '/eval/', link: 'Open the pipeline', newTab: true,
+    text: 'Nine stages for building a test task, with three human gates that cannot pass without a signature.' },
+  { name: 'Review notebook', status: 'Live', tone: 'live', href: '/notebook/', link: 'Read the notebook',
+    text: 'For civil engineers evaluating frontier models on structural review.' },
+  { name: 'BIM practice', status: 'Live', tone: 'live', href: '/bim/', link: 'Start practising',
+    text: 'A free structural BIM course with an automatic checker, so anyone can practise without paid software.' },
+  { name: 'Review agent', status: 'In development', tone: 'dev', href: LINKEDIN, link: 'Talk about a pilot', newTab: true,
+    text: 'Checks reinforced concrete drawings against the code of record and sends every life-safety finding to an engineer. It does not review drawings yet.' },
+];
+const TONE = { live: 'text-pos', plain: 'text-muted', dev: 'text-warn' };
+
+const VIEWS = [
+  ['Whole site', 'What is being reviewed?'],
+  ['Structural system', 'What carries the load?'],
+  ['Members', 'Which part is under review?'],
+  ['Checks', 'Which clause governs?'],
+  ['AI error risk', 'Where would a general model go wrong?'],
+];
+
+// The office building's parts in the town, with their failure-card counts (town.js, STRUCTURES.bldg.parts).
+const PARTS = [
+  ['footing', 'Footings and mat', 6], ['column', 'Columns', 5], ['beam', 'Beams and girders', 7],
+  ['oneway', 'One-way slabs', 4], ['flat', 'Transfer slab / flat plate', 4], ['joint', 'Beam-column joints', 4],
+  ['wall', 'Structural walls and core', 7], ['seismic', 'Lateral system and seismic analysis', 5], ['construction', 'Construction and QA', 6],
+];
+
+// Four of the eight critical checks of "Structural walls and core", keyed to the keynotes on sheet S-201.
+const CHECKS = [
+  ['18.10.3.1', 'Shear amplification Ve = Ωv ωv Vu in special walls', 'Wall panel, grids B to C'],
+  ['18.10.6.2', 'Boundary elements: need, height, thickness and drift capacity', 'Wall ends at columns B and C'],
+  ['18.10.2.3(c)', 'No lap splices in boundary regions at the critical section', 'Base of the wall'],
+  ['ASCE 7 12.10.2.1', 'Collector force with Ω0, largest of three cases', 'Beams on the wall line, each floor'],
+];
+
+// Three of the seven failure cards of "Structural walls and core": [cost, clause, error, result].
+const CARDS = [
+  ['Life safety', '18.10.3.1', 'Wall shear taken from the analysis with a fixed overstrength of 1.5, or with no amplification.', 'Design shear is underestimated; the wall can fail in shear before it yields in flexure.'],
+  ['Life safety', '18.10.6.2(b)', 'Special boundary elements checked for their height only. The wall thickness and drift-capacity checks, (ii) or (iii), are skipped.', 'A thin wall boundary buckles or crushes at the base under the design displacement, as seen in recent earthquakes.'],
+  ['Financial', '11.6', 'Minimum wall steel taken from a remembered ratio without checking bar size and fy.', 'Shrinkage cracking in exposed walls; repair and waterproofing costs.'],
+];
 
 const WHY = [
   ['The code edition changes the answer', 'Rules that changed between ACI 318-14 and 318-19, or between ASCE 7-10 and 7-16, are applied in their old form from memory.'],
@@ -83,9 +139,117 @@ const WHY = [
   ['Site inputs are assumed', 'Soil bearing, exposure class or seismic parameters that the documents do not give are filled in with a "typical" value instead of being asked for.'],
 ];
 
+// The micro1 Eval Hackathon results of 5 November 2026, as on the summary sheet
+// (public/eval/structural-review-eval.png): passes out of trials with the 95%
+// interval of the pass rate, in the shared sandbox and with the code library,
+// and the mean score in each.
+const MODELS = [
+  { name: 'Claude Sonnet 5.5', sandbox: [0, 12, '0–24'], library: [5, 12, '19–68'], score: [42, 63] },
+  { name: 'Claude Haiku 5.5', sandbox: [0, 12, '0–24'], library: [2, 12, '5–45'], score: [32, 55] },
+  { name: 'Gemini 4 Argon', sandbox: [0, 6, '0–39'], library: [3, 6, '19–81'], score: [38, 54] },
+  { name: 'Gemini 3.8 Flash', sandbox: [0, 12, '0–24'], library: [3, 12, '9–53'], score: [26, 35] },
+  { name: 'All four models', sandbox: [0, 42, '0–8'], library: [13, 42, '19–46'], score: [34, 51] },
+];
+
+const STEPS = [
+  { who: 'Agent', title: 'Read the drawing set', text: 'Every sheet of the PDF, at full resolution: plans, sections, schedules and general notes, with the code edition of record taken from the notes, never assumed.' },
+  { who: 'Agent', title: 'Run the checks for each member', text: 'One check module per member type, from the library in the town: the governing clauses, the inputs each one needs, and what to ask for when an input is missing.' },
+  { who: 'Code', title: 'Calculate in code, not in the model', text: 'Lap lengths, shear capacities and drift limits are computed by deterministic code. The model decides which provision applies; it does not do the arithmetic.' },
+  { who: 'Second reviewer', title: 'Check it a second time, independently', text: 'A second reviewer that has not seen the first answer repeats the check. Where the two disagree, the finding is marked for the engineer.' },
+  { who: 'Engineer', title: 'The engineer decides', text: 'Disagreements, missing inputs and every life-safety finding go to an engineer first. The report cites each clause, its consequence and the fix. The engineer of record signs, not the agent.' },
+];
+
+const H2 = 'text-[26px] leading-[32px] sm:text-[30px] sm:leading-[36px] font-semibold tracking-[-0.01em]';
+const LINK = 'inline-flex items-center gap-1.5 py-2.5 text-[14px] font-semibold underline underline-offset-4 decoration-line-strong hover:decoration-fg';
+const LABEL = 'text-[12px] font-semibold uppercase tracking-[0.12em] text-muted';
+
+// The header's one menu for everything that is not structural engineering.
+// A <details> element, so it opens with a click or the keyboard without any
+// script; the page closes it again on an outside click.
+function MoreWork({ align = 'right' }) {
+  return (
+    <details className="app-menu relative">
+      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-1 text-muted hover:text-fg hover:underline">
+        More work <ChevronDown size={13} aria-hidden="true" />
+      </summary>
+      <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full mt-3 z-30 w-[300px] max-w-[calc(100vw-2rem)] rounded border border-line bg-page shadow-lg p-2 whitespace-normal`}>
+        {APP_GROUPS.map((g) => (
+          <div key={g.title} className="py-1">
+            <p className="px-3 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{g.title}</p>
+            {g.links.map((l) => (
+              <a key={l.href} href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})} className="block rounded px-3 py-2 hover:bg-inset">
+                <span className="inline-flex items-center gap-1 font-semibold">{l.label}{l.external && <ArrowUpRight size={12} aria-hidden="true" />}</span>
+                <span className="block text-[12px] font-normal text-muted leading-[17px]">{l.note}</span>
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+// The town in the hero is a same-origin iframe, so the page can ask it for a
+// view (town.js: the "Whole site" button, and select(structure, part, move)).
+function showInTown(act) {
+  try {
+    const w = document.getElementById('town-frame')?.contentWindow;
+    if (w) act(w);
+  } catch (e) { /* the town has not loaded yet: the scroll below still takes the visitor to it */ }
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('town')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+}
+const showWholeSite = () => showInTown((w) => w.document.getElementById('overview')?.click());
+const showPart = (part) => showInTown((w) => { if (w.select) { w.select('bldg', null, true); w.select('bldg', part, false); } });
+
+function Talk({ talk, playing, onPlay }) {
+  return (
+    <article id={talk.key} className="scroll-mt-4 min-w-0">
+      <div className="rounded-lg border border-line overflow-hidden bg-black aspect-video">
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${talk.id}?rel=0&autoplay=1`}
+            title={`${talk.title}, by Saba Azadegan`}
+            className="block w-full h-full border-0"
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" onClick={onPlay} aria-label={`Play here: ${talk.title}`} className="group relative block w-full h-full cursor-pointer">
+            <img src={talk.cover} alt={talk.coverAlt} className="block w-full h-full object-cover" loading="lazy" />
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex items-center justify-center w-[68px] h-[68px] rounded-full bg-white text-black shadow-lg group-hover:scale-105 transition-transform">
+                <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5L23 14L9 23Z" fill="currentColor" /></svg>
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <p className="mt-4 text-[13px] text-muted">{talk.kind}</p>
+      <h3 className="mt-1 text-[19px] leading-[25px] font-semibold">{talk.title}</h3>
+      <p className="mt-2 text-[14px] leading-[22px] text-muted">{talk.text}</p>
+      <a href={`https://www.youtube.com/watch?v=${talk.id}`} target="_blank" rel="noreferrer" className={`${LINK} mt-1`}>
+        Open on YouTube <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    </article>
+  );
+}
+
+function Bar({ passed, trials, interval, strong }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="flex-1 h-2.5 rounded-sm bg-inset">
+        <div className={`h-2.5 rounded-sm ${strong ? 'bg-fg' : 'bg-line-strong'}`} style={{ width: `${Math.round((passed / trials) * 100)}%` }} />
+      </div>
+      <span className="shrink-0 w-[104px] font-mono text-[12px]">{passed}/{trials} [{interval}]</span>
+    </div>
+  );
+}
+
 export default function EngineeringHome() {
   useEffect(() => { updatePageMeta({ ...ENGINEERING_COPY, path: '/' }); }, []);
-  // Close an open header menu when the click lands outside it, and keep one open at a time.
+  // Close an open header menu when the click lands outside it.
   useEffect(() => {
     const onClick = (e) => {
       document.querySelectorAll('details.app-menu[open]').forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); });
@@ -93,257 +257,389 @@ export default function EngineeringHome() {
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
   }, []);
-  const [playWalkthrough, setPlayWalkthrough] = useState(false);
+  const [view, setView] = useState(0);
+  const [playing, setPlaying] = useState({});
+  const play = (key) => setPlaying((p) => ({ ...p, [key]: true }));
 
   return (
     <div className="min-h-screen bg-page text-fg">
       <header className="border-b border-line">
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-3">
           <a href="/" aria-label="Tnega home"><Brand markClassName="w-[32px] h-[32px]" wordClassName="text-[20px]" /></a>
-          <div className="flex items-center gap-6">
-            <nav aria-label="Site" className="hidden lg:flex items-center gap-6 text-[13px] font-semibold whitespace-nowrap">
-              <a href="#how" className="hover:underline">How it works</a>
-              <a href="#town" className="hover:underline">Code town</a>
-              <a href="#pipeline" className="hover:underline">Task pipeline</a>
-              <a href="#talk" className="hover:underline">Talk</a>
-              {APP_GROUPS.map((g) => <AppMenu key={g.title} group={g} />)}
-              <a href="/photography/" className="inline-flex items-center gap-1 hover:underline">Photography <ArrowRight size={13} aria-hidden="true" /></a>
+          <div className="flex items-center gap-5">
+            <nav aria-label="Site" className="hidden lg:flex items-center gap-6 text-[14px] font-semibold whitespace-nowrap">
+              {NAV.map(([href, label]) => <a key={href} href={href} className="hover:underline">{label}</a>)}
+              <MoreWork />
             </nav>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="hidden sm:inline-flex h-10 px-4 rounded border border-line-strong text-[13px] font-semibold items-center">Talk about a pilot</a>
             <ThemeToggle />
           </div>
         </div>
         {/* Phones and tablets: the links get their own row under the logo instead of squeezing beside it. */}
         <nav aria-label="Site" className="lg:hidden border-t border-line">
           <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold whitespace-nowrap">
-            <a href="#how" className="hidden md:inline hover:underline">How it works</a>
-            <a href="#town" className="hidden md:inline hover:underline">Code town</a>
-            <a href="#pipeline" className="hidden md:inline hover:underline">Task pipeline</a>
-            <a href="#talk" className="hidden md:inline hover:underline">Talk</a>
-            <a href="/photography/" className="hover:underline">Photography</a>
-          </div>
-          {/* The same two groups as the desktop menus, written out as labelled rows. */}
-          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-2.5 flex flex-col gap-1.5 text-[13px]">
-            {APP_GROUPS.map((g) => (
-              <p key={g.title} className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{g.title}</span>
-                {g.links.map((l) => (
-                  <a key={l.href} href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})} className="font-semibold hover:underline whitespace-nowrap">{l.label}</a>
-                ))}
-              </p>
-            ))}
+            {NAV.map(([href, label]) => <a key={href} href={href} className="hover:underline">{label}</a>)}
+            <MoreWork align="left" />
           </div>
         </nav>
       </header>
 
       <main>
-        <section className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-14 pb-12 sm:pt-20">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Structural engineering · in development</p>
-          <h1 className="mt-3 max-w-[820px] text-[34px] leading-[40px] sm:text-[48px] sm:leading-[54px] font-semibold tracking-[-0.02em] [text-wrap:balance]">
-            An AI reviewer for structural drawings that knows where AI goes wrong.
-          </h1>
-          <p className="mt-5 max-w-[680px] text-[16px] leading-[26px] text-muted">
-            Tnega is building an agent that checks reinforced concrete drawings against the code of record,
-            ACI 318-19 and ASCE 7-16, marks the provisions general AI models tend to misapply, and sends every
-            life-safety finding to an engineer before anything is approved.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#town" className="h-11 px-5 rounded bg-accent text-accent-fg text-[14px] font-semibold inline-flex items-center gap-2">
-              Explore the code town <ArrowRight size={15} aria-hidden="true" />
-            </a>
-            <a href="#talk" className="h-11 px-5 rounded border border-line-strong text-[14px] font-semibold inline-flex items-center gap-2">
-              <PlayCircle size={15} aria-hidden="true" /> Watch the talk
-            </a>
-            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="h-11 px-5 rounded border border-line-strong text-[14px] font-semibold inline-flex items-center gap-2">
-              <Linkedin size={15} aria-hidden="true" /> Talk to us about a pilot
-            </a>
-          </div>
-          <p className="mt-4 text-[12px] text-muted">The agent does not review drawings yet. This page shows what it is being built to check.</p>
-        </section>
-
-        <section id="talk" className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-12 scroll-mt-4">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-            <div className="rounded-lg border border-line overflow-hidden bg-black aspect-video">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?rel=0`}
-                title="How AI is trained on structural engineering, a talk by Saba Azadegan"
-                className="block w-full h-full border-0"
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+        <section className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14 items-end">
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Structural engineering · in development</p>
+              <h1 className="mt-3 text-[34px] leading-[40px] sm:text-[46px] sm:leading-[52px] font-semibold tracking-[-0.02em] [text-wrap:balance]">
+                An AI reviewer for structural drawings that knows where AI goes wrong.
+              </h1>
             </div>
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Talk · 4 minutes</p>
-              <h2 className="mt-2 text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">How AI is trained on structural engineering</h2>
-              <p className="mt-3 text-[14px] leading-[22px] text-muted">
-                How a realistic engineering task is designed, how models attempt it and are graded against an answer key,
-                and why a structural engineer who knows the governing codes has to stay in control of the loop.
+              <p className="text-[16px] leading-[26px] text-muted">
+                Tnega is building an agent that checks reinforced concrete drawings against the code of record,
+                ACI 318-19 and ASCE 7-16, marks the provisions general AI models tend to misapply, and sends every
+                life-safety finding to an engineer before anything is approved.
               </p>
-              <a href={VIDEO_URL} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold hover:underline">
-                <PlayCircle size={14} aria-hidden="true" /> Watch on YouTube
-              </a>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href="#walk" className="h-11 px-5 rounded bg-accent text-accent-fg text-[14px] font-semibold inline-flex items-center">Walk through one building</a>
+                <a href="#eval" className="h-11 px-5 rounded border border-line-strong text-[14px] font-semibold inline-flex items-center">See the evaluation results</a>
+              </div>
+              <p className="mt-4 text-[12px] text-muted">The agent does not review drawings yet. This page shows what it is being built to check.</p>
             </div>
           </div>
-        </section>
 
-        <section id="town" className="border-y border-line bg-surface scroll-mt-4">
-          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-10">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">The code town</h2>
-                <p className="mt-1 max-w-[720px] text-[14px] leading-[22px] text-muted">
-                  Six kinds of concrete structure and their members. Click one to see the governing provisions,
-                  the checks that matter, and where a general AI model is likely to go wrong, with what that error costs.
-                </p>
-              </div>
-              <a href="/town/" target="_blank" rel="noreferrer" className="text-[13px] font-semibold inline-flex items-center gap-1.5 hover:underline">
-                <Maximize2 size={14} aria-hidden="true" /> Open full screen
-              </a>
+          <div id="town" className="mt-8 scroll-mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <p className="text-[13px] text-muted">RC Code Town, live in 3D. Drag to orbit, click the model and scroll to zoom, click a part.</p>
+              <a href="/town/" target="_blank" rel="noreferrer" className={LINK}><Maximize2 size={14} aria-hidden="true" /> Open full screen</a>
             </div>
-            <div className="mt-5 rounded-lg border border-line overflow-hidden bg-page">
+            <div className="rounded-lg border border-line overflow-hidden bg-page">
               <iframe
+                id="town-frame"
                 src="/town/"
                 title="RC Code Town: an interactive 3D model of concrete structures and their code checks"
                 className="block w-full h-[1100px] md:h-[720px] border-0"
-                loading="lazy"
               />
             </div>
           </div>
         </section>
 
-        <section id="pipeline" className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-14 scroll-mt-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">How the test tasks are built</h2>
-              <p className="mt-1 max-w-[720px] text-[14px] leading-[22px] text-muted">
-                Before the agent is trusted, it is measured on expert-written tasks. Each task moves through nine stages;
-                the engineer signs the design basis and the final result, and checks one decisive point at every other stage.
-                Six tasks on the code town's parking structure and a mixed-use tower were submitted to the micro1 Eval
-                Hackathon on November 5, 2026: none of 42 trials by four frontier models passed, and 13 of 42 passed once
-                the models could look up the cited standards. Prompts, answer keys and traps stay private.
-              </p>
+        <section className="border-y border-line bg-surface">
+          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:gap-12">
+            <h2 className={H2}>The work, and where each part stands</h2>
+            <div className="border-t border-fg">
+              {WORK.map((w, i) => (
+                <div key={w.name} className={`grid gap-x-8 gap-y-2 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${i ? 'border-t border-line' : ''} ${i === WORK.length - 1 ? 'border-b' : ''}`}>
+                  <div>
+                    <h3 className="text-[19px] leading-[25px] font-semibold">{w.name}</h3>
+                    <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.1em] ${TONE[w.tone]}`}>{w.status}</p>
+                  </div>
+                  <div>
+                    <p className="text-[15px] leading-[23px] text-muted">{w.text}</p>
+                    <a href={w.href} {...(w.newTab ? { target: '_blank', rel: 'noreferrer' } : {})} className={LINK}>{w.link}{w.newTab && <ArrowUpRight size={14} aria-hidden="true" />}</a>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="flex flex-wrap gap-4">
-              <a href="/eval/" target="_blank" rel="noreferrer" className="text-[13px] font-semibold inline-flex items-center gap-1.5 hover:underline">
-                <ListChecks size={14} aria-hidden="true" /> Open the task pipeline
-              </a>
-              <a href="#walkthrough" onClick={() => setPlayWalkthrough(true)} className="text-[13px] font-semibold inline-flex items-center gap-1.5 hover:underline">
-                <PlayCircle size={14} aria-hidden="true" /> Watch the hackathon walkthrough
-              </a>
-              <a href="/notebook/" className="text-[13px] font-semibold inline-flex items-center gap-1.5 hover:underline">
-                <BookOpen size={14} aria-hidden="true" /> Read the review notebook
-              </a>
-            </div>
-          </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-2 items-start">
-            <div id="walkthrough" className="scroll-mt-4">
-              <div className="rounded-lg border border-line overflow-hidden bg-black aspect-video">
-                {playWalkthrough ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${HACKATHON_VIDEO_ID}?rel=0&autoplay=1`}
-                    title="Structural Review Eval walkthrough by Saba Azadegan"
-                    className="block w-full h-full border-0"
-                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                ) : (
-                  <button type="button" onClick={() => setPlayWalkthrough(true)} aria-label="Play the Structural Review Eval walkthrough" className="group relative block w-full h-full cursor-pointer">
-                    <img src="/eval/hackathon-video.jpg" alt="Opening slide of the Structural Review Eval walkthrough, with Saba Azadegan presenting" className="block w-full h-full object-cover" loading="lazy" />
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="rounded-full bg-black/70 text-white p-3 group-hover:bg-black/85"><PlayCircle size={34} aria-hidden="true" /></span>
-                    </span>
-                  </button>
-                )}
-              </div>
-              <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Walkthrough · under 5 minutes</p>
-              <h3 className="mt-2 text-[18px] leading-[24px] font-semibold">Structural Review Eval: where frontier models sign off on unsafe engineering</h3>
-              <p className="mt-2 text-[14px] leading-[22px] text-muted">
-                The six tasks, how each answer is graded against the expert key, the results, and why the models fail at
-                choosing the governing rule rather than at the arithmetic.
-              </p>
-              <a href={HACKATHON_VIDEO_URL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold hover:underline">
-                <PlayCircle size={14} aria-hidden="true" /> Watch on YouTube
-              </a>
-            </div>
-            <a href="/eval/structural-review-eval.png" target="_blank" rel="noreferrer" className="block rounded-lg border border-line overflow-hidden bg-white">
-              <img src="/eval/structural-review-eval.png" alt="Structural Review Eval summary: the six tasks with a drawing from each, and for each model the mean score and the pass rate in the shared sandbox and with the code library" className="block w-full h-auto" loading="lazy" />
-            </a>
-          </div>
-          <div className="mt-6 rounded-lg border border-line overflow-hidden bg-page">
-            <iframe
-              src="/eval/"
-              title="Task pipeline: where each expert evaluation task stands, where the engineer signs, and how the models score"
-              className="block w-full h-[900px] md:h-[760px] border-0"
-              loading="lazy"
-            />
           </div>
         </section>
 
-        <section id="how" className="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 scroll-mt-4">
-          <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">How the review will work</h2>
-          <p className="mt-1 max-w-[720px] text-[14px] leading-[22px] text-muted">
+        <section id="walk" className="max-w-[1180px] mx-auto px-4 sm:px-6 py-16 scroll-mt-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+            <div>
+              <h2 className={H2}>One building, five views</h2>
+              <p className="mt-2 max-w-[640px] text-[16px] leading-[25px] text-muted">Follow the 12-story office from the site down to the clause. Each view answers one question.</p>
+            </div>
+            <button type="button" onClick={showWholeSite} className={LINK}>See the whole site in the 3D town</button>
+          </div>
+
+          <div role="group" aria-label="Views of the building" className="mt-7 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {VIEWS.map(([title, question], i) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => setView(i)}
+                aria-pressed={view === i}
+                className={`text-left rounded px-4 py-3.5 border border-b-[3px] ${view === i ? 'bg-surface border-fg' : 'border-line-strong/50 hover:border-line-strong'}`}
+              >
+                <span className="block text-[12px] font-semibold text-muted">View {i + 1}</span>
+                <span className="block text-[16px] font-semibold">{title}</span>
+                <span className="block text-[14px] leading-[20px] text-muted">{question}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-7 rounded-lg border border-line bg-surface overflow-hidden">
+            {view === 0 && (
+              <div className="p-6 sm:p-7 grid gap-8 md:grid-cols-[minmax(0,470px)_minmax(0,1fr)] items-start">
+                <img src="/town/whole-site.jpg" alt="The whole RC Code Town in 3D, with the office building in green beside the other structures" className="block w-full h-auto rounded border border-line" loading="lazy" />
+                <div>
+                  <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">A 12-story cast-in-place office with retail at the ground floor.</h3>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">One of six kinds of structure in the town. Built from the FEMA P-751 design example and modelled at true scale, one unit to one foot.</p>
+                  <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
+                    {[['Stories', '12 above grade, 1 basement'], ['Roof height', '161 ft'], ['Plan', '212\'-6" by 102\'-6"'], ['Codes', 'ACI 318-19, ASCE 7-16, IBC 2021']].map(([k, v]) => (
+                      <div key={k}><dt className="text-[13px] text-muted">{k}</dt><dd className="text-[15px] font-semibold">{v}</dd></div>
+                    ))}
+                  </dl>
+                  <button type="button" onClick={showWholeSite} className={`${LINK} mt-3`}>Orbit the town in 3D</button>
+                </div>
+              </div>
+            )}
+
+            {view === 1 && <div className="p-4 sm:p-6 border-b border-line"><SheetS101 /></div>}
+            {view >= 2 && <div className="p-4 sm:p-6 border-b border-line"><SheetS201 /></div>}
+
+            {view === 1 && (
+              <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <div>
+                  <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">Special moment frames, shear walls on four grid lines, pan-joist floors and pile foundations.</h3>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Every critical member and construction stage gets its own checks.</p>
+                </div>
+                <dl className="border-t border-fg">
+                  {[
+                    ['Frames', 'Special moment frames. Beams 24 in. wide by 32 in. deep on grids A to D and 1 to 8; 36 columns, 30 by 30 in. at all levels.'],
+                    ['Walls', '16 in. panels between the B and C columns on grids 3, 4, 5 and 6.'],
+                    ['Floors', 'One-way pan joists spanning 30 ft north-south at 36 in. on center, 16 in. deep plus a 4 in. slab.'],
+                    ['Foundation', 'Pile caps on 2 by 2 groups of 22 in. piles, shown at corner and side columns.'],
+                  ].map(([k, v], i) => (
+                    <div key={k} className={`flex gap-4 py-3 ${i ? 'border-t border-line' : ''}`}>
+                      <dt className="shrink-0 w-[100px] text-[14px] text-muted">{k}</dt><dd className="text-[15px] leading-[23px]">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            {view === 2 && (
+              <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <div>
+                  <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">Pick the part under review.</h3>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Nine parts of this building have checks written, with 48 failure cards between them. Choosing a part highlights it in the 3D town and opens its checks. The sheet shows the walls.</p>
+                </div>
+                <div className="flex flex-wrap gap-2 content-start">
+                  {PARTS.map(([key, name, cards]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => showPart(key)}
+                      className={`h-11 px-3.5 rounded text-[14px] ${key === 'wall' ? 'border-2 border-[#C2410C] bg-[#C2410C]/10 font-semibold' : 'border border-line-strong hover:bg-inset'}`}
+                    >
+                      {name} <span className="text-muted">· {cards}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {view === 3 && (
+              <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <div>
+                  <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">From the clause to the drawing.</h3>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Each check is keyed to the place on the drawing where it applies and to the clause it comes from. The numbers match the keynotes on sheet S-201.</p>
+                  <p className="mt-3 text-[13px] leading-[20px] text-muted">Four of the eight critical checks written for structural walls and core. Clause numbers refer to ACI 318-19 unless another standard is named.</p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[540px] text-left text-[14px] leading-[21px]">
+                    <thead>
+                      <tr className={LABEL}>
+                        <th scope="col" className="py-2 pr-3 font-semibold">No.</th><th scope="col" className="py-2 pr-3 font-semibold">Clause</th>
+                        <th scope="col" className="py-2 pr-3 font-semibold">Check</th><th scope="col" className="py-2 font-semibold">On the drawing</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {CHECKS.map(([clause, check, where], i) => (
+                        <tr key={clause} className="border-t border-line align-top">
+                          <td className="py-3 pr-3 font-bold">{i + 1}</td><td className="py-3 pr-3 font-semibold whitespace-nowrap">{clause}</td>
+                          <td className="py-3 pr-3">{check}</td><td className="py-3 text-muted">{where}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {view === 4 && (
+              <div className="p-6 sm:p-8 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <div>
+                  <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">Where a general model goes wrong on this wall.</h3>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">A general AI model reads every page of a drawing set. Where it fails is in applying the code:</p>
+                  <ul className="mt-4 grid gap-3">
+                    {WHY.map(([t, d]) => (
+                      <li key={t}>
+                        <p className="text-[14px] font-semibold">{t}</p>
+                        <p className="text-[13px] leading-[20px] text-muted">{d}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="border-t border-fg">
+                    {CARDS.map(([cost, clause, error, result], i) => (
+                      <div key={clause} className={`py-3.5 ${i ? 'border-t border-line' : ''}`}>
+                        <p className={`text-[13px] font-bold ${cost === 'Life safety' ? 'text-neg' : 'text-warn'}`}>{cost} · {clause}</p>
+                        <p className="mt-1 text-[15px] leading-[23px]">{error}</p>
+                        <p className="mt-1 text-[14px] leading-[21px] text-muted">{result}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[13px] leading-[20px] text-muted">Three of the seven failure cards for structural walls and core: six are life safety, one is financial. Each names the clause, the likely error and what it costs, and every life-safety finding goes to an engineer first.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="eval" className="border-y border-line bg-surface scroll-mt-4">
+          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-16">
+            <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-end">
+              <div>
+                <p className={LABEL}>Structural Review Eval · micro1 Eval Hackathon, November 5, 2026</p>
+                <h2 className={`${H2} mt-2`}>No trial passed without the code text.</h2>
+                <p className="mt-2 text-[16px] leading-[25px] text-muted">
+                  Six review tasks on the code town's parking structure and a mixed-use tower, written and keyed by a structural
+                  engineer. Four frontier models, 42 trials in one shared sandbox, each answer scored item by item against the expert key.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-x-10">
+                <div>
+                  <p className="text-[36px] leading-[40px] sm:text-[40px] sm:leading-[44px] font-semibold tracking-[-0.02em]">0 of 42</p>
+                  <p className="mt-1 text-[14px] leading-[20px] text-muted">trials passed in the shared sandbox</p>
+                </div>
+                <div>
+                  <p className="text-[36px] leading-[40px] sm:text-[40px] sm:leading-[44px] font-semibold tracking-[-0.02em]">13 of 42</p>
+                  <p className="mt-1 text-[14px] leading-[20px] text-muted">passed once the models could look up the cited standards</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-[15px]">
+                <thead>
+                  <tr className={LABEL}>
+                    <th scope="col" className="pb-2.5 pr-4 font-semibold w-[22%]">Model</th>
+                    <th scope="col" className="pb-2.5 pr-4 font-semibold w-[30%]">Passed, shared sandbox</th>
+                    <th scope="col" className="pb-2.5 pr-4 font-semibold w-[30%]">Passed, with code library</th>
+                    <th scope="col" className="pb-2.5 font-semibold">Mean score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MODELS.map((m) => (
+                    <tr key={m.name} className="border-t border-line">
+                      <th scope="row" className="py-3.5 pr-4 font-semibold">{m.name}</th>
+                      <td className="py-3.5 pr-4"><Bar passed={m.sandbox[0]} trials={m.sandbox[1]} interval={m.sandbox[2]} /></td>
+                      <td className="py-3.5 pr-4"><Bar passed={m.library[0]} trials={m.library[1]} interval={m.library[2]} strong /></td>
+                      <td className="py-3.5 font-mono text-[12px]">{m.score[0]} to {m.score[1]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-7">
+              <p className="mr-auto text-[13px] leading-[20px] text-muted">Brackets give the 95% interval of the pass rate, in percent. Prompts, answer keys and traps stay private.</p>
+              <a href="#walkthrough" onClick={() => play('walkthrough')} className={LINK}>Watch the walkthrough</a>
+              <a href="/eval/structural-review-eval.png" target="_blank" rel="noreferrer" className={LINK}>The summary sheet <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href={HARNESS} target="_blank" rel="noreferrer" className={LINK}>The harness on GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
+            </div>
+
+            <div id="pipeline" className="mt-10 pt-8 border-t border-fg grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] scroll-mt-4">
+              <div>
+                <h3 className="text-[22px] leading-[28px] font-semibold">How the test tasks are built</h3>
+                <p className="mt-2 text-[15px] leading-[23px] text-muted">
+                  Before the agent is trusted, it is measured on expert-written tasks. Each task moves through nine stages.
+                  Stages 1, 2 and 9 are human gates that cannot pass without the engineer's signature. At every other stage
+                  the AI does the work and the engineer checks one decisive point.
+                </p>
+                <div className="flex flex-wrap gap-x-7">
+                  <a href="/eval/" target="_blank" rel="noreferrer" className={LINK}>Open the task pipeline <ArrowUpRight size={14} aria-hidden="true" /></a>
+                  <a href="/notebook/" className={LINK}>Read the review notebook</a>
+                </div>
+              </div>
+              <div>
+                <ol aria-label="Nine stages; stages 1, 2 and 9 are human gates" className="grid grid-cols-9 gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                    <li key={n} className={`h-14 rounded flex items-center justify-center font-semibold ${[1, 2, 9].includes(n) ? 'bg-accent text-accent-fg' : 'bg-inset'}`}>{n}</li>
+                  ))}
+                </ol>
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
+                  <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-sm bg-accent" />Human gate, signature needed</span>
+                  <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-sm bg-inset border border-line" />AI does it, the engineer checks one thing</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="max-w-[1180px] mx-auto px-4 sm:px-6 py-16 scroll-mt-4">
+          <h2 className={H2}>How the review will work</h2>
+          <p className="mt-2 max-w-[720px] text-[16px] leading-[25px] text-muted">
             One pipeline for every drawing set. The agent prepares the review; an engineer makes every decision that matters.
           </p>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="rounded-lg border border-line bg-surface p-4">
-                <div className="flex items-center gap-2 text-muted">
-                  <Icon size={18} aria-hidden="true" />
-                  <span className="text-[12px] font-semibold">{i + 1}</span>
-                </div>
-                <h3 className="mt-3 text-[15px] leading-[20px] font-semibold">{title}</h3>
-                <p className="mt-2 text-[13px] leading-[20px] text-muted">{text}</p>
-              </li>
-            ))}
+          <ol className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {STEPS.map(({ who, title, text }, i) => {
+              const last = i === STEPS.length - 1;
+              return (
+                <li key={title} className={`rounded-lg border p-5 ${last ? 'bg-accent text-accent-fg border-accent' : 'bg-surface border-line'}`}>
+                  <div className={`flex justify-between gap-2 text-[13px] ${last ? 'opacity-80' : 'text-muted'}`}><span>Step {i + 1}</span><span className="font-semibold">{who}</span></div>
+                  <h3 className="mt-2 text-[17px] leading-[22px] font-semibold">{title}</h3>
+                  <p className={`mt-2 text-[14px] leading-[21px] ${last ? 'opacity-80' : 'text-muted'}`}>{text}</p>
+                </li>
+              );
+            })}
           </ol>
         </section>
 
-        <section className="border-t border-line">
-          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 grid gap-10 lg:grid-cols-2">
-            <div>
-              <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">Why general models get it wrong</h2>
-              <p className="mt-1 text-[14px] leading-[22px] text-muted">
-                A general AI model reads every page of a drawing set. Where it fails is in applying the code.
-              </p>
-              <ul className="mt-6 grid gap-4">
-                {WHY.map(([t, d]) => (
-                  <li key={t} className="border-l-2 border-line-strong pl-4">
-                    <p className="text-[15px] font-semibold">{t}</p>
-                    <p className="mt-1 text-[13px] leading-[20px] text-muted">{d}</p>
-                  </li>
-                ))}
-              </ul>
+        <section id="talks" className="border-y border-line bg-surface scroll-mt-4">
+          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-16">
+            <h2 className={H2}>Two short talks</h2>
+            <div className="mt-7 grid gap-8 md:grid-cols-2">
+              {TALKS.map((t) => <Talk key={t.key} talk={t} playing={!!playing[t.key]} onPlay={() => play(t.key)} />)}
             </div>
-            <div>
-              <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.01em]">Who builds it</h2>
-              <p className="mt-4 text-[14px] leading-[22px]">
-                Saba Azadegan, a structural engineer (MSc Structural Engineering) who works in AI training for civil
-                and structural engineering: writing expert-level engineering problems and judging how AI models answer them.
-              </p>
-              <a href={LINKEDIN} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold hover:underline">
-                <Linkedin size={14} aria-hidden="true" /> Saba on LinkedIn
+          </div>
+        </section>
+
+        <section className="max-w-[1180px] mx-auto px-4 sm:px-6 py-16 grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <div>
+            <h2 className={H2}>Who builds it</h2>
+            <p className="mt-2 text-[16px] leading-[25px] text-muted">Built to be checked by an engineer.</p>
+          </div>
+          <div>
+            <p className="text-[17px] leading-[27px]">
+              Saba Azadegan is an independent researcher and developer with an MSc in Structural Engineering. She writes
+              expert-level structural review tasks and judges how AI models answer them.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href={LINKEDIN} target="_blank" rel="noreferrer" className="h-11 px-5 rounded bg-accent text-accent-fg text-[14px] font-semibold inline-flex items-center gap-2">
+                <Linkedin size={15} aria-hidden="true" /> Talk about a pilot
               </a>
+              <a href={LINKEDIN} target="_blank" rel="noreferrer" className={LINK}>Saba on LinkedIn <ArrowUpRight size={14} aria-hidden="true" /></a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-[12px] text-muted">
-          <p>
-            Mini apps: the <a href="/notebook/" className="font-semibold text-fg hover:underline">review notebook</a> for civil
-            engineers evaluating frontier models; <a href="/bim/" className="font-semibold text-fg hover:underline">BIM practice</a>, a free structural BIM
-            course with an automatic checker; <a href="/hava/" className="font-semibold text-fg hover:underline">Hava</a>, a sketchpad you draw
-            on in the air with your hands while you explain an idea (<a href="https://www.youtube.com/watch?v=C0T4-EIfYHc" target="_blank" rel="noopener" className="hover:underline">watch the demo</a>).
-            Mini dApps: <a href="/finance" className="font-semibold text-fg hover:underline">Tnega Finance</a>,
-            tokenized stocks and what each one really costs to buy; <a href="https://f2f-uzh.vercel.app" target="_blank" rel="noopener" className="font-semibold text-fg hover:underline">Cross-Border</a>,
-            fiat-to-fiat settlement, a team project from the University of Zurich summer school; <a href="https://trustcycle.tech" target="_blank" rel="noopener" className="font-semibold text-fg hover:underline">TrustCycle</a>,
-            recommendation letters on IOTA. And Saba's{' '}
-            <a href="/photography/" className="font-semibold text-fg hover:underline">photography portfolio</a>.
-          </p>
-          <p>
+      <footer className="border-t border-line bg-surface">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-10 flex flex-wrap gap-x-14 gap-y-7 text-[14px]">
+          <div className="mr-auto"><Brand markClassName="w-[28px] h-[28px]" wordClassName="text-[18px]" /></div>
+          {APP_GROUPS.map((g) => (
+            <div key={g.title}>
+              <p className={LABEL}>{g.title}</p>
+              <ul className="mt-1">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})} className="inline-flex items-center gap-1 py-1.5 hover:underline">
+                      {l.label}{l.external && <ArrowUpRight size={12} aria-hidden="true" />}
+                    </a>
+                  </li>
+                ))}
+                {g.title === 'Mini apps' && (
+                  <li><a href="https://www.youtube.com/watch?v=C0T4-EIfYHc" target="_blank" rel="noopener" className="inline-flex items-center gap-1 py-1.5 text-muted hover:underline">Hava demo video <ArrowUpRight size={12} aria-hidden="true" /></a></li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-line">
+          <p className="max-w-[1180px] mx-auto px-4 sm:px-6 py-5 text-[12px] text-muted">
             <a href="/finance/privacy" className="hover:underline">Privacy</a>
             <span aria-hidden="true"> · </span>
             ACI 318 and ASCE 7 are standards of their publishers; clause numbers only, no code text.
