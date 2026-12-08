@@ -1041,6 +1041,8 @@ document.getElementById('below').addEventListener('click',e=>{const b=e.currentT
       On a touch screen the model stays still until it is tapped, so a swipe over it scrolls the page; it sleeps again
       when the visitor taps outside the town. */
 const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+/* inside the home page the link back to it is not needed */
+if(embedded) document.documentElement.classList.add('embedded');
 let sleep=null;
 /* the home page's first view of the office building, standing back so the street and the neighbours show */
 function homeView(){
