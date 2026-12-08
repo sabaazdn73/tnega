@@ -1030,7 +1030,7 @@ function loop(){
   if(tags&&tags.visible){ const far=camera.position.distanceTo(controls.target)>900; for(const t of TAGS) t.visible=far }
   renderer.render(scene,camera);
 }
-document.getElementById('overview').addEventListener('click',()=>fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,50,160)));
+document.getElementById('overview').addEventListener('click',()=>siteView());
 document.getElementById('below').addEventListener('click',e=>{const b=e.currentTarget; const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); setBelow(on)});
 
 /* ===== Embedded in the home page (owner, 2026-12-08) =====
@@ -1045,7 +1045,17 @@ const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})
 if(embedded) document.documentElement.classList.add('embedded');
 let sleep=null;
 /* the home page's first view of the office building, standing back so the street and the neighbours show */
+/* The whole site in view. The view is set for a wide screen; on a narrow or tall stage (a phone) the camera stands
+   further back along the same line, so all six structures still fit across the frame. */
+const SITE_POS=[-560,430,760], SITE_TGT=[110,50,160];
+function siteView(back=1){
+  const t=new THREE.Vector3(...SITE_TGT), k=back*Math.max(1,Math.pow(1.45/camera.aspect,0.9));
+  fly(new THREE.Vector3(...SITE_POS).sub(t).multiplyScalar(k).add(t),t);
+}
+const narrowStage=()=>camera.aspect<1.05;
+/* first view inside the home page: the office building on a wide stage, the whole site on a phone */
 function homeView(){
+  if(narrowStage()) return siteView();
   const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.45,Math.min(2,1.45/camera.aspect));
   fly(new THREE.Vector3(...S.cam).sub(t).multiplyScalar(k).add(t),t);
 }
@@ -1054,7 +1064,7 @@ function embed(){
   const wake=on=>{
     controls.enableZoom=on; if(touch) controls.enabled=on;
     if(!hint) return;
-    if(touch){ hint.textContent='Tap the model to orbit and zoom'; hint.style.display=on?'none':'block'; hint.style.bottom='52px' }
+    if(touch){ const L=document.getElementById('legend'); hint.textContent='Tap the model to orbit and zoom'; hint.style.display=on?'none':'block'; hint.style.bottom=((L?L.offsetHeight:38)+22)+'px' }
     else hint.textContent=(on?'Drag to orbit · scroll to zoom':'Drag to orbit · click, then scroll to zoom')+' · click a part';
   };
   wake(false); sleep=()=>wake(false);
@@ -1073,7 +1083,7 @@ function setIntro(on){
   const go=()=>{
     root.classList.toggle('intro',on); introTheme=on; applySiteTheme(); applyTheme();
     resize(); controls.autoRotate=on&&!reduce; controls.autoRotateSpeed=0.45; if(tags) tags.visible=!on;
-    if(on){ controls.enabled=false; fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,10,160)) }
+    if(on){ controls.enabled=false; siteView(narrowStage()?1.05:0.97) }
     else { controls.enabled=true; if(sleep) sleep(); select('bldg',null,false); homeView() }
   };
   if(on||!was||reduce){ go(); return true }
@@ -1095,5 +1105,5 @@ function introFacts(){
 }
 
 render();
-if(window.THREE&&THREE.OrbitControls){ init(); select('bldg',null,true); if(embedded&&renderer&&controls) embed() } else { document.getElementById('fallback').hidden=false }
+if(window.THREE&&THREE.OrbitControls){ init(); select('bldg',null,true); if(embedded&&renderer&&controls) embed(); else if(renderer&&narrowStage()) siteView() } else { document.getElementById('fallback').hidden=false }
 

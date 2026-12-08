@@ -103,6 +103,22 @@ const WORK = [
 ];
 const TONE = { live: 'text-pos', plain: 'text-muted', dev: 'text-warn' };
 
+// What happens on this site, in order. Step 4 files every error by the stage of a project where it happens
+// (STAGES), and step 5 hands that record to the review agent.
+const HOW = [
+  { title: 'Model the structure', status: 'Live', tone: 'live',
+    text: 'Six kinds of concrete structure at true scale. Each member links to the provisions that govern it and the errors already found there.' },
+  { title: 'Write the tests', status: 'Live', tone: 'live',
+    text: 'A structural engineer writes review tasks from realistic project documents, each with an answer key checked against the code text.' },
+  { title: 'Run the models', status: 'Live', tone: 'live',
+    text: 'Current models answer every task several times. Each answer is scored item by item against the key, and the results are published.' },
+  { title: 'File each error by project stage', status: 'In progress', tone: 'dev',
+    text: 'Every error is filed under the stage of a project where it happens, with a source anyone can open. An error without a source is marked as not yet sourced.' },
+  { title: 'Give the record to the agent', status: 'Planned', tone: 'plain',
+    text: 'The review agent looks the record up through an internal MCP server: for any stage, what to check, where models usually go wrong, and the source. Life-safety findings still go to an engineer.' },
+];
+const STAGES = ['Code provisions', 'Design of each member', 'Foundations and retaining structures', 'Quantity takeoff and cost', 'Construction on site', 'Site safety', 'Assessment of existing structures'];
+
 const VIEWS = [
   ['Whole site', 'What is being reviewed?'],
   ['Structural system', 'What carries the load?'],
@@ -388,14 +404,17 @@ export default function EngineeringHome() {
           aria-modal="true"
           aria-label="Introduction to Tnega"
           className={`fixed inset-0 z-[61] text-white transition-opacity duration-500 ${intro === 'leaving' ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-          style={{ background: 'linear-gradient(100deg, rgba(8,13,20,.9) 0%, rgba(8,13,20,.6) 45%, rgba(8,13,20,.16) 100%)' }}
         >
-          <div className="h-full max-w-[1180px] mx-auto px-5 sm:px-8 py-7 sm:py-9 flex flex-col">
-            <p className="text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
-            <div className="my-auto grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
+          {/* Phones: dark at the top and bottom where the text sits, clear in the middle so the whole site shows.
+              Wider screens: dark on the left where the text sits, clear on the right. */}
+          <div aria-hidden="true" className="absolute inset-0 sm:hidden" style={{ background: 'linear-gradient(180deg, rgba(8,13,20,.93) 0%, rgba(8,13,20,.78) 27%, rgba(8,13,20,.06) 44%, rgba(8,13,20,.06) 58%, rgba(8,13,20,.82) 74%, rgba(8,13,20,.95) 100%)' }} />
+          <div aria-hidden="true" className="absolute inset-0 hidden sm:block" style={{ background: 'linear-gradient(100deg, rgba(8,13,20,.9) 0%, rgba(8,13,20,.6) 45%, rgba(8,13,20,.16) 100%)' }} />
+          <div className="relative h-full max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-6 sm:py-9 flex flex-col">
+            <p className="text-[17px] sm:text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
+            <div className="flex-1 flex flex-col justify-between pt-2 pb-4 sm:flex-none sm:my-auto sm:py-0 sm:grid gap-x-12 sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
               <div>
-                <p className="text-[15px] leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings, in development. It starts from six kinds of concrete structure, modelled in 3D:</p>
-                <ul className="mt-4">
+                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings, in development. It starts from six kinds of concrete structure, modelled in 3D:</p>
+                <ul className="mt-2 sm:mt-4">
                   {INTRO_LIST.map(([key, name]) => (
                     <li key={key}>
                       <button
@@ -404,7 +423,7 @@ export default function EngineeringHome() {
                         onFocus={() => choose(key)}
                         onClick={() => choose(key)}
                         aria-pressed={pick === key}
-                        className={`block text-left py-[3px] text-[23px] leading-[30px] sm:text-[33px] sm:leading-[42px] font-semibold tracking-[-0.015em] transition-colors ${pick === key ? 'text-white' : 'text-white/50 hover:text-white'}`}
+                        className={`block text-left py-[2px] sm:py-[3px] text-[16px] leading-[21px] sm:text-[33px] sm:leading-[42px] font-semibold tracking-[-0.01em] sm:tracking-[-0.015em] transition-colors ${pick === key ? 'text-white' : 'text-white/55 hover:text-white'}`}
                       >
                         {name}
                       </button>
@@ -412,14 +431,14 @@ export default function EngineeringHome() {
                   ))}
                 </ul>
               </div>
-              <div aria-live="polite" className="lg:pb-1 min-h-[132px]">
-                <p className="text-[52px] leading-[56px] sm:text-[68px] sm:leading-[70px] font-semibold tracking-[-0.02em] tabular-nums">{factNumber}</p>
-                <p className="mt-2 text-[15px] leading-[23px] text-white/80 max-w-[330px]">{factText}</p>
+              <div aria-live="polite" className="lg:pb-1 min-h-[104px] sm:min-h-[132px]">
+                <p className="text-[38px] leading-[42px] sm:text-[68px] sm:leading-[70px] font-semibold tracking-[-0.02em] tabular-nums">{factNumber}</p>
+                <p className="mt-1.5 sm:mt-2 text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/80 max-w-[330px]">{factText}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <button ref={enter} type="button" onClick={leave} className="h-12 px-6 rounded bg-white text-black text-[15px] font-semibold">Enter the site</button>
-              <span className="text-[13px] text-white/65">or scroll down. You will see this intro once.</span>
+              <button ref={enter} type="button" onClick={leave} className="h-11 sm:h-12 px-6 rounded bg-white text-black text-[15px] font-semibold">Enter the site</button>
+              <span className="text-[12px] sm:text-[13px] text-white/65">or scroll down. You will see this intro once.</span>
             </div>
           </div>
         </div>
@@ -465,6 +484,36 @@ export default function EngineeringHome() {
                 onLoad={() => setTownReady(true)}
                 className={`block w-full border-0 ${introOpen ? 'h-full' : 'h-[1100px] md:h-[720px]'}`}
               />
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-16 scroll-mt-4">
+          <div className="border-t border-fg pt-8">
+            <h2 className={H2}>How it works</h2>
+            <p className="mt-2 max-w-[720px] text-[16px] leading-[25px] text-muted">
+              Tnega turns a structural engineer's review into tests, runs AI models on them, and keeps a sourced record of where they go wrong. The town above is the map of that record.
+            </p>
+            <ol className="mt-7 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-5">
+              {HOW.map(({ title, status, tone, text }, i) => (
+                <li key={title} className={`border-t-2 pt-3 ${tone === 'live' ? 'border-fg' : 'border-line-strong'}`}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[13px] text-muted tabular-nums">{i + 1}</span>
+                    <span className={`text-[11.5px] font-semibold uppercase tracking-[0.1em] ${TONE[tone]}`}>{status}</span>
+                  </div>
+                  <h3 className="mt-1.5 text-[17px] leading-[22px] font-semibold">{title}</h3>
+                  <p className="mt-2 text-[14px] leading-[21px] text-muted">{text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-9 rounded-lg border border-line bg-surface p-5 sm:p-6">
+              <h3 className="text-[15px] leading-[21px] font-semibold">The stages of a project in the record (step 4)</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {STAGES.map((st) => <li key={st} className="rounded border border-line-strong bg-page px-3 py-1.5 text-[14px] leading-[20px]">{st}</li>)}
+              </ul>
+              <p className="mt-4 max-w-[760px] text-[14px] leading-[21px] text-muted">
+                What has to be checked at each stage comes from codes, standards and public guides, each cited. Where models go wrong comes only from tests run here, never from a model's memory.
+              </p>
             </div>
           </div>
         </section>

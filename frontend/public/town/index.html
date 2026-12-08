@@ -106,7 +106,7 @@ ol.plan{margin:0;padding-left:18px;display:grid;gap:3px}
 .src{width:100%;border-collapse:collapse;font-size:12.5px}.src td{border-top:1px solid var(--line);padding:5px 6px 5px 0;vertical-align:top}.src td:first-child{font-weight:600;white-space:nowrap;padding-right:8px}.src td:last-child{font:500 11px var(--f-mono);color:var(--accent)}.srcref{font-size:12.5px;color:var(--muted);margin:0 0 6px}
 .fallback[hidden]{display:none}
 /* the home page's intro shows the model alone, full screen */
-.intro .hud,.intro .legend,.intro .hint,.intro aside{display:none}
+.intro .hud,.intro .legend,.intro aside{display:none}.intro .hint{display:none!important}
 .tight .hint{display:none}
 .intro .app{grid-template-columns:1fr;grid-template-rows:1fr;height:100%;min-height:0}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
@@ -115,6 +115,17 @@ ol.plan{margin:0;padding-left:18px;display:grid;gap:3px}
   aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
   .hint{display:none}
   .legend{font-size:11px;gap:4px 10px;padding:6px 9px}
+}
+/* phones: a smaller title box and legend, so the model keeps most of the stage */
+@media (max-width:560px){
+  .hud{left:10px;right:10px;top:10px;gap:6px}
+  .brand{padding:6px 10px 7px}
+  .brand h1{font-size:17px}
+  .brand p{display:none}
+  .brand .home{font-size:12px;margin-bottom:1px}
+  .hud .chip.tool{font-size:12px;padding:4px 9px}
+  .legend{left:10px;bottom:10px;max-width:calc(100% - 20px);font-size:10.5px;gap:3px 9px;padding:5px 8px}
+  .legend .sw{width:9px;height:9px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
