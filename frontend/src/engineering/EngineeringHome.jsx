@@ -28,7 +28,7 @@
 // Loaded on its own by main.jsx, without the finance product's wallet
 // providers, so the home page carries none of that code.
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Maximize2, Linkedin } from 'lucide-react';
 import Brand from '../shell/Brand';
 import ThemeToggle from '../theme/ThemeToggle';
@@ -247,8 +247,106 @@ function Bar({ passed, trials, interval, strong }) {
   );
 }
 
+// The one-time intro: the town full screen behind the six kinds of structure. It shows on a visitor's first visit
+// to the home page in this browser, and never to a visitor who arrives on a link to a section, who asks the system
+// for reduced motion, or whose browser cannot remember that it was shown. The footer has a link to see it again.
+const INTRO_KEY = 'tnega-intro';
+const INTRO_LIST = [
+  ['bldg', 'Commercial and office building'], ['res', 'Residential tower'], ['park', 'Public parking structure'],
+  ['wall', 'Foundations, basements and retaining walls'], ['bridge', 'Bridge condition assessment'], ['mixed', 'Mixed-use podium building'],
+];
+const INTRO_EASE = 'cubic-bezier(.2,.7,.2,1)';
+function wantsIntro() {
+  try {
+    if (window.location.hash) return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return window.localStorage.getItem(INTRO_KEY) !== 'seen';
+  } catch (e) { return false; }
+}
+const townWindow = () => document.getElementById('town-frame')?.contentWindow;
+// What the town has written for one structure, counted by the town itself (town.js, introFacts).
+function introFact(f) {
+  if (!f) return ['', ''];
+  if (f.cards) return [f.cards, `failure cards written, across ${f.parts} parts of the structure`];
+  if (f.tasks) return [f.tasks, 'expert review tasks written on this structure'];
+  return [f.checks, 'critical checks listed. The failure cards are planned.'];
+}
+
 export default function EngineeringHome() {
   useEffect(() => { updatePageMeta({ ...ENGINEERING_COPY, path: '/' }); }, []);
+  const [intro, setIntro] = useState(() => (wantsIntro() ? 'on' : 'off'));
+  const [townReady, setTownReady] = useState(false);
+  const [facts, setFacts] = useState(null);
+  const [pick, setPick] = useState(null);
+  const [box, setBox] = useState(null);
+  const slot = useRef(null);
+  const enter = useRef(null);
+  const introShown = useRef(false);
+  const introOpen = intro !== 'off';
+  const leave = () => {
+    const r = slot.current?.getBoundingClientRect();
+    setBox(r ? { top: r.top, left: r.left, width: r.width, height: r.height } : null);
+    setIntro((v) => (v === 'on' ? 'leaving' : v));
+  };
+  const replay = () => { window.scrollTo(0, 0); setPick(null); setBox(null); setIntro('on'); };
+  const choose = (key) => {
+    setPick(key);
+    try { townWindow()?.select?.(key, null, true); } catch (e) { /* the town is not ready yet */ }
+  };
+  // While the intro is up: remember it was shown, hold the page still, and leave on Escape, a scroll or a swipe up.
+  useEffect(() => {
+    if (!introOpen) return undefined;
+    introShown.current = true;
+    try { window.localStorage.setItem(INTRO_KEY, 'seen'); } catch (e) { /* shown this once only */ }
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    enter.current?.focus();
+    let startY = null;
+    const onKey = (e) => { if (['Escape', 'ArrowDown', 'PageDown'].includes(e.key)) leave(); };
+    const onWheel = (e) => { if (e.deltaY > 0) leave(); };
+    const onStart = (e) => { startY = e.touches[0]?.clientY ?? null; };
+    const onEnd = (e) => { if (startY !== null && startY - (e.changedTouches[0]?.clientY ?? startY) > 50) leave(); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      root.style.overflow = before;
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, [introOpen]);
+  // Tell the town: full-screen intro on, or back to its place in the page.
+  useEffect(() => {
+    if (!townReady || !introShown.current) return;
+    let w = null;
+    try { w = townWindow(); } catch (e) { w = null; }
+    if (intro === 'on') {
+      if (!w?.setIntro || !w.setIntro(true)) { setIntro('off'); return; }
+      setFacts(w.introFacts());
+    }
+    if (intro === 'off') w?.setIntro?.(false);
+  }, [intro, townReady]);
+  useEffect(() => {
+    if (intro !== 'leaving') return undefined;
+    const t = setTimeout(() => setIntro('off'), 850);
+    return () => clearTimeout(t);
+  }, [intro]);
+  const introStyle = !introOpen ? undefined : {
+    position: 'fixed', zIndex: 60,
+    ...(intro === 'leaving' && box
+      ? { top: box.top, left: box.left, width: box.width, height: box.height, borderRadius: 8 }
+      : { top: 0, left: 0, width: '100vw', height: '100dvh', borderRadius: 0 }),
+    transition: ['top', 'left', 'width', 'height', 'border-radius'].map((k) => `${k} .8s ${INTRO_EASE}`).join(', '),
+  };
+  const allModels = MODELS[MODELS.length - 1];
+  const [factNumber, factText] = pick
+    ? introFact(facts?.[pick])
+    : [`${allModels.sandbox[0]} of ${allModels.sandbox[1]}`, 'trials passed without the code text, across four models. micro1 Eval Hackathon, November 5, 2026.'];
   // Close an open header menu when the click lands outside it.
   useEffect(() => {
     const onClick = (e) => {
@@ -284,6 +382,49 @@ export default function EngineeringHome() {
         </nav>
       </header>
 
+      {introOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Introduction to Tnega"
+          className={`fixed inset-0 z-[61] text-white transition-opacity duration-500 ${intro === 'leaving' ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+          style={{ background: 'linear-gradient(100deg, rgba(8,13,20,.9) 0%, rgba(8,13,20,.6) 45%, rgba(8,13,20,.16) 100%)' }}
+        >
+          <div className="h-full max-w-[1180px] mx-auto px-5 sm:px-8 py-7 sm:py-9 flex flex-col">
+            <p className="text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
+            <div className="my-auto grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
+              <div>
+                <p className="text-[15px] leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings, in development. It starts from six kinds of concrete structure, modelled in 3D:</p>
+                <ul className="mt-4">
+                  {INTRO_LIST.map(([key, name]) => (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => choose(key)}
+                        onFocus={() => choose(key)}
+                        onClick={() => choose(key)}
+                        aria-pressed={pick === key}
+                        className={`block text-left py-[3px] text-[23px] leading-[30px] sm:text-[33px] sm:leading-[42px] font-semibold tracking-[-0.015em] transition-colors ${pick === key ? 'text-white' : 'text-white/50 hover:text-white'}`}
+                      >
+                        {name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div aria-live="polite" className="lg:pb-1 min-h-[132px]">
+                <p className="text-[52px] leading-[56px] sm:text-[68px] sm:leading-[70px] font-semibold tracking-[-0.02em] tabular-nums">{factNumber}</p>
+                <p className="mt-2 text-[15px] leading-[23px] text-white/80 max-w-[330px]">{factText}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button ref={enter} type="button" onClick={leave} className="h-12 px-6 rounded bg-white text-black text-[15px] font-semibold">Enter the site</button>
+              <span className="text-[13px] text-white/65">or scroll down. You will see this intro once.</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main>
         <section className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14 items-end">
@@ -312,12 +453,14 @@ export default function EngineeringHome() {
               <p className="text-[13px] text-muted">RC Code Town, live in 3D. Drag to orbit, click the model and scroll to zoom, click a part.</p>
               <a href="/town/" target="_blank" rel="noreferrer" className={LINK}><Maximize2 size={14} aria-hidden="true" /> Open full screen</a>
             </div>
-            <div className="rounded-lg border border-line overflow-hidden bg-page">
+            {introOpen && <div ref={slot} aria-hidden="true" className="h-[1100px] md:h-[720px]" />}
+            <div className={`overflow-hidden bg-page ${introOpen ? '' : 'rounded-lg border border-line'}`} style={introStyle}>
               <iframe
                 id="town-frame"
                 src="/town/"
                 title="RC Code Town: an interactive 3D model of concrete structures and their code checks"
-                className="block w-full h-[1100px] md:h-[720px] border-0"
+                onLoad={() => setTownReady(true)}
+                className={`block w-full border-0 ${introOpen ? 'h-full' : 'h-[1100px] md:h-[720px]'}`}
               />
             </div>
           </div>
@@ -371,7 +514,7 @@ export default function EngineeringHome() {
           <div className="mt-7 rounded-lg border border-line bg-surface overflow-hidden">
             {view === 0 && (
               <div className="p-6 sm:p-7 grid gap-8 md:grid-cols-[minmax(0,470px)_minmax(0,1fr)] items-start">
-                <img src="/town/whole-site.jpg" alt="The whole RC Code Town in 3D, with the office building in green beside the other structures" className="block w-full h-auto rounded border border-line" loading="lazy" />
+                <img src="/town/whole-site.jpg" alt="The whole RC Code Town in 3D on a gridded site sheet: columns in blue, beams in blue-green, walls and cores in red, each structure with its name tag" className="block w-full h-auto rounded border border-line" loading="lazy" />
                 <div>
                   <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">A 12-story cast-in-place office with retail at the ground floor.</h3>
                   <p className="mt-3 text-[15px] leading-[24px] text-muted">One of six kinds of structure in the town. Built from the FEMA P-751 design example and modelled at true scale, one unit to one foot.</p>
@@ -643,6 +786,8 @@ export default function EngineeringHome() {
         <div className="border-t border-line">
           <p className="max-w-[1180px] mx-auto px-4 sm:px-6 py-5 text-[12px] text-muted">
             <a href="/finance/privacy" className="hover:underline">Privacy</a>
+            <span aria-hidden="true"> · </span>
+            <button type="button" onClick={replay} className="hover:underline">Replay intro</button>
             <span aria-hidden="true"> · </span>
             ACI 318 and ASCE 7 are standards of their publishers; clause numbers only, no code text.
           </p>

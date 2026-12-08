@@ -1,8 +1,11 @@
-/* Follows the site's theme setting (theme/ThemeProvider.jsx, same origin). */
+/* Follows the site's theme setting (theme/ThemeProvider.jsx, same origin). While the home page's intro is open the town
+   shows its dark sheet, whatever the setting (see setIntro). */
+let introTheme=false, applySiteTheme=()=>{};
 (function(){
   const apply=()=>{let v='system';try{v=localStorage.getItem('tnega_theme')||'system'}catch(e){}
+    if(introTheme) v='dark';
     if(v==='dark'||v==='light') document.documentElement.setAttribute('data-theme',v); else document.documentElement.removeAttribute('data-theme');};
-  apply(); addEventListener('storage',e=>{if(e.key==='tnega_theme') apply()});
+  applySiteTheme=apply; apply(); addEventListener('storage',e=>{if(e.key==='tnega_theme') apply()});
 })();
 
 /* ---------------- Content ---------------- */
@@ -152,7 +155,7 @@ const TRAPS = {
 const SEVTXT={life:"Life safety",money:"Financial",both:"Life safety and financial"};
 const sevRank=s=>s==='life'||s==='both'?2:s==='money'?1:0;
 const partSev=k=>{const L=TRAPS[k]||[];const r=Math.max(0,...L.map(t=>sevRank(t.sev)));return r===2?'life':r===1?'money':'none'};
-let mode='status';
+let mode='type';
 
 const STRUCTURES = {
   bldg:{name:"Commercial and office building",status:"prog",phase:"Structure type 1 · checks written",
@@ -252,7 +255,7 @@ function header(){
   return `<div class="eyebrow">The check library</div>
   <div class="stats" style="margin-top:4px"><span><b>${Object.keys(STRUCTURES).length}</b> structure types</span><span><b>${parts}</b> member groups</span><span><b>${cards}</b> failure cards</span><span><b>${sc}</b> review scenarios</span></div>
   <div class="chips">${chips}</div>
-  <div class="mode" role="group" aria-label="Color the model by"><button data-mode="status" aria-pressed="${mode==='status'}">Coverage</button><button data-mode="risk" aria-pressed="${mode==='risk'}">AI error risk</button></div><hr>`;
+  <div class="mode" role="group" aria-label="Color the model by"><button data-mode="type" aria-pressed="${mode==='type'}">Member type</button><button data-mode="status" aria-pressed="${mode==='status'}">Coverage</button><button data-mode="risk" aria-pressed="${mode==='risk'}">AI error risk</button></div><hr>`;
 }
 const SKEY={park:'park',wall:'wall2',bridge:'bridge'};
 function trapCards(list){
@@ -264,7 +267,9 @@ function sourcesBox(k){const M=MODEL_SOURCES[k]; if(!M) return ''; return `<p cl
 function protocolBox(){return `<div class="protocol"><div class="eyebrow">Execution supervisor · standing rules</div><ol>${PROTOCOL.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`}
 function legend(){
   const L=document.getElementById('legend'); if(!L) return;
-  L.innerHTML = mode==='status'
+  L.innerHTML = mode==='type'
+   ? KINDS.map(([k,n])=>`<span><i class="sw" style="background:var(--m-${k})"></i>${n}</span>`).join('')
+   : mode==='status'
    ? `<span><i class="sw" style="background:var(--done)"></i>Checks written</span><span><i class="sw" style="background:var(--prog)"></i>In progress</span><span><i class="sw" style="background:var(--plan)"></i>Planned</span>`
    : `<span><i class="sw" style="background:var(--life)"></i>AI error can cost lives</span><span><i class="sw" style="background:var(--money)"></i>AI error costs money</span>`;
 }
@@ -389,7 +394,9 @@ const MODEL_SOURCES = {
       ["Lanes","12.0 ft","AASHTO LRFD 3.6.1.1.1"],
       ["Pavement markings","broken lines 10 ft / 30 ft gaps, 4 in. wide; yellow left edge on one-way roadways","MUTCD 2009 (rev. 2012) 3A.06, 3B.06"],
       ["Sidewalks","4.0 ft (minimum pedestrian access route)","PROWAG R302.3 (2013 SNPRM text; 2023 final rule to confirm)"],
-      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks are display choices, not from a source",""]]}
+      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks are display choices, not from a source",""],
+      ["Ground grid","lines every 20 ft, heavier every 100 ft: a scale aid, not a survey grid",""],
+      ["Colors and line work","member-type colors, edge lines and name tags are display choices; the grid marks at the office building (A to D, 1 to 8) follow its source","FEMA P-751 (2009) Ch. 7"]]}
 };
 
 /* ---------------- 3D scene (v4: true scale, 1 unit = 1 ft; every dimension from MODEL_SOURCES) ---------------- */
@@ -409,8 +416,8 @@ function init(){
   controls=new THREE.OrbitControls(camera,canvas);
   controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=8; controls.maxDistance=2600;
   controls.target.set(110,10,160);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x77776a,0.55));
-  const sun=new THREE.DirectionalLight(0xffffff,0.72); sun.position.set(-300,600,-200); sun.castShadow=true;
+  scene.add(new THREE.HemisphereLight(0xf3f6fa,0x8a8474,0.56));
+  const sun=new THREE.DirectionalLight(0xfff7ea,0.6); sun.position.set(-300,600,-200); sun.castShadow=true;
   sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:50,far:1600});
   sun.target.position.set(60,0,150); scene.add(sun.target); scene.add(sun);
   build(); applyTheme(); resize();
@@ -422,41 +429,74 @@ function init(){
 function resize(){
   const r=renderer.domElement.parentElement.getBoundingClientRect();
   renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(r.height,1); camera.updateProjectionMatrix();
+  /* name tags keep one size on screen; on a narrow stage they shrink so they still fit */
+  const k=Math.max(.6,Math.min(1,camera.aspect/1.25)); LABELS.forEach(l=>{ if(l.fixed){ l.k=k; l.fit() } });
 }
 /* members whose top sits flush with the slab or deck they support (beams, joints, transfer girders, the transfer slab zone)
    are pushed slightly back in depth, so the slab's face wins where the two are coplanar instead of the two flickering */
 const FLUSH_BELOW=new Set(['beam','joint','xfer','flat']);
-function mat(key){ if(!matCache[key]){ const o={roughness:.85,metalness:0}; if(FLUSH_BELOW.has(key)) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}); matCache[key]=new THREE.MeshStandardMaterial(o); } return matCache[key]; }
+/* Member type of each material, for the "Member type" colors. A key may name its type after a dot ('park.col'): the part
+   before the dot is the member group or structure (coverage, risk and selection follow it), the part after is the type. */
+const KINDS=[['col','Columns'],['beam','Beams and girders'],['slab','Slabs and decks'],['wall','Walls and cores'],['fdn','Foundations'],['xfer','Transfer girders'],['guard','Guards']];
+const KIND={footing:'fdn',rmat:'fdn',column:'col',joint:'col',beam:'beam',retail:'beam',xfer:'xfer',oneway:'slab',flat:'slab',rslab:'slab',rcant:'slab',pgdeck:'slab',wall:'wall',rshear:'wall',rwall:'wall',construction:'guard',park:'slab',bridge:'slab'};
+const baseOf=k=>k.split('.')[0], kindOf=k=>k.split('.')[1]||KIND[k];
+/* faces sit a little behind their own edge lines; flush members a little further (see above) */
+function mat(key){ if(!matCache[key]){ const b=baseOf(key), o={roughness:.85,metalness:0};
+  if(FLUSH_BELOW.has(b)) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3});
+  else if(b in KIND) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  matCache[key]=new THREE.MeshStandardMaterial(o); } return matCache[key]; }
 function tagMesh(m,tag,below){ m.castShadow=true; m.receiveShadow=true; if(tag){m.userData=tag; pickables.push(m)} if(below) belowGrade.push(m); scene.add(m); return m; }
+/* Edge lines: every structural member is outlined, as on a drawing. Thin secondary pieces (joists, rails) are left out
+   so the lines stay readable. All edges go into one buffer, built once at the end of build(). */
+const INK=[], _c=new Float32Array(24), _v=new THREE.Vector3();
+const BOX_E=[0,1,1,3,3,2,2,0,4,5,5,7,7,6,6,4,0,4,1,5,2,6,3,7];
+const inked=k=>{const b=baseOf(k); return (b in KIND)&&kindOf(k)!=='guard'};
+function inkBox(M,w,h,d){
+  const a=[w,h,d].sort((p,q)=>p-q); if(a[0]<0.75&&a[1]<1.5) return;
+  for(let i=0;i<8;i++){ _v.set(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5).applyMatrix4(M); _c[i*3]=_v.x; _c[i*3+1]=_v.y; _c[i*3+2]=_v.z }
+  for(const i of BOX_E) INK.push(_c[i*3],_c[i*3+1],_c[i*3+2]);
+}
+function inkGeo(g,M){ const e=new THREE.EdgesGeometry(g,25), p=e.attributes.position;
+  for(let i=0;i<p.count;i++){ _v.fromBufferAttribute(p,i); if(M) _v.applyMatrix4(M); INK.push(_v.x,_v.y,_v.z) } e.dispose(); }
+function inkMesh(m){ m.updateMatrix(); inkGeo(m.geometry,m.matrix) }
+function inkCyl(M,seg){ for(const y of [-.5,.5]) for(let i=0;i<seg;i++) for(const j of [i,i+1]){ const a=j/seg*Math.PI*2; _v.set(.5*Math.cos(a),y,.5*Math.sin(a)).applyMatrix4(M); INK.push(_v.x,_v.y,_v.z) } }
+let inkLines=null;
+function buildInk(){
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(INK,3));
+  inkLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({transparent:true,opacity:.5})); scene.add(inkLines);
+}
 /* single box: x,z = centre in plan, y0 = bottom; ry = rotation about vertical (rad) */
+const _o=new THREE.Object3D();
 function box(w,h,d,x,y0,z,mkey,tag,ry=0,below=false){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(mkey)); m.position.set(x,y0+h/2,z); m.rotation.y=ry; return tagMesh(m,tag,below);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(mkey)); m.position.set(x,y0+h/2,z); m.rotation.y=ry;
+  if(inked(mkey)){ _o.position.copy(m.position); _o.rotation.set(0,ry,0); _o.scale.set(w,h,d); _o.updateMatrix(); inkBox(_o.matrix,w,h,d) }
+  return tagMesh(m,tag,below);
 }
 /* many boxes in one instanced mesh: items {x,yc,z,w,h,d,ry,rx} (yc = centre) */
-const _o=new THREE.Object3D();
 function boxes(items,mkey,tag,below=false){
   if(!items.length) return null;
-  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(mkey),items.length);
-  items.forEach((b,i)=>{_o.position.set(b.x,b.yc,b.z); _o.rotation.set(b.rx||0,b.ry||0,0); _o.scale.set(b.w,b.h,b.d); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix)});
+  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(mkey),items.length), ink=inked(mkey);
+  items.forEach((b,i)=>{_o.position.set(b.x,b.yc,b.z); _o.rotation.set(b.rx||0,b.ry||0,0); _o.scale.set(b.w,b.h,b.d); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(ink) inkBox(_o.matrix,b.w,b.h,b.d)});
   return tagMesh(m,tag,below);
 }
 function cyls(items,mkey,tag,below=false,seg=24){
   if(!items.length) return null;
-  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5,0.5,1,seg),mat(mkey),items.length);
-  items.forEach((c,i)=>{_o.position.set(c.x,c.yc,c.z); _o.rotation.set(c.rx||0,0,c.rz||0); _o.scale.set(c.dia,c.h,c.dia); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix)});
+  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5,0.5,1,seg),mat(mkey),items.length), ink=inked(mkey);
+  items.forEach((c,i)=>{_o.position.set(c.x,c.yc,c.z); _o.rotation.set(c.rx||0,0,c.rz||0); _o.scale.set(c.dia,c.h,c.dia); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(ink) inkCyl(_o.matrix,seg)});
   return tagMesh(m,tag,below);
 }
 /* plan polygon slab: pts [[x,z]...] world, top at yTop, thickness t */
 function slab(pts,yTop,t,mkey,tag){
   const s=new THREE.Shape(); pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));
   const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false}); g.rotateX(-Math.PI/2); g.translate(0,yTop-t,0);
+  if(inked(mkey)) inkGeo(g);
   return tagMesh(new THREE.Mesh(g,mat(mkey)),tag);
 }
 /* profile (s,y) extruded along a horizontal axis: profile in local (s = along axis 'u', y up), width w across, centred at (x,z), axis angle ang */
 function profileExtrude(prof,w,x,z,ang,mkey,tag,below=false){
   const s=new THREE.Shape(); prof.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
   const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}); g.translate(0,0,-w/2);
-  const m=new THREE.Mesh(g,mat(mkey)); m.position.set(x,0,z); m.rotation.y=ang; return tagMesh(m,tag,below);
+  const m=new THREE.Mesh(g,mat(mkey)); m.position.set(x,0,z); m.rotation.y=ang; if(inked(mkey)) inkMesh(m); return tagMesh(m,tag,below);
 }
 const T=(s,p)=>({s,p});
 
@@ -468,13 +508,24 @@ function groundY(z){
   if(z>VAL.zToeS) return -(VAL.zTopS-z)/2;
   return VAL.floor;
 }
+/* the ground is a drawing sheet: one 100 ft tile (the plane is 1800 x 1500 ft), lines every 20 ft, heavier on the 100 ft lines */
+let sheet=null;
+function paintSheet(){
+  const S=512, c=sheet.image, g=c.getContext('2d'); c.width=c.height=S;
+  g.fillStyle=css('--ground'); g.fillRect(0,0,S,S);
+  g.strokeStyle=css('--grid'); g.lineWidth=2; g.beginPath();
+  for(let i=1;i<5;i++){const q=i*S/5; g.moveTo(q,0); g.lineTo(q,S); g.moveTo(0,q); g.lineTo(S,q)} g.stroke();
+  g.strokeStyle=css('--gridMajor'); g.lineWidth=6; g.strokeRect(0,0,S,S);
+  sheet.needsUpdate=true;
+}
 function buildTerrain(){
   const g=new THREE.PlaneGeometry(1800,1500,90,300); g.rotateX(-Math.PI/2); g.translate(80,0,150);
   const p=g.attributes.position; const col=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const y=groundY(p.getZ(i)); p.setY(i,y); const f=y===0?1:(y<=VAL.floor+0.01?0.9:0.8); col.set([f,f*0.97,f*0.9],i*3)}
+  for(let i=0;i<p.count;i++){const y=groundY(p.getZ(i)); p.setY(i,y); const f=y===0?1:(y<=VAL.floor+0.01?0.93:0.84); col.set([f,f,f],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeVertexNormals();
   /* the ground is pushed back in depth so the faces that sit exactly on it (ground-floor slabs, beams and joints at EL 0) never flicker against it */
-  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));
+  sheet=new THREE.CanvasTexture(document.createElement('canvas')); sheet.wrapS=sheet.wrapT=THREE.RepeatWrapping; sheet.repeat.set(18,15); sheet.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sheet,roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:6}));
   terrain.receiveShadow=true; scene.add(terrain);
 }
 function strip(x0,x1,z0,z1,mkey,y=0.03){const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),mat(mkey));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
@@ -525,6 +576,7 @@ function build(){
   buildRetainingWall();
   buildMixed();
   buildPeople(); buildCars();
+  buildInk(); buildTags(); buildGridMarks();
 }
 
 /* ===== Streets: AASHTO LRFD 3.6.1.1.1 / design lanes 12.0 ft; N-S street = bridge roadway 52'-0" (6 ft left shoulder, 3 x 12 ft, 10 ft right shoulder, FHWA NHI-04-043 DS 2.1); sidewalks 4.0 ft (PROWAG R302.3 min.) ===== */
@@ -615,7 +667,7 @@ function buildResidential(){
     cb.push({x:X(cx0+lx+gap/2),yc:y-14*IN,z:Z(cy0+Hh-t/2),w:gap,h:28*IN,d:t});
     cb.push({x:X(cx0+t/2),yc:y-14*IN,z:Z(cy0+ly+gap/2),w:t,h:28*IN,d:gap});
     cb.push({x:X(cx0+W-t/2),yc:y-14*IN,z:Z(cy0+ly+gap/2),w:t,h:28*IN,d:gap});}
-  boxes(wl,'rshear',{...Rt,p:'rshear'}); boxes(cb,'rshear',{...Rt,p:'rshear'});
+  boxes(wl,'rshear',{...Rt,p:'rshear'}); boxes(cb,'rshear.beam',{...Rt,p:'rshear'});
   const R=234.25; for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length]; guardrail(a[0],a[1],b[0],b[1],R,{...Rt,p:'construction'})}
   [[60,20],[100,60],[30,40]].forEach(([x,y],i)=>person(X(x),R,Z(y),i%2?'f':'m'));
   [[40,1],[44,1],[100,93],[104,93]].forEach(([x,y],i)=>person(X(x),0,Z(y),i%2?'m':'f'));
@@ -686,8 +738,9 @@ function buildGarage(){
   /* below grade: P1 slab on grade 6 in. at EL 87'-0", perimeter basement walls W-B1 to the L1 deck (S-101) */
   below.push({x:X(62),yc:P1-0.25,z:Z(135),w:124,h:0.5,d:270});
   [[X(-0.5),Z(135),1,270],[X(124.5),Z(135),1,270],[X(62),Z(-0.5),126,1],[X(62),Z(270.5),126,1]].forEach(([x,z,w,d])=>below.push({x,yc:(P1+LV[0])/2,z,w,h:LV[0]-P1,d}));
-  boxes(cols,'park',Pk); boxes(slabs,'park',Pk); boxes(ramps,'park',Pk); boxes(drops,'park',Pk); boxes(walls,'park',Pk);
-  boxes(cores,'park',Pk); boxes(stair,'park',Pk); boxes(panels,'park',Pk); boxes(sky,'park',Pk); boxes(below,'park',Pk,true);
+  boxes(cols,'park.col',Pk); boxes(slabs,'park',Pk); boxes(ramps,'park',Pk); boxes(drops,'park',Pk); boxes(walls,'park',Pk);
+  boxes(cores,'park.wall',Pk); boxes(stair,'park',Pk); boxes(panels,'park',Pk); boxes(sky,'park.beam',Pk);
+  boxes(below.slice(0,1),'park',Pk,true); boxes(below.slice(1),'park.wall',Pk,true);
   /* office building at the far end of the skybridge: by others, not modeled (outline only) */
   const ob=new THREE.Mesh(new THREE.BoxGeometry(2,40,26),new THREE.MeshStandardMaterial({color:0x8a8f96,transparent:true,opacity:0.18,depthWrite:false}));
   ob.position.set(X(193),20,Z(yB)); scene.add(ob);
@@ -721,36 +774,36 @@ function buildBridge(){
   });
   /* intermediate diaphragms at midspan, 10 in. x 50 in. */
   for(let i=0;i<5;i++){const xm=(gX[i]+gX[i+1])/2; [(BR.zN+BR.zP)/2,(BR.zP+BR.zS)/2].forEach(zm=>dia.push({x:xm,yc:gTop-50*IN/2,z:zLine(zm,xm),w:9+8/12-8*IN,h:50*IN,d:10*IN}))}
-  boxes(gdr,'bridge',Br); boxes(dia,'bridge',Br);
+  boxes(gdr,'bridge.beam',Br); boxes(dia,'bridge.beam',Br);
   /* deck 8 in. (overhang 9 in.), out-to-out 55'-4 1/2", skewed ends at the abutment back faces */
   const dz=(x)=>(x-BR.x)*tan, xa=BR.x-half, xb=BR.x+half, zA=BR.zN-1.5, zB=BR.zS+1.5;
   slab([[xa,zA+dz(xa)],[xb,zA+dz(xb)],[xb,zB+dz(xb)],[xa,zB+dz(xa)]],deckTop,deckT,'bridge',Br);
   /* Type F parapets, 42 in. high, 1'-8 1/4" base (profile simplified to a taper) */
   [xa,xb].forEach((xe,i)=>{const s=i?-1:1, bw=20.25*IN; const prof=[[0,0],[bw,0],[bw*0.55,42*IN],[0,42*IN]].map(p=>[p[0]*s,p[1]]);
     const L=zB-zA; const sh=new THREE.Shape(); prof.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-    const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false}); const m=new THREE.Mesh(g,mat('bridge')); m.position.set(xe,deckTop,zA+dz(xe)); tagMesh(m,Br);});
+    const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false}); const m=new THREE.Mesh(g,mat('bridge')); m.position.set(xe,deckTop,zA+dz(xe)); inkMesh(m); tagMesh(m,Br);});
   /* lane lines: 52 ft roadway, 6 ft left shoulder (east), 3 x 12 ft lanes, 10 ft right shoulder (west) */
   [[78,'lineW',1],[90,'lineW',0],[102,'lineW',0],[114,'lineY',1]].forEach(([x,mk,solid])=>{const z0=zA+dz(x)+2,z1=zB+dz(x)-2; solid?solidZ(x,z0,z1,mk,deckTop+0.02):dashedZ(x,z0,z1,mk,deckTop+0.02)});
   /* pier: 4 columns 3'-6" dia at 14'-1" along the skew, 18 ft tall; cap 4 ft x 4 ft, 58'-11 1/8" long, tapering to 2 ft; footings 12 x 12 x 3 ft */
   const ux=Math.cos(BR.sk), uz=Math.sin(BR.sk), capL=58+11.125/12, ext=21.125+1.75;
   const prof=[[-capL/2,capTop-2],[-ext,capTop-capD],[ext,capTop-capD],[capL/2,capTop-2],[capL/2,capTop],[-capL/2,capTop]];
-  profileExtrude(prof,4,BR.x,BR.zP,-BR.sk,'bridge',Br);
+  profileExtrude(prof,4,BR.x,BR.zP,-BR.sk,'bridge.beam',Br);
   const pc=[],pf=[],pads=[];
   [-21.125,-7.0417,7.0417,21.125].forEach(s=>{const x=BR.x+s*ux, z=BR.zP+s*uz;
     pc.push({x,yc:ftgTop+colH/2,z,dia:3.5,h:colH}); pf.push({x,yc:ftgTop-1.5,z,w:12,h:3,d:12,ry:-BR.sk});});
-  cyls(pc,'bridge',Br); boxes(pf,'footing',Br,true);
+  cyls(pc,'bridge.col',Br); boxes(pf,'footing',Br,true);
   /* elastomeric bearings at the pier, 7.5 in. x 24 in. x 1.86 in., 2 per girder line */
   gX.forEach(x=>[-0.4,0.4].forEach(o=>pads.push({x,yc:capTop+brg/2,z:zLine(BR.zP,x)+o,w:24*IN,h:brg,d:7.5*IN})));
-  boxes(pads,'bridge',Br);
+  boxes(pads,'bridge.beam',Br);
   /* integral abutments: 3 ft thick, 10'-3 3/4" high, 58.93 ft along the skew; U-wingwalls 15 ft long, 20.25 in. thick, 10.31 ft to 2 ft; approach slab 25 ft x 1'-6" */
   const abH=10+3.75/12, abL=58.93;
   [[BR.zN,-1],[BR.zS,1]].forEach(([z0,dir])=>{
-    box(abL,abH,3,BR.x,deckTop-abH,z0,'bridge',Br,-BR.sk);
+    box(abL,abH,3,BR.x,deckTop-abH,z0,'bridge.wall',Br,-BR.sk);
     [xa+20.25*IN/2,xb-20.25*IN/2].forEach(xw=>{const zb=z0+dz(xw)+dir*1.5;
       const prof=[[0,deckTop],[15,deckTop],[15,deckTop-2],[0,deckTop-abH]];
       const sh=new THREE.Shape(); prof.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
       const g=new THREE.ExtrudeGeometry(sh,{depth:20.25*IN,bevelEnabled:false}); g.translate(0,0,-20.25*IN/2);
-      const m=new THREE.Mesh(g,mat('bridge')); m.position.set(xw,0,zb); m.rotation.y=dir>0?-Math.PI/2:Math.PI/2; tagMesh(m,Br);});
+      const m=new THREE.Mesh(g,mat('bridge.wall')); m.position.set(xw,0,zb); m.rotation.y=dir>0?-Math.PI/2:Math.PI/2; inkMesh(m); tagMesh(m,Br);});
     const zs=z0+dir*(1.5+12.5); box(55.34,1.5,25,BR.x,deckTop-1.5-0.02,zs,'bridge',Br);
   });
   /* HL-93 design truck (AASHTO LRFD 3.6.1.2.2): axles 14 ft + 14 ft (min.), gage 6 ft; tires 20 in. x 10 in. */
@@ -765,7 +818,7 @@ function buildRetainingWall(){
   const Rw=T('wall'), x0=-40, L=46.875, xc=x0+L/2, yF=VAL.floor, zFace=362;
   /* footing 10'-3" wide x 2'-6" thick: toe 2'-9" (south), stem 3'-6", heel 4'-0" (north, retained side) */
   const toe=2.75, stem=3.5, heel=4, ft=2.5;
-  box(L,ft,toe+stem+heel,xc,yF-ft,zFace+toe-(toe+stem+heel)/2,'rwall',Rw,0,true);
+  box(L,ft,toe+stem+heel,xc,yF-ft,zFace+toe-(toe+stem+heel)/2,'rwall.fdn',Rw,0,true);
   box(L,15,stem,xc,yF,zFace-stem/2,'rwall',Rw);
   box(L,7,1.25,xc,yF+15,zFace-stem+1.25/2,'rwall',Rw);
   /* retained fill to the top of the wall, 22 ft above the footing (gamma = 120 pcf, Ka = 0.3 in the example) */
@@ -806,7 +859,7 @@ function buildMixed(){
   [-22,-11].forEach(y=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(rl,GS,13.4),mat('pgdeck'));
     m.position.set(X(105),y+5.5-GS/2,Z(112.7)); m.rotation.z=-ra; tagMesh(m,tg('pgdeck'),true); });
   /* basement walls 14 in. (assumed), P2 to grade */
-  const bw=14*IN; boxes([bx(-bw/2,bw/2,-E,120+E,-22.5,22.5),bx(210-bw/2,210+bw/2,-E,120+E,-22.5,22.5),bx(-E,210+E,-bw/2,bw/2,-22.5,22.5),bx(-E,210+E,120-bw/2,120+bw/2,-22.5,22.5)],'pgdeck',tg('pgdeck'),true);
+  const bw=14*IN; boxes([bx(-bw/2,bw/2,-E,120+E,-22.5,22.5),bx(210-bw/2,210+bw/2,-E,120+E,-22.5,22.5),bx(-E,210+E,-bw/2,bw/2,-22.5,22.5),bx(-E,210+E,120-bw/2,120+bw/2,-22.5,22.5)],'pgdeck.wall',tg('pgdeck'),true);
   /* stalls 9 x 18 ft, 3 per 30 ft bay, rows 26-44, 44-62 (62 ft module with aisle 62-88) and 88-106; end bays are turning aisles */
   const stl=[]; [-22,-11].forEach((y,k)=>{ [[26,44,34.5],[44,62,53.5],[88,106,96.5]].forEach(([z0,z1,zc],r)=>{
     for(let b=1;b<=5;b++) for(let i=0;i<3;i++){ const xs=B*b+1.5+9*i, xc=xs+4.5; if(inCore(xc,zc,1)) continue;
@@ -861,21 +914,72 @@ function buildMixed(){
 function applyTheme(){
   if(!renderer) return;
   const bg=new THREE.Color(css('--bg')); scene.background=bg; scene.fog=new THREE.Fog(bg,1400,3600);
-  const st=k=>({done:css('--done'),prog:css('--prog'),plan:css('--concrete')}[k]);
-  const rk=k=>css('--'+partSev(k));
-  for(const [k,P] of Object.entries(PARTS)) if(matCache[k]) matCache[k].color.set(mode==='risk'?rk(k):st(P.status));
-  for(const k of ['park','bridge']) if(matCache[k]) matCache[k].color.set(mode==='risk'?rk(k):css('--concrete'));
-  if(matCache.rwall) matCache.rwall.color.set(mode==='risk'?rk('wall2'):css('--concrete'));
-  if(terrain) terrain.material.color.set(css('--ground'));
+  const st=b=>PARTS[b]?({done:css('--done'),prog:css('--prog'),plan:css('--concrete')}[PARTS[b].status]):css('--concrete');
+  const rk=b=>css('--'+partSev(b==='rwall'?'wall2':b));
+  for(const [k,m] of Object.entries(matCache)){ const b=baseOf(k); if(b in KIND) m.color.set(mode==='type'?css('--m-'+kindOf(k)):mode==='risk'?rk(b):st(b)) }
+  if(terrain){ terrain.material.color.set(0xeeeeee); paintSheet() }
   const fix={ground:'--ground',road:'--road',walk:'--walk',lineW:'--lineW',lineY:'--lineY',people:'--person',car:'--car',carcab:'--carcab'};
   for(const [k,v] of Object.entries(fix)) if(matCache[k]) matCache[k].color.set(css(v));
+  if(inkLines){ inkLines.material.color.set(css('--edge')); inkLines.material.opacity=+css('--edgeA')||.5 }
+  if(markLines) markLines.material.color.set(css('--edge'));
+  LABELS.forEach(l=>l.paint());
   highlight();
 }
 function highlight(){
   const sel=new THREE.Color(css('--sel'));
   for(const m of Object.values(matCache)) m.emissive&&m.emissive.set(0x000000);
   const key=current.p || ({park:'park',wall:'rwall',bridge:'bridge'}[current.s]);
-  if(key&&matCache[key]){ matCache[key].emissive.copy(sel).multiplyScalar(.55) }
+  if(key) for(const [k,m] of Object.entries(matCache)) if(baseOf(k)===key) m.emissive.copy(sel).multiplyScalar(.55);
+}
+
+/* ===== Annotation: name tags and grid marks, drawn the way a drawing labels its views ===== */
+const LABELS=[]; let tags=null, markLines=null;
+/* a small text picture that always faces the viewer; draw(g) returns its width in canvas pixels (height H) */
+function label(H,draw,fixed){
+  const c=document.createElement('canvas'), t=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:!fixed,fog:false}));
+  const L={sp,fixed,size:1,k:1,w:H,fit(){ sp.scale.set(L.size*L.k*L.w/H,L.size*L.k,1) },
+    paint(){ const g=c.getContext('2d'); c.height=H; c.width=1024; L.w=Math.ceil(draw(g,true)); c.width=L.w; draw(c.getContext('2d'),false); t.needsUpdate=true; L.fit() }};
+  LABELS.push(L); return L;
+}
+const FONT=w=>`${w} 56px "Hanken Grotesk","Arial Narrow",Arial,sans-serif`;
+/* name tag: number in a circle, the name on a landing line, at the top of a leader from the structure */
+const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[94,0,420,66,1],mixed:[405,114,-65,134]};
+function buildTags(){
+  tags=new THREE.Group(); const pos=[];
+  Object.entries(STRUCTURES).forEach(([k,S],i)=>{
+    const a=ANCHOR[k]; if(!a) return; const top=a[3], no=String((/type (\d+)/.exec(S.phase)||[0,i+1])[1]), name=S.name.toUpperCase();
+    const L=label(96,(g,measure)=>{
+      g.font=FONT(700); const w=g.measureText(name).width, W=Math.ceil(104+w+18); if(measure) return W;
+      const ink=css('--ink'), paper=css('--panel');
+      g.textBaseline='middle'; g.font=FONT(700);
+      g.globalAlpha=.9; g.fillStyle=paper; g.fillRect(46,6,W-46,82); g.globalAlpha=1;
+      g.fillStyle=ink; g.fillText(name,104,48); g.fillRect(0,88,W,5);
+      g.beginPath(); g.arc(46,46,40,0,Math.PI*2); g.fillStyle=paper; g.fill(); g.lineWidth=5; g.strokeStyle=ink; g.stroke();
+      g.fillStyle=ink; g.textAlign='center'; g.fillText(no,46,49); g.textAlign='left'; return W;
+    },true);
+    L.size=0.023; L.sp.center.set(a[4]?1:0,0.06); /* a[4]: the tag runs to the left of its leader */ L.sp.position.set(a[0],top,a[2]); L.sp.renderOrder=10; tags.add(L.sp);
+    pos.push(a[0],a[1],a[2],a[0],top,a[2]);
+  });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  markLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({transparent:true,opacity:.85})); tags.add(markLines);
+  scene.add(tags);
+}
+/* grid marks at the office building: lines A to D and 1 to 8 (FEMA P-751 Ch. 7), outside the south and west faces */
+function buildGridMarks(){
+  const pos=[], Y=0.1, out=26, mark=(txt,x,z)=>{
+    const L=label(96,(g,measure)=>{ if(measure) return 96; const ink=css('--ink');
+      g.beginPath(); g.arc(48,48,42,0,Math.PI*2); g.fillStyle=css('--panel'); g.fill(); g.lineWidth=5; g.strokeStyle=ink; g.stroke();
+      g.fillStyle=ink; g.font=FONT(600); g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,48,51); return 96 },false);
+    L.size=9; L.sp.position.set(x,4.6,z); tags.add(L.sp) };
+  /* dash-dot centre lines: 6 ft dash, 1.5 ft gap, 1 ft dot, 1.5 ft gap */
+  const dashdot=(x0,z0,x1,z1)=>{ const n=Math.hypot(x1-x0,z1-z0), ux=(x1-x0)/n, uz=(z1-z0)/n; let t=0, k=0;
+    while(t<n){ const l=k%2?1:6, e=Math.min(n,t+l); pos.push(x0+ux*t,Y,z0+uz*t,x0+ux*e,Y,z0+uz*e); t=e+1.5; k++ } };
+  [['A',-50],['B',-10],['C',10],['D',50]].forEach(([t,x])=>{ dashdot(x,108.5,x,108.5+out); mark(t,x,108.5+out+4.6) });
+  for(let i=0;i<8;i++){ const z=-105+30*i; dashdot(-53.5,z,-53.5-out,z); mark(String(i+1),-53.5-out-4.6,z) }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  const ln=new THREE.LineSegments(g,markLines.material); tags.add(ln);
+  if(document.fonts&&document.fonts.load) document.fonts.load(FONT(700)).then(()=>LABELS.forEach(l=>l.paint())).catch(()=>{});
 }
 let showBelow=false;
 function setBelow(on){ showBelow=on; if(terrain){terrain.material.transparent=on; terrain.material.opacity=on?0.28:1; terrain.material.depthWrite=!on; terrain.material.needsUpdate=true} }
@@ -919,6 +1023,12 @@ document.getElementById('below').addEventListener('click',e=>{const b=e.currentT
       On a touch screen the model stays still until it is tapped, so a swipe over it scrolls the page; it sleeps again
       when the visitor taps outside the town. */
 const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let sleep=null;
+/* the home page's first view of the office building, standing back so the street and the neighbours show */
+function homeView(){
+  const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.2,Math.min(1.8,1/camera.aspect));
+  fly(new THREE.Vector3(...S.cam).sub(t).multiplyScalar(k).add(t),t);
+}
 function embed(){
   const canvas=renderer.domElement, hint=document.querySelector('.hint'), touch=matchMedia('(pointer: coarse)').matches;
   const wake=on=>{
@@ -927,12 +1037,41 @@ function embed(){
     if(touch){ hint.textContent='Tap the model to orbit and zoom'; hint.style.display=on?'none':'block'; hint.style.bottom='52px' }
     else hint.textContent=(on?'Drag to orbit · scroll to zoom':'Drag to orbit · click, then scroll to zoom')+' · click a part';
   };
-  wake(false);
+  wake(false); sleep=()=>wake(false);
   canvas.addEventListener('pointerup',()=>wake(true));
   canvas.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') wake(false) });
   addEventListener('blur',()=>wake(false));
-  const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.2,Math.min(1.8,1/camera.aspect));
-  fly(new THREE.Vector3(...S.cam).sub(t).multiplyScalar(k).add(t),t);
+  homeView();
+}
+
+/* The home page's one-time intro shows this town full screen behind its own text. setIntro(true) hides the town's
+   panels, turns the model slowly and stands back for the whole site; setIntro(false) gives the town back as it is
+   embedded. introFacts() counts, for each structure, what is written for it, so the intro shows real numbers. */
+function setIntro(on){
+  const root=document.documentElement, was=root.classList.contains('intro');
+  if(!renderer||!controls){ root.classList.toggle('intro',on); return false }
+  const go=()=>{
+    root.classList.toggle('intro',on); introTheme=on; applySiteTheme(); applyTheme();
+    resize(); controls.autoRotate=on&&!reduce; controls.autoRotateSpeed=0.45; if(tags) tags.visible=!on;
+    if(on){ controls.enabled=false; fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,10,160)) }
+    else { controls.enabled=true; if(sleep) sleep(); select('bldg',null,false); homeView() }
+  };
+  if(on||!was||reduce){ go(); return true }
+  /* leaving: the dark sheet fades out, then the town comes back in the site's theme with its panels */
+  const app=document.querySelector('.app'); app.style.transition='opacity .2s'; app.style.opacity='0';
+  setTimeout(()=>{ go(); app.style.transition='opacity .45s'; app.style.opacity='1' },210);
+  return true;
+}
+function introFacts(){
+  const out={};
+  for(const [k,S] of Object.entries(STRUCTURES)){
+    const parts=S.parts||[];
+    out[k]={name:S.name,status:S.status,parts:parts.length,
+      checks:parts.reduce((n,p)=>n+((PARTS[p]||{}).checks||[]).length,(S.checks||[]).length),
+      cards:parts.reduce((n,p)=>n+(TRAPS[p]||[]).length,0),
+      tasks:new Set([...(S.scen||[]),...parts.flatMap(p=>(PARTS[p]||{}).scen||[])]).size};
+  }
+  return out;
 }
 
 render();
