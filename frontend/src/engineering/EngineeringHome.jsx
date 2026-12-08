@@ -29,7 +29,7 @@
 // providers, so the home page carries none of that code.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Maximize2, Linkedin } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Maximize2, Linkedin, Play } from 'lucide-react';
 import Brand from '../shell/Brand';
 import ThemeToggle from '../theme/ThemeToggle';
 import { updatePageMeta } from '../seoMeta';
@@ -451,7 +451,10 @@ export default function EngineeringHome() {
           <div id="town" className="mt-8 scroll-mt-4">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
               <p className="text-[13px] text-muted">RC Code Town, live in 3D. Drag to orbit, click the model and scroll to zoom, click a part.</p>
-              <a href="/town/" target="_blank" rel="noreferrer" className={LINK}><Maximize2 size={14} aria-hidden="true" /> Open full screen</a>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <button type="button" onClick={replay} className={LINK}><Play size={14} aria-hidden="true" /> Replay intro</button>
+                <a href="/town/" target="_blank" rel="noreferrer" className={LINK}><Maximize2 size={14} aria-hidden="true" /> Open full screen</a>
+              </div>
             </div>
             {introOpen && <div ref={slot} aria-hidden="true" className="h-[1100px] md:h-[720px]" />}
             <div className={`overflow-hidden bg-page ${introOpen ? '' : 'rounded-lg border border-line'}`} style={introStyle}>

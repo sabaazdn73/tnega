@@ -46,6 +46,8 @@ body{background:var(--bg);transition:background-color .4s;color:var(--ink);font-
 #c:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .hud{position:absolute;left:16px;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
 .brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);padding:8px 12px 9px;border-radius:4px}
+.brand .home{display:inline-block;margin-bottom:3px;font:500 12.5px var(--f-body);color:var(--accent);text-decoration:none}.brand .home:hover{text-decoration:underline}.brand .home:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.embedded .brand .home{display:none}
 .brand h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.02em;line-height:1.1;text-wrap:balance}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .legend{position:absolute;left:16px;bottom:14px;box-sizing:border-box;max-width:min(566px,calc(100% - 32px));display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:4px;font-size:12px;color:var(--muted)}
@@ -121,7 +123,7 @@ ol.plan{margin:0;padding-left:18px;display:grid;gap:3px}
 <div class="app">
   <div class="stage">
     <canvas id="c" tabindex="0" aria-label="3D model of the town. Drag to orbit, scroll to zoom, click a structure or a part."></canvas>
-    <div class="hud"><div class="brand"><h1>RC Code Town</h1><p>US concrete structures at true scale (1 unit = 1 ft), geometry from FEMA, FHWA and code sources</p></div><button class="chip tool" id="below" aria-pressed="false" style="pointer-events:auto;background:var(--panel)">Show below grade</button><button class="chip tool" id="overview" style="pointer-events:auto;background:var(--panel)">Whole site</button></div>
+    <div class="hud"><div class="brand"><a class="home" href="/">← Tnega home</a><h1>RC Code Town</h1><p>US concrete structures at true scale (1 unit = 1 ft), geometry from FEMA, FHWA and code sources</p></div><button class="chip tool" id="below" aria-pressed="false" style="pointer-events:auto;background:var(--panel)">Show below grade</button><button class="chip tool" id="overview" style="pointer-events:auto;background:var(--panel)">Whole site</button></div>
     <div class="legend" id="legend" aria-label="Legend"></div>
     <div class="hint">Drag to orbit · scroll to zoom · click a part · people 5'-9" and 5'-3½"</div>
     <div class="fallback" id="fallback" hidden>The 3D view needs WebGL. The structure list on the right still works.</div>
