@@ -448,9 +448,9 @@ const baseOf=k=>k.split('.')[0], kindOf=k=>k.split('.')[1]||KIND[k];
 /* Where two members share a plane (a slab edge on a column face, a wall top under a roof slab) the two colors would
    flicker. Each member type gets its own small push back in depth, so the same one always wins: slab, then beam,
    column, wall, foundation, and the ground last. Faces also sit a little behind their own edge lines. */
-const DEPTH={guard:0,slab:1,beam:3,xfer:3,col:4,wall:6,fdn:7};
+const DEPTH={guard:0,slab:1,beam:2,xfer:3,col:5,wall:7,fdn:8}; /* a flush member (FLUSH_BELOW) sits half a step further back */
 function mat(key){ if(!matCache[key]){ const b=baseOf(key), o={roughness:.85,metalness:0};
-  if(b in KIND){ const d=DEPTH[kindOf(key)]+(FLUSH_BELOW.has(b)?1:0); if(d) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:d*0.5,polygonOffsetUnits:d*2}) }
+  if(b in KIND){ const d=DEPTH[kindOf(key)]+(FLUSH_BELOW.has(b)?0.5:0); if(d) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:d*0.5,polygonOffsetUnits:d*2}) }
   matCache[key]=new THREE.MeshStandardMaterial(o); } return matCache[key]; }
 function tagMesh(m,tag,below){ m.castShadow=true; m.receiveShadow=true; if(tag){m.userData=tag; pickables.push(m)} if(below){ belowGrade.push(m); m.visible=false } scene.add(m); return m; }
 /* Edge lines: every structural member is outlined, as on a drawing. Thin secondary pieces (joists, rails) are left out
@@ -539,7 +539,7 @@ function buildTerrain(){
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
   sheet=new THREE.CanvasTexture(document.createElement('canvas')); sheet.wrapS=sheet.wrapT=THREE.RepeatWrapping; sheet.anisotropy=renderer.capabilities.getMaxAnisotropy();
   /* the ground is pushed back in depth so the faces that sit exactly on it (ground-floor slabs, beams and joints at EL 0) never flicker against it */
-  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sheet,roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:5,polygonOffsetUnits:20}));
+  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sheet,roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:6,polygonOffsetUnits:24}));
   terrain.receiveShadow=true; scene.add(terrain);
 }
 function strip(x0,x1,z0,z1,mkey,y=0.03){const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),mat(mkey));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
