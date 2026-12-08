@@ -400,7 +400,7 @@ const MODEL_SOURCES = {
 };
 
 /* ---------------- 3D scene (v4: true scale, 1 unit = 1 ft; every dimension from MODEL_SOURCES) ---------------- */
-let renderer,scene,camera,controls,pickables=[],matCache={},tween=null,terrain=null,belowGrade=[];
+let renderer,scene,camera,controls,pickables=[],matCache={},tween=null,terrain=null,belowGrade=[],sky=null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const IN=1/12, D2R=Math.PI/180;
@@ -415,8 +415,11 @@ function init(){
   camera.position.set(-560,430,760);
   controls=new THREE.OrbitControls(camera,canvas);
   controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=8; controls.maxDistance=2600;
-  controls.target.set(110,10,160);
-  scene.add(new THREE.HemisphereLight(0xf3f6fa,0x8a8474,0.56));
+  controls.target.set(110,50,160);
+  scene.add(new THREE.HemisphereLight(0xf3f6fa,0x8a8474,0.5));
+  /* a weak second light from the south-east, so faces turned away from the sun keep their shape */
+  const fill=new THREE.DirectionalLight(0xdfe8f5,0.17); fill.position.set(420,260,520); scene.add(fill);
+  sky=new THREE.CanvasTexture(document.createElement('canvas'));
   const sun=new THREE.DirectionalLight(0xfff7ea,0.6); sun.position.set(-300,600,-200); sun.castShadow=true;
   sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:50,far:1600});
   sun.target.position.set(60,0,150); scene.add(sun.target); scene.add(sun);
@@ -429,6 +432,8 @@ function init(){
 function resize(){
   const r=renderer.domElement.parentElement.getBoundingClientRect();
   renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(r.height,1); camera.updateProjectionMatrix();
+  /* on a narrow stage the legend needs the whole bottom edge, so the hint steps aside */
+  document.documentElement.classList.toggle('tight',r.width<900);
   /* name tags keep one size on screen; on a narrow stage they shrink so they still fit */
   const k=Math.max(.6,Math.min(1,camera.aspect/1.25)); LABELS.forEach(l=>{ if(l.fixed){ l.k=k; l.fit() } });
 }
@@ -440,49 +445,54 @@ const FLUSH_BELOW=new Set(['beam','joint','xfer','flat']);
 const KINDS=[['col','Columns'],['beam','Beams and girders'],['slab','Slabs and decks'],['wall','Walls and cores'],['fdn','Foundations'],['xfer','Transfer girders'],['guard','Guards']];
 const KIND={footing:'fdn',rmat:'fdn',column:'col',joint:'col',beam:'beam',retail:'beam',xfer:'xfer',oneway:'slab',flat:'slab',rslab:'slab',rcant:'slab',pgdeck:'slab',wall:'wall',rshear:'wall',rwall:'wall',construction:'guard',park:'slab',bridge:'slab'};
 const baseOf=k=>k.split('.')[0], kindOf=k=>k.split('.')[1]||KIND[k];
-/* faces sit a little behind their own edge lines; flush members a little further (see above) */
+/* Where two members share a plane (a slab edge on a column face, a wall top under a roof slab) the two colors would
+   flicker. Each member type gets its own small push back in depth, so the same one always wins: slab, then beam,
+   column, wall, foundation, and the ground last. Faces also sit a little behind their own edge lines. */
+const DEPTH={guard:0,slab:1,beam:3,xfer:3,col:4,wall:6,fdn:7};
 function mat(key){ if(!matCache[key]){ const b=baseOf(key), o={roughness:.85,metalness:0};
-  if(FLUSH_BELOW.has(b)) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:3});
-  else if(b in KIND) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  if(b in KIND){ const d=DEPTH[kindOf(key)]+(FLUSH_BELOW.has(b)?1:0); if(d) Object.assign(o,{polygonOffset:true,polygonOffsetFactor:d*0.5,polygonOffsetUnits:d*2}) }
   matCache[key]=new THREE.MeshStandardMaterial(o); } return matCache[key]; }
-function tagMesh(m,tag,below){ m.castShadow=true; m.receiveShadow=true; if(tag){m.userData=tag; pickables.push(m)} if(below) belowGrade.push(m); scene.add(m); return m; }
+function tagMesh(m,tag,below){ m.castShadow=true; m.receiveShadow=true; if(tag){m.userData=tag; pickables.push(m)} if(below){ belowGrade.push(m); m.visible=false } scene.add(m); return m; }
 /* Edge lines: every structural member is outlined, as on a drawing. Thin secondary pieces (joists, rails) are left out
    so the lines stay readable. All edges go into one buffer, built once at the end of build(). */
-const INK=[], _c=new Float32Array(24), _v=new THREE.Vector3();
+const INK=[], INKB=[], _c=new Float32Array(24), _v=new THREE.Vector3(); let ink=INK; /* INKB: edges of below-grade members */
 const BOX_E=[0,1,1,3,3,2,2,0,4,5,5,7,7,6,6,4,0,4,1,5,2,6,3,7];
 const inked=k=>{const b=baseOf(k); return (b in KIND)&&kindOf(k)!=='guard'};
 function inkBox(M,w,h,d){
   const a=[w,h,d].sort((p,q)=>p-q); if(a[0]<0.75&&a[1]<1.5) return;
   for(let i=0;i<8;i++){ _v.set(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5).applyMatrix4(M); _c[i*3]=_v.x; _c[i*3+1]=_v.y; _c[i*3+2]=_v.z }
-  for(const i of BOX_E) INK.push(_c[i*3],_c[i*3+1],_c[i*3+2]);
+  for(const i of BOX_E) ink.push(_c[i*3],_c[i*3+1],_c[i*3+2]);
 }
 function inkGeo(g,M){ const e=new THREE.EdgesGeometry(g,25), p=e.attributes.position;
-  for(let i=0;i<p.count;i++){ _v.fromBufferAttribute(p,i); if(M) _v.applyMatrix4(M); INK.push(_v.x,_v.y,_v.z) } e.dispose(); }
+  for(let i=0;i<p.count;i++){ _v.fromBufferAttribute(p,i); if(M) _v.applyMatrix4(M); ink.push(_v.x,_v.y,_v.z) } e.dispose(); }
 function inkMesh(m){ m.updateMatrix(); inkGeo(m.geometry,m.matrix) }
-function inkCyl(M,seg){ for(const y of [-.5,.5]) for(let i=0;i<seg;i++) for(const j of [i,i+1]){ const a=j/seg*Math.PI*2; _v.set(.5*Math.cos(a),y,.5*Math.sin(a)).applyMatrix4(M); INK.push(_v.x,_v.y,_v.z) } }
-let inkLines=null;
+function inkCyl(M,seg){ for(const y of [-.5,.5]) for(let i=0;i<seg;i++) for(const j of [i,i+1]){ const a=j/seg*Math.PI*2; _v.set(.5*Math.cos(a),y,.5*Math.sin(a)).applyMatrix4(M); ink.push(_v.x,_v.y,_v.z) } }
+let inkLines=null, inkBelow=null;
 function buildInk(){
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(INK,3));
-  inkLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({transparent:true,opacity:.5})); scene.add(inkLines);
+  /* far away the lines thin out, so a distant building reads as its colors and does not shimmer when the view turns */
+  const m=new THREE.LineBasicMaterial({transparent:true,opacity:.5});
+  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>\n#ifdef USE_FOG\n\tgl_FragColor.a *= mix( 1.0, 0.22, smoothstep( 380.0, 1250.0, fogDepth ) );\n#endif') };
+  const mk=a=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(a,3)); const l=new THREE.LineSegments(g,m); scene.add(l); return l };
+  inkLines=mk(INK); inkBelow=mk(INKB); inkBelow.visible=false;
 }
 /* single box: x,z = centre in plan, y0 = bottom; ry = rotation about vertical (rad) */
 const _o=new THREE.Object3D();
 function box(w,h,d,x,y0,z,mkey,tag,ry=0,below=false){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(mkey)); m.position.set(x,y0+h/2,z); m.rotation.y=ry;
-  if(inked(mkey)){ _o.position.copy(m.position); _o.rotation.set(0,ry,0); _o.scale.set(w,h,d); _o.updateMatrix(); inkBox(_o.matrix,w,h,d) }
+  if(inked(mkey)){ ink=below?INKB:INK; _o.position.copy(m.position); _o.rotation.set(0,ry,0); _o.scale.set(w,h,d); _o.updateMatrix(); inkBox(_o.matrix,w,h,d); ink=INK }
   return tagMesh(m,tag,below);
 }
 /* many boxes in one instanced mesh: items {x,yc,z,w,h,d,ry,rx} (yc = centre) */
 function boxes(items,mkey,tag,below=false){
   if(!items.length) return null;
-  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(mkey),items.length), ink=inked(mkey);
-  items.forEach((b,i)=>{_o.position.set(b.x,b.yc,b.z); _o.rotation.set(b.rx||0,b.ry||0,0); _o.scale.set(b.w,b.h,b.d); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(ink) inkBox(_o.matrix,b.w,b.h,b.d)});
+  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(mkey),items.length), on=inked(mkey); ink=below?INKB:INK;
+  items.forEach((b,i)=>{_o.position.set(b.x,b.yc,b.z); _o.rotation.set(b.rx||0,b.ry||0,0); _o.scale.set(b.w,b.h,b.d); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(on) inkBox(_o.matrix,b.w,b.h,b.d)}); ink=INK;
   return tagMesh(m,tag,below);
 }
 function cyls(items,mkey,tag,below=false,seg=24){
   if(!items.length) return null;
-  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5,0.5,1,seg),mat(mkey),items.length), ink=inked(mkey);
-  items.forEach((c,i)=>{_o.position.set(c.x,c.yc,c.z); _o.rotation.set(c.rx||0,0,c.rz||0); _o.scale.set(c.dia,c.h,c.dia); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(ink) inkCyl(_o.matrix,seg)});
+  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5,0.5,1,seg),mat(mkey),items.length), on=inked(mkey); ink=below?INKB:INK;
+  items.forEach((c,i)=>{_o.position.set(c.x,c.yc,c.z); _o.rotation.set(c.rx||0,0,c.rz||0); _o.scale.set(c.dia,c.h,c.dia); _o.updateMatrix(); m.setMatrixAt(i,_o.matrix); if(on) inkCyl(_o.matrix,seg)}); ink=INK;
   return tagMesh(m,tag,below);
 }
 /* plan polygon slab: pts [[x,z]...] world, top at yTop, thickness t */
@@ -496,7 +506,7 @@ function slab(pts,yTop,t,mkey,tag){
 function profileExtrude(prof,w,x,z,ang,mkey,tag,below=false){
   const s=new THREE.Shape(); prof.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
   const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}); g.translate(0,0,-w/2);
-  const m=new THREE.Mesh(g,mat(mkey)); m.position.set(x,0,z); m.rotation.y=ang; if(inked(mkey)) inkMesh(m); return tagMesh(m,tag,below);
+  const m=new THREE.Mesh(g,mat(mkey)); m.position.set(x,0,z); m.rotation.y=ang; if(inked(mkey)){ ink=below?INKB:INK; inkMesh(m); ink=INK } return tagMesh(m,tag,below);
 }
 const T=(s,p)=>({s,p});
 
@@ -508,7 +518,7 @@ function groundY(z){
   if(z>VAL.zToeS) return -(VAL.zTopS-z)/2;
   return VAL.floor;
 }
-/* the ground is a drawing sheet: one 100 ft tile (the plane is 1800 x 1500 ft), lines every 20 ft, heavier on the 100 ft lines */
+/* the ground is a drawing sheet: one 100 ft tile, lines every 20 ft, heavier on the 100 ft lines */
 let sheet=null;
 function paintSheet(){
   const S=512, c=sheet.image, g=c.getContext('2d'); c.width=c.height=S;
@@ -518,14 +528,18 @@ function paintSheet(){
   g.strokeStyle=css('--gridMajor'); g.lineWidth=6; g.strokeRect(0,0,S,S);
   sheet.needsUpdate=true;
 }
+/* five flat strips across the site: town, north bank, valley floor, south bank, far side. They run well past the fog
+   (far = 3600 ft), so the ground has no visible end from any view. */
 function buildTerrain(){
-  const g=new THREE.PlaneGeometry(1800,1500,90,300); g.rotateX(-Math.PI/2); g.translate(80,0,150);
-  const p=g.attributes.position; const col=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const y=groundY(p.getZ(i)); p.setY(i,y); const f=y===0?1:(y<=VAL.floor+0.01?0.93:0.84); col.set([f,f,f],i*3)}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeVertexNormals();
+  const X0=-4200, X1=4400, rows=[[-4200,VAL.zTopN,1],[VAL.zTopN,VAL.zToeN,0.84],[VAL.zToeN,VAL.zToeS,0.93],[VAL.zToeS,VAL.zTopS,0.84],[VAL.zTopS,4600,1]];
+  const pos=[],uv=[],col=[];
+  rows.forEach(([z0,z1,f])=>{ const y0=groundY(z0), y1=groundY(z1);
+    [[X0,y0,z0],[X0,y1,z1],[X1,y1,z1],[X0,y0,z0],[X1,y1,z1],[X1,y0,z0]].forEach(([x,y,z])=>{ pos.push(x,y,z); uv.push((x-80)/100,-z/100); col.push(f,f,f) }) });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
+  sheet=new THREE.CanvasTexture(document.createElement('canvas')); sheet.wrapS=sheet.wrapT=THREE.RepeatWrapping; sheet.anisotropy=renderer.capabilities.getMaxAnisotropy();
   /* the ground is pushed back in depth so the faces that sit exactly on it (ground-floor slabs, beams and joints at EL 0) never flicker against it */
-  sheet=new THREE.CanvasTexture(document.createElement('canvas')); sheet.wrapS=sheet.wrapT=THREE.RepeatWrapping; sheet.repeat.set(18,15); sheet.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sheet,roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:6}));
+  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sheet,roughness:1,metalness:0,transparent:false,opacity:1,vertexColors:true,polygonOffset:true,polygonOffsetFactor:5,polygonOffsetUnits:20}));
   terrain.receiveShadow=true; scene.add(terrain);
 }
 function strip(x0,x1,z0,z1,mkey,y=0.03){const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),mat(mkey));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
@@ -803,7 +817,7 @@ function buildBridge(){
       const prof=[[0,deckTop],[15,deckTop],[15,deckTop-2],[0,deckTop-abH]];
       const sh=new THREE.Shape(); prof.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
       const g=new THREE.ExtrudeGeometry(sh,{depth:20.25*IN,bevelEnabled:false}); g.translate(0,0,-20.25*IN/2);
-      const m=new THREE.Mesh(g,mat('bridge.wall')); m.position.set(xw,0,zb); m.rotation.y=dir>0?-Math.PI/2:Math.PI/2; inkMesh(m); tagMesh(m,Br);});
+      const m=new THREE.Mesh(g,mat('bridge.wall')); m.position.set(xw,-0.05,zb); /* 0.05 ft down: display only, keeps the wall top under the approach slab */ m.rotation.y=dir>0?-Math.PI/2:Math.PI/2; inkMesh(m); tagMesh(m,Br);});
     const zs=z0+dir*(1.5+12.5); box(55.34,1.5,25,BR.x,deckTop-1.5-0.02,zs,'bridge',Br);
   });
   /* HL-93 design truck (AASHTO LRFD 3.6.1.2.2): axles 14 ft + 14 ft (min.), gage 6 ft; tires 20 in. x 10 in. */
@@ -913,7 +927,9 @@ function buildMixed(){
 
 function applyTheme(){
   if(!renderer) return;
-  const bg=new THREE.Color(css('--bg')); scene.background=bg; scene.fog=new THREE.Fog(bg,1400,3600);
+  const bg=new THREE.Color(css('--bg')); scene.fog=new THREE.Fog(bg,1400,3600);
+  /* sky: a little deeper overhead, the page background at the horizon, where the ground fades into it */
+  { const c=sky.image, g=c.getContext('2d'); c.width=2; c.height=256; const gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,css('--sky')); gr.addColorStop(.5,css('--bg')); gr.addColorStop(1,css('--bg')); g.fillStyle=gr; g.fillRect(0,0,2,256); sky.needsUpdate=true; scene.background=sky }
   const st=b=>PARTS[b]?({done:css('--done'),prog:css('--prog'),plan:css('--concrete')}[PARTS[b].status]):css('--concrete');
   const rk=b=>css('--'+partSev(b==='rwall'?'wall2':b));
   for(const [k,m] of Object.entries(matCache)){ const b=baseOf(k); if(b in KIND) m.color.set(mode==='type'?css('--m-'+kindOf(k)):mode==='risk'?rk(b):st(b)) }
@@ -921,23 +937,24 @@ function applyTheme(){
   const fix={ground:'--ground',road:'--road',walk:'--walk',lineW:'--lineW',lineY:'--lineY',people:'--person',car:'--car',carcab:'--carcab'};
   for(const [k,v] of Object.entries(fix)) if(matCache[k]) matCache[k].color.set(css(v));
   if(inkLines){ inkLines.material.color.set(css('--edge')); inkLines.material.opacity=+css('--edgeA')||.5 }
-  if(markLines) markLines.material.color.set(css('--edge'));
+  if(markMat) markMat.color.set(css('--edge'));
   LABELS.forEach(l=>l.paint());
   highlight();
 }
 function highlight(){
   const sel=new THREE.Color(css('--sel'));
   for(const m of Object.values(matCache)) m.emissive&&m.emissive.set(0x000000);
-  const key=current.p || ({park:'park',wall:'rwall',bridge:'bridge'}[current.s]);
-  if(key) for(const [k,m] of Object.entries(matCache)) if(baseOf(k)===key) m.emissive.copy(sel).multiplyScalar(.55);
+  /* only a chosen part glows, and lightly, so its member color still reads; a whole structure is marked by its tag and the panel */
+  const key=current.p;
+  if(key) for(const [k,m] of Object.entries(matCache)) if(baseOf(k)===key) m.emissive.copy(sel).multiplyScalar(.3);
 }
 
 /* ===== Annotation: name tags and grid marks, drawn the way a drawing labels its views ===== */
-const LABELS=[]; let tags=null, markLines=null;
+const LABELS=[], TAGS=[]; let tags=null, markMat=null;
 /* a small text picture that always faces the viewer; draw(g) returns its width in canvas pixels (height H) */
 function label(H,draw,fixed){
   const c=document.createElement('canvas'), t=new THREE.CanvasTexture(c);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:!fixed,fog:false}));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:!fixed,depthWrite:false,sizeAttenuation:!fixed,fog:false}));
   const L={sp,fixed,size:1,k:1,w:H,fit(){ sp.scale.set(L.size*L.k*L.w/H,L.size*L.k,1) },
     paint(){ const g=c.getContext('2d'); c.height=H; c.width=1024; L.w=Math.ceil(draw(g,true)); c.width=L.w; draw(c.getContext('2d'),false); t.needsUpdate=true; L.fit() }};
   LABELS.push(L); return L;
@@ -946,7 +963,7 @@ const FONT=w=>`${w} 56px "Hanken Grotesk","Arial Narrow",Arial,sans-serif`;
 /* name tag: number in a circle, the name on a landing line, at the top of a leader from the structure */
 const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[94,0,420,66,1],mixed:[405,114,-65,134]};
 function buildTags(){
-  tags=new THREE.Group(); const pos=[];
+  tags=new THREE.Group(); markMat=new THREE.LineBasicMaterial({transparent:true,opacity:.85});
   Object.entries(STRUCTURES).forEach(([k,S],i)=>{
     const a=ANCHOR[k]; if(!a) return; const top=a[3], no=String((/type (\d+)/.exec(S.phase)||[0,i+1])[1]), name=S.name.toUpperCase();
     const L=label(96,(g,measure)=>{
@@ -958,11 +975,10 @@ function buildTags(){
       g.beginPath(); g.arc(46,46,40,0,Math.PI*2); g.fillStyle=paper; g.fill(); g.lineWidth=5; g.strokeStyle=ink; g.stroke();
       g.fillStyle=ink; g.textAlign='center'; g.fillText(no,46,49); g.textAlign='left'; return W;
     },true);
-    L.size=0.023; L.sp.center.set(a[4]?1:0,0.06); /* a[4]: the tag runs to the left of its leader */ L.sp.position.set(a[0],top,a[2]); L.sp.renderOrder=10; tags.add(L.sp);
-    pos.push(a[0],a[1],a[2],a[0],top,a[2]);
+    L.size=0.023; L.sp.center.set(a[4]?1:0,0.06); /* a[4]: the tag runs to the left of its leader */ L.sp.position.set(a[0],top,a[2]); L.sp.renderOrder=10;
+    const G=new THREE.Group(); G.userData.key=k; G.add(L.sp);
+    G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0],a[1],a[2]),new THREE.Vector3(a[0],top,a[2])]),markMat)); TAGS.push(G); tags.add(G);
   });
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  markLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({transparent:true,opacity:.85})); tags.add(markLines);
   scene.add(tags);
 }
 /* grid marks at the office building: lines A to D and 1 to 8 (FEMA P-751 Ch. 7), outside the south and west faces */
@@ -978,11 +994,11 @@ function buildGridMarks(){
   [['A',-50],['B',-10],['C',10],['D',50]].forEach(([t,x])=>{ dashdot(x,108.5,x,108.5+out); mark(t,x,108.5+out+4.6) });
   for(let i=0;i<8;i++){ const z=-105+30*i; dashdot(-53.5,z,-53.5-out,z); mark(String(i+1),-53.5-out-4.6,z) }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  const ln=new THREE.LineSegments(g,markLines.material); tags.add(ln);
+  const ln=new THREE.LineSegments(g,markMat); tags.add(ln);
   if(document.fonts&&document.fonts.load) document.fonts.load(FONT(700)).then(()=>LABELS.forEach(l=>l.paint())).catch(()=>{});
 }
 let showBelow=false;
-function setBelow(on){ showBelow=on; if(terrain){terrain.material.transparent=on; terrain.material.opacity=on?0.28:1; terrain.material.depthWrite=!on; terrain.material.needsUpdate=true} }
+function setBelow(on){ showBelow=on; belowGrade.forEach(m=>{m.visible=on}); if(inkBelow) inkBelow.visible=on; if(terrain){terrain.material.transparent=on; terrain.material.opacity=on?0.28:1; terrain.material.depthWrite=!on; terrain.material.needsUpdate=true} }
 function setupPicking(canvas){
   const ray=new THREE.Raycaster(), v=new THREE.Vector2(); let down=null;
   const hit=e=>{const r=canvas.getBoundingClientRect(); v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(v,camera);
@@ -1010,9 +1026,11 @@ function loop(){
   controls.update();
   /* near plane follows the zoom: a fixed 1 ft near plane with a 6000 ft far plane leaves too little depth precision at the overview distance */
   const nr=Math.min(20,Math.max(0.5,camera.position.distanceTo(controls.target)/150)); if(Math.abs(nr-camera.near)>0.01){camera.near=nr; camera.updateProjectionMatrix()}
+  /* name tags show in the wide views only; close to one structure they would run off the frame or sit half behind it */
+  if(tags&&tags.visible){ const far=camera.position.distanceTo(controls.target)>900; for(const t of TAGS) t.visible=far }
   renderer.render(scene,camera);
 }
-document.getElementById('overview').addEventListener('click',()=>fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,10,160)));
+document.getElementById('overview').addEventListener('click',()=>fly(new THREE.Vector3(-560,430,760),new THREE.Vector3(110,50,160)));
 document.getElementById('below').addEventListener('click',e=>{const b=e.currentTarget; const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); setBelow(on)});
 
 /* ===== Embedded in the home page (owner, 2026-12-08) =====
@@ -1026,7 +1044,7 @@ const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})
 let sleep=null;
 /* the home page's first view of the office building, standing back so the street and the neighbours show */
 function homeView(){
-  const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.2,Math.min(1.8,1/camera.aspect));
+  const S=STRUCTURES.bldg, t=new THREE.Vector3(...S.target), k=Math.max(1.45,Math.min(2,1.45/camera.aspect));
   fly(new THREE.Vector3(...S.cam).sub(t).multiplyScalar(k).add(t),t);
 }
 function embed(){
