@@ -34,7 +34,7 @@ import Brand from '../shell/Brand';
 import ThemeToggle from '../theme/ThemeToggle';
 import { updatePageMeta } from '../seoMeta';
 import { ENGINEERING_COPY } from '../siteCopy';
-import { SheetS101, SheetS201 } from './StructuralSheets';
+import { SheetS101, SheetS201, SheetS301, SheetS302 } from './StructuralSheets';
 
 const LINKEDIN = 'https://www.linkedin.com/in/saba-azadegan-2974b622a/';
 const HARNESS = 'https://github.com/sabaazdn73/expert-eval-harness';
@@ -118,15 +118,15 @@ const PARTS = [
   ['wall', 'Structural walls and core', 7], ['seismic', 'Lateral system and seismic analysis', 5], ['construction', 'Construction and QA', 6],
 ];
 
-// Four of the eight critical checks of "Structural walls and core", keyed to the keynotes on sheet S-201.
+// Four of the eight critical checks of "Structural walls and core", keyed to the keynotes on sheet S-301.
 const CHECKS = [
   ['18.10.3.1', 'Shear amplification Ve = Ωv ωv Vu in special walls', 'Wall panel, grids B to C'],
   ['18.10.6.2', 'Boundary elements: need, height, thickness and drift capacity', 'Wall ends at columns B and C'],
-  ['18.10.2.3(c)', 'No lap splices in boundary regions at the critical section', 'Base of the wall'],
+  ['18.10.2.3(c)', 'No lap splices in boundary regions at the critical section', 'Toned boundary regions at the base of the wall'],
   ['ASCE 7 12.10.2.1', 'Collector force with Ω0, largest of three cases', 'Beams on the wall line, each floor'],
 ];
 
-// Three of the seven failure cards of "Structural walls and core": [cost, clause, error, result].
+// Three of the seven failure cards of "Structural walls and core", numbered as the flags on sheet S-302: [cost, clause, error, result].
 const CARDS = [
   ['Life safety', '18.10.3.1', 'Wall shear taken from the analysis with a fixed overstrength of 1.5, or with no amplification.', 'Design shear is underestimated; the wall can fail in shear before it yields in flexure.'],
   ['Life safety', '18.10.6.2(b)', 'Special boundary elements checked for their height only. The wall thickness and drift-capacity checks, (ii) or (iii), are skipped.', 'A thin wall boundary buckles or crushes at the base under the design displacement, as seen in recent earthquakes.'],
@@ -386,7 +386,9 @@ export default function EngineeringHome() {
             )}
 
             {view === 1 && <div className="p-4 sm:p-6 border-b border-line"><SheetS101 /></div>}
-            {view >= 2 && <div className="p-4 sm:p-6 border-b border-line"><SheetS201 /></div>}
+            {view === 2 && <div className="p-4 sm:p-6 border-b border-line"><SheetS201 /></div>}
+            {view === 3 && <div className="p-4 sm:p-6 border-b border-line"><SheetS301 /></div>}
+            {view === 4 && <div className="p-4 sm:p-6 border-b border-line"><SheetS302 /></div>}
 
             {view === 1 && (
               <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
@@ -413,7 +415,7 @@ export default function EngineeringHome() {
               <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
                 <div>
                   <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">Pick the part under review.</h3>
-                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Nine parts of this building have checks written, with 48 failure cards between them. Choosing a part highlights it in the 3D town and opens its checks. The sheet shows the walls.</p>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Nine parts of this building have checks written, with 48 failure cards between them. Choosing a part highlights it in the 3D town and opens its checks. Sheet S-201 marks the members on grid 4; the wall is the one under review.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 content-start">
                   {PARTS.map(([key, name, cards]) => (
@@ -434,7 +436,7 @@ export default function EngineeringHome() {
               <div className="p-6 sm:p-8 grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
                 <div>
                   <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">From the clause to the drawing.</h3>
-                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Each check is keyed to the place on the drawing where it applies and to the clause it comes from. The numbers match the keynotes on sheet S-201.</p>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">Each check is keyed to the place on the drawing where it applies and to the clause it comes from. The numbers match the keynotes on sheet S-301, the base of the wall on grid 4.</p>
                   <p className="mt-3 text-[13px] leading-[20px] text-muted">Four of the eight critical checks written for structural walls and core. Clause numbers refer to ACI 318-19 unless another standard is named.</p>
                 </div>
                 <div className="overflow-x-auto">
@@ -476,13 +478,13 @@ export default function EngineeringHome() {
                   <div className="border-t border-fg">
                     {CARDS.map(([cost, clause, error, result], i) => (
                       <div key={clause} className={`py-3.5 ${i ? 'border-t border-line' : ''}`}>
-                        <p className={`text-[13px] font-bold ${cost === 'Life safety' ? 'text-neg' : 'text-warn'}`}>{cost} · {clause}</p>
+                        <p className={`text-[13px] font-bold ${cost === 'Life safety' ? 'text-neg' : 'text-warn'}`}>Flag {i + 1} · {cost} · {clause}</p>
                         <p className="mt-1 text-[15px] leading-[23px]">{error}</p>
                         <p className="mt-1 text-[14px] leading-[21px] text-muted">{result}</p>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-[13px] leading-[20px] text-muted">Three of the seven failure cards for structural walls and core: six are life safety, one is financial. Each names the clause, the likely error and what it costs, and every life-safety finding goes to an engineer first.</p>
+                  <p className="mt-3 text-[13px] leading-[20px] text-muted">Three of the seven failure cards for structural walls and core: six are life safety, one is financial. The flags on sheet S-302 mark where each error lands on the wall. Each card names the clause, the likely error and what it costs, and every life-safety finding goes to an engineer first.</p>
                 </div>
               </div>
             )}

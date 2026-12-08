@@ -1,10 +1,13 @@
 // engineering/StructuralSheets.jsx
 //
-// Two structural sheets of the code town's commercial and office building,
-// drawn for the home page's "One building, five views" section:
+// Four structural sheets of the code town's commercial and office building,
+// drawn for the home page's "One building, five views" section, one sheet to
+// a view:
 //
 //   S-101  Typical floor framing plan
 //   S-201  Frame and wall elevation at grid 4, with a plan section of the wall
+//   S-301  Wall base elevation at grid 4, keynoted to four code checks
+//   S-302  Wall plan section at grid 4, with three review flags
 //
 // WHERE EVERY NUMBER COMES FROM. The geometry is the town's own source table
 // (public/town/town.js, buildOffice and the "Model geometry and sources"
@@ -15,14 +18,18 @@
 // their notes. If the town's geometry changes, change these with it.
 //
 // SCALE. S-101: 4 units to a foot. S-201: 2.6 units to a foot for the
-// elevation, 9 units to a foot for the wall plan section.
+// elevation, 9 units to a foot for the wall plan section. S-301: 8 units to
+// a foot. S-302: 28 units to a foot.
 //
 // ORIENTATION. Plan north is toward grid 1, with grid A on the west side, as
 // in FEMA P-751 Fig. 7-1. S-101 is turned so that north is to the left;
-// S-201 looks north, so grid A is on the left.
+// S-201 and S-301 look north, so grid A is on the left; S-302 has north up.
 //
-// The keynotes on S-201 are four of the critical checks the town lists for
-// "Structural walls and core" (clause and check name as written there).
+// The keynotes on S-301 are four of the critical checks the town lists for
+// "Structural walls and core" (clause and check name as written there). The
+// flags on S-302 are three of its failure cards, shortened. Two things on
+// S-301 are not in the town's table and the sheet says so in its notes: the
+// critical section is assumed at grade, and ld below it is not to scale.
 //
 // The sheets are paper: black on white in both themes.
 
@@ -31,6 +38,18 @@ import React from 'react';
 const INK = '#111';
 const GRID = '#55555A';
 const CHAIN = '16 3 2 3';
+const ACCENT = '#C2410C';
+const RED = '#B91C1C';
+const AMBER = '#B45309';
+
+function Hatch({ id }) {
+  return (
+    <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#EFEFF1" />
+      <path d="M0 0V6" stroke="#77777C" strokeWidth="0.8" fill="none" />
+    </pattern>
+  );
+}
 
 function Sheet({ children, label, viewBox }) {
   return (
@@ -129,20 +148,21 @@ const LEVELS = [
 ];
 // Frame beams, 32 in. deep, at grade and at every level above it.
 const BEAM_LEVELS = [490, ...LEVELS.map((l) => l[2])];
-const KEYNOTES = [
-  ['18.10.3.1', 'SHEAR AMPLIFICATION Ve = Ωv ωv Vu IN SPECIAL WALLS'],
-  ['18.10.6.2', 'BOUNDARY ELEMENTS: NEED, HEIGHT, THICKNESS, DRIFT CAPACITY'],
-  ['18.10.2.3(c)', 'NO LAP SPLICES IN BOUNDARY REGIONS AT CRITICAL SECTION'],
-  ['ASCE 7 12.10.2.1', 'COLLECTOR FORCE WITH Ω0, LARGEST OF THREE CASES'],
+// Members tagged on S-201: [name, size and extent].
+const MEMBERS = [
+  ['SHEAR WALL', '16" PANEL BETWEEN COLUMNS B AND C, BASEMENT TO ROOF'],
+  ['COLUMNS', '30" × 30", ALL LEVELS'],
+  ['FRAME BEAMS', '24" WIDE × 32" DEEP, GRADE TO ROOF'],
+  ['PILE CAPS', '9\'-2" × 9\'-2" × 4\'-0" ON 2 × 2 PILES, AT A AND D'],
 ];
 const S201_NOTES = [
   [560, '1. GEOMETRY FROM FEMA P-751 (2009), CH. 7: FIG. 7-2, PP. 7-12, 7-60, 7-61.'],
-  [560, '2. COLUMNS 30" × 30". FRAME BEAMS 24" WIDE × 32" DEEP. WALL PANEL 16".'],
-  [560, '3. PILE CAPS AND PILES FROM FEMA P-751 SEC. 5.2, A SIMILAR 12-STORY BUILDING:'],
-  [572, '2 × 2 PILES, 22" DIA. AT 66"; CAP 9\'-2" × 9\'-2" × 4\'-0", TOP 1\'-6" BELOW THE'],
-  [572, 'LOWEST FLOOR; SIDE PILES 49\'-0" LONG.'],
-  [560, '4. FOUNDATIONS AT INTERIOR COLUMNS AND WALL, BASEMENT WALLS AND SLAB:'],
+  [560, '2. PILE CAPS AND PILES FROM FEMA P-751 SEC. 5.2, A SIMILAR 12-STORY BUILDING:'],
+  [572, '22" DIA. PILES AT 66"; CAP TOP 1\'-6" BELOW THE LOWEST FLOOR; SIDE PILES'],
+  [572, '49\'-0" LONG.'],
+  [560, '3. FOUNDATIONS AT INTERIOR COLUMNS AND WALL, BASEMENT WALLS AND SLAB:'],
   [572, 'NOT GIVEN IN SOURCE; NOT SHOWN.'],
+  [560, '4. CODE CHECKS FOR THE WALL: SEE S-301. REVIEW FLAGS: SEE S-302.'],
   [560, '5. REINFORCEMENT NOT SHOWN. FOR ILLUSTRATION. NOT FOR CONSTRUCTION.'],
 ];
 
@@ -150,14 +170,9 @@ export function SheetS201() {
   return (
     <Sheet
       viewBox="0 0 1040 650"
-      label="Sheet S-201, frame and wall elevation at grid 4 looking north: columns at A, B, C and D, frame beams at every level from grade to the roof at 161 feet, a 16 inch shear wall between B and C, pile caps and piles at the side columns, with a plan section of the wall and four keynotes tied to code clauses."
+      label="Sheet S-201, frame and wall elevation at grid 4 looking north: columns at A, B, C and D, frame beams at every level from grade to the roof at 161 feet, a 16 inch shear wall between B and C, pile caps and piles at the side columns, with a plan section of the wall and a key to the four kinds of member. The wall is marked as the member under review."
     >
-      <defs>
-        <pattern id="s201-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#EFEFF1" />
-          <path d="M0 0V6" stroke="#77777C" strokeWidth="0.8" fill="none" />
-        </pattern>
-      </defs>
+      <defs><Hatch id="s201-hatch" /></defs>
       {/* grid lines: elevation, then the wall plan section */}
       <path d="M150 42V584M254 42V584M306 42V584M410 42V584M571.25 86V140M751.25 86V140M538 120H770" fill="none" stroke={GRID} strokeWidth="0.6" strokeDasharray={CHAIN} />
       {/* frame beams between A-B and C-D; the wall takes bay B-C */}
@@ -179,7 +194,7 @@ export function SheetS201() {
       <path d="M96 490H146.75M413.25 490H470" fill="none" stroke={INK} strokeWidth="1.8" />
       <path d="M104 490l-6 7M114 490l-6 7M124 490l-6 7M134 490l-6 7M144 490l-6 7M424 490l-6 7M434 490l-6 7M444 490l-6 7M454 490l-6 7M464 490l-6 7" fill="none" stroke={INK} strokeWidth="0.7" />
       {/* the member under review */}
-      <rect x="246" y="66" width="68" height="468" fill="#C2410C" fillOpacity="0.06" stroke="#C2410C" strokeWidth="1.6" strokeDasharray="6 3" />
+      <rect x="246" y="66" width="68" height="468" fill={ACCENT} fillOpacity="0.06" stroke={ACCENT} strokeWidth="1.6" strokeDasharray="6 3" />
       {/* grid bubbles */}
       <g fill="#fff" stroke={INK} strokeWidth="0.9">
         <circle cx="150" cy="28" r="12" /><circle cx="254" cy="28" r="12" /><circle cx="306" cy="28" r="12" /><circle cx="410" cy="28" r="12" />
@@ -208,21 +223,21 @@ export function SheetS201() {
         ))}
         <text x="62" y="486" fontWeight="700">G</text><text x="92" y="486" textAnchor="end">0'-0"</text>
         <text x="62" y="532.5" fontWeight="700">B</text><text x="114" y="532.5" textAnchor="end">−15'-0"</text>
-        <text x="426" y="541">PILE CAP</text><text x="426" y="562">PILES</text>
         <text x="280" y="550" textAnchor="middle">FOUNDATION NOT</text><text x="280" y="561" textAnchor="middle">GIVEN IN SOURCE</text>
       </g>
-      {/* keynotes on the elevation and their list */}
-      <path d="M234 470H250.75M327.5 482L310 489M202 404V409.4" fill="none" stroke={INK} strokeWidth="0.8" />
+      {/* member tags on the elevation and their list */}
+      <path d="M168 470H153.25M202 404V409.4M379.5 549L398.1 540.5" fill="none" stroke={INK} strokeWidth="0.8" />
       <g fill="#fff" stroke={INK} strokeWidth="1">
-        <circle cx="280" cy="466" r="8" /><circle cx="226" cy="470" r="8" /><circle cx="334" cy="478" r="8" /><circle cx="202" cy="396" r="8" />
-        {KEYNOTES.map((k, i) => <circle key={k[0]} cx="568" cy={267 + 20 * i} r="8" />)}
+        <circle cx="280" cy="466" r="8" /><circle cx="176" cy="470" r="8" /><circle cx="202" cy="396" r="8" /><circle cx="372" cy="552" r="8" />
+        {MEMBERS.map((m, i) => <circle key={m[0]} cx="568" cy={267 + 20 * i} r="8" />)}
         <circle cx="569" cy="196" r="9" /><circle cx="30" cy="618" r="9" />
       </g>
       <g fontSize="10" fontWeight="700" textAnchor="middle" fill={INK}>
-        <text x="280" y="469.5">1</text><text x="226" y="473.5">2</text><text x="334" y="481.5">3</text><text x="202" y="399.5">4</text>
-        {KEYNOTES.map((k, i) => <text key={k[0]} x="568" y={270.5 + 20 * i}>{i + 1}</text>)}
+        <text x="280" y="469.5">1</text><text x="176" y="473.5">2</text><text x="202" y="399.5">3</text><text x="372" y="555.5">4</text>
+        {MEMBERS.map((m, i) => <text key={m[0]} x="568" y={270.5 + 20 * i}>{i + 1}</text>)}
         <text x="569" y="199.5">2</text><text x="30" y="621.5">1</text>
       </g>
+      <rect x="560" y="341" width="16" height="11" fill={ACCENT} fillOpacity="0.06" stroke={ACCENT} strokeWidth="1.4" strokeDasharray="4 2" />
       {/* wall plan section: 16 in. panel, 17'-6" clear between the 30 in. columns */}
       <path d="M560 108.75h22.5v5.25h157.5v-5.25h22.5v22.5h-22.5v-5.25h-157.5v5.25h-22.5z" fill="url(#s201-hatch)" stroke={INK} strokeWidth="1.6" />
       <path d="M582.5 150H740M560 168H762.5M582.5 135V154M740 135V154M560 135V172M762.5 135V172M776 114V126M766 114H780M766 126H780" fill="none" stroke={INK} strokeWidth="0.6" />
@@ -235,12 +250,13 @@ export function SheetS201() {
         <text x="785" y="123.5">16"</text>
         <text x="584" y="200" fontSize="11" fontWeight="700">WALL PLAN SECTION AT GRID 4</text>
         <text x="584" y="212">REINFORCEMENT NOT SHOWN</text>
-        <text x="560" y="246" fontSize="11" fontWeight="700">KEYNOTES</text><text x="624" y="246">ACI 318-19 UNLESS NOTED</text>
-        {KEYNOTES.map(([clause, check], i) => (
-          <React.Fragment key={clause}>
-            <text x="584" y={270.5 + 20 * i} fontWeight="700">{clause}</text><text x="690" y={270.5 + 20 * i}>{check}</text>
+        <text x="560" y="246" fontSize="11" fontWeight="700">MEMBERS ON GRID 4</text>
+        {MEMBERS.map(([name, size], i) => (
+          <React.Fragment key={name}>
+            <text x="584" y={270.5 + 20 * i} fontWeight="700">{name}</text><text x="668" y={270.5 + 20 * i}>{size}</text>
           </React.Fragment>
         ))}
+        <text x="584" y="350.5">MEMBER UNDER REVIEW: THE SHEAR WALL, 1</text>
         <text x="560" y="372" fontSize="11" fontWeight="700">NOTES</text>
         {S201_NOTES.map(([x, t], i) => <text key={t} x={x} y={394 + 13 * i}>{t}</text>)}
         <text x="46" y="641">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
@@ -258,6 +274,241 @@ export function SheetS201() {
       <text x="680" y="631" fontSize="9" fill={INK}>DETAIL 2 AT LARGER SCALE, DIMENSIONED.</text>
       <rect x="962" y="604" width="58" height="40" fill="none" stroke={INK} strokeWidth="0.9" />
       <text x="991" y="630" fontSize="15" fontWeight="700" textAnchor="middle" fill={INK}>S-201</text>
+    </Sheet>
+  );
+}
+
+// S-301: 8 units to a foot. Grid B at x = 210, grid C at x = 370. Levels: [mark, elevation, y on the sheet].
+const S301_LEVELS = [['3', '+31\'-0"', 188], ['2', '+18\'-0"', 292], ['G', '0\'-0"', 436], ['B', '−15\'-0"', 556]];
+const S301_BEAMS = [188, 292, 436];
+// Four of the eight critical checks of "Structural walls and core": [clause, check, where it applies on the sheet].
+const KEYNOTES = [
+  ['18.10.3.1', 'SHEAR AMPLIFICATION Ve = Ωv ωv Vu IN SPECIAL WALLS', 'WALL PANEL, GRIDS B TO C'],
+  ['18.10.6.2', 'BOUNDARY ELEMENTS: NEED, HEIGHT, THICKNESS, DRIFT CAPACITY', 'WALL ENDS AT COLUMNS B AND C'],
+  ['18.10.2.3(c)', 'NO LAP SPLICES IN BOUNDARY REGIONS AT CRITICAL SECTION', 'TONED REGIONS: hsx ABOVE AND ℓd BELOW THE CRITICAL SECTION'],
+  ['ASCE 7 12.10.2.1', 'COLLECTOR FORCE WITH Ω0, LARGEST OF THREE CASES', 'BEAMS ON THE WALL LINE, EACH FLOOR'],
+];
+const S301_NOTES = [
+  '1. GEOMETRY FROM FEMA P-751 (2009), CH. 7. FULL HEIGHT: SEE S-201. PLAN SECTION: SEE S-302.',
+  '2. KEYNOTES ARE FOUR OF THE EIGHT CRITICAL CHECKS FOR STRUCTURAL WALLS AND CORE.',
+  '3. CRITICAL SECTION ASSUMED AT GRADE FOR ILLUSTRATION. THE ANALYSIS SETS IT.',
+  '4. hsx = 18\'-0", THE STORY ABOVE GRADE. ℓd NOT TO SCALE.',
+  '5. FOUNDATION, BASEMENT WALLS AND SLAB NOT GIVEN IN SOURCE; NOT SHOWN.',
+  '6. REINFORCEMENT AND FLOOR FRAMING NOT SHOWN. NOT FOR CONSTRUCTION.',
+];
+// A broken-off beam end: a short zigzag across the 32 in. depth.
+const beamBreak = (x, y) => `M${x} ${y - 5}v9l-5 3.5l10 6l-5 3.5v9.3`;
+
+export function SheetS301() {
+  return (
+    <Sheet
+      viewBox="0 0 1040 650"
+      label="Sheet S-301, the base of the shear wall on grid 4 looking north, from the basement floor to level 3: the 16 inch wall panel between the columns at B and C, the frame beams on the wall line at grade, level 2 and level 3, and four keynotes that tie code clauses to the wall panel, the wall ends, the boundary regions at the critical section and the collector beams."
+    >
+      <defs><Hatch id="s301-hatch" /></defs>
+      <path d="M210 112V564M370 112V564" fill="none" stroke={GRID} strokeWidth="0.6" strokeDasharray={CHAIN} />
+      {/* frame beams on the wall line, broken off 11 ft from the columns */}
+      <path d={S301_BEAMS.map((y) => `M200 ${y}H112M200 ${y + 21.3}H112M380 ${y}H468M380 ${y + 21.3}H468`).join('')} fill="none" stroke={INK} strokeWidth="1" />
+      <path d={S301_BEAMS.map((y) => beamBreak(112, y) + beamBreak(468, y)).join('')} fill="none" stroke={INK} strokeWidth="0.8" />
+      {/* wall panel and its two columns, broken off above level 3 */}
+      <path d="M220 146V556H360V146" fill="url(#s301-hatch)" stroke={INK} strokeWidth="1.5" />
+      <path d="M220 188H360M220 292H360" fill="none" stroke={INK} strokeWidth="0.6" />
+      <path d="M200 146V556H220V146M360 146V556H380V146" fill="#fff" stroke={INK} strokeWidth="1.2" />
+      {/* boundary regions with no lap splices: hsx above and ld below the critical section */}
+      <g fill={ACCENT} fillOpacity="0.16" stroke={ACCENT} strokeWidth="1.4">
+        <rect x="200" y="292" width="20" height="168" /><rect x="360" y="292" width="20" height="168" />
+      </g>
+      <path d="M186 146H274l5 -8l10 16l5 -8H394" fill="none" stroke={INK} strokeWidth="0.9" />
+      {/* critical section, assumed at grade; basement floor level (slab not given) */}
+      <path d="M190 436H390" fill="none" stroke={INK} strokeWidth="2.2" strokeDasharray="12 4 3 4" />
+      <path d="M112 556H200M380 556H468" fill="none" stroke={INK} strokeWidth="0.7" strokeDasharray="5 3" />
+      {/* text on the hatch sits on white */}
+      <g fill="#fff">
+        <rect x="237" y="236" width="86" height="14" /><rect x="228" y="408" width="98" height="25" />
+        <rect x="325" y="331" width="12" height="66" /><rect x="320" y="443" width="15" height="13" />
+      </g>
+      {/* hsx and ld, dimensioned inside the panel beside column C */}
+      <path d="M341 292V460M335 460H360" fill="none" stroke={INK} strokeWidth="0.6" />
+      <path d="M337 296l8 -8M337 440l8 -8M337 464l8 -8" fill="none" stroke={INK} strokeWidth="1.3" />
+      {/* grid bubbles */}
+      <g fill="#fff" stroke={INK} strokeWidth="0.9"><circle cx="210" cy="100" r="12" /><circle cx="370" cy="100" r="12" /></g>
+      <g fontSize="12" fontWeight="600" textAnchor="middle" fill={INK}><text x="210" y="104">B</text><text x="370" y="104">C</text></g>
+      {/* dimension strings and level marks */}
+      <path d={`M210 128H370M500 188V556M474 188H506M474 292H506M474 436H506M474 556H506${S301_LEVELS.map((l) => `M104 ${l[2]}H110`).join('')}M392 237H380`} fill="none" stroke={INK} strokeWidth="0.6" />
+      <path d="M206 132l8 -8M366 132l8 -8M496 192l8 -8M496 296l8 -8M496 440l8 -8M496 560l8 -8" fill="none" stroke={INK} strokeWidth="1.3" />
+      <g fontSize="10" textAnchor="middle" fill={INK}>
+        <text x="290" y="124">20'-0"</text>
+        <text x="495.5" y="240" transform="rotate(-90 495.5 240)">13'-0"</text>
+        <text x="495.5" y="364" transform="rotate(-90 495.5 364)">18'-0"</text>
+        <text x="495.5" y="496" transform="rotate(-90 495.5 496)">15'-0"</text>
+        <text x="334.5" y="364" transform="rotate(-90 334.5 364)">hsx = 18'-0"</text>
+      </g>
+      <g fontSize="9.5" fill={INK}>
+        <text x="40" y="170" fontWeight="700">LEVEL</text><text x="100" y="170" fontWeight="700" textAnchor="end">EL.</text>
+        {S301_LEVELS.map(([mark, el, y]) => (
+          <React.Fragment key={mark}>
+            <text x="40" y={y + 3.5} fontWeight="700">{mark}</text><text x="100" y={y + 3.5} textAnchor="end">{el}</text>
+          </React.Fragment>
+        ))}
+        <text x="280" y="246.5" textAnchor="middle">16" WALL PANEL</text>
+        <text x="277" y="418.5" textAnchor="middle" fontWeight="700">CRITICAL SECTION</text><text x="277" y="429.5" textAnchor="middle">ASSUMED AT GRADE</text>
+        <text x="333" y="453" textAnchor="end">ℓd</text>
+        <text x="395" y="240.5">30"×30" COL.</text>
+        <text x="156" y="227" textAnchor="middle">24"×32" BEAM</text>
+        <text x="437" y="267.5">TYP. EACH FLOOR</text>
+        <text x="290" y="574" textAnchor="middle">FOUNDATION NOT GIVEN IN SOURCE</text>
+      </g>
+      {/* keynotes on the elevation */}
+      <path d="M165 350H200M416 396L381 408M424 273V292" fill="none" stroke={INK} strokeWidth="0.8" />
+      <g fill="#fff" stroke={INK} strokeWidth="1">
+        <circle cx="280" cy="350" r="9" /><circle cx="156" cy="350" r="9" /><circle cx="424" cy="392" r="9" /><circle cx="424" cy="264" r="9" />
+        {KEYNOTES.map((k, i) => <circle key={k[0]} cx="568" cy={232.5 + 32 * i} r="8" />)}
+        <circle cx="30" cy="618" r="9" />
+      </g>
+      <g fontSize="10" fontWeight="700" textAnchor="middle" fill={INK}>
+        <text x="280" y="353.5">1</text><text x="156" y="353.5">2</text><text x="424" y="395.5">3</text><text x="424" y="267.5">4</text>
+        {KEYNOTES.map((k, i) => <text key={k[0]} x="568" y={236 + 32 * i}>{i + 1}</text>)}
+        <text x="30" y="621.5">1</text>
+      </g>
+      {/* key plan, turned as S-101: north to the left */}
+      <path d="M592 70.9V163.1M619 70.9V163.1M646 70.9V163.1M673 70.9V163.1M700 70.9V163.1M727 70.9V163.1M754 70.9V163.1M781 70.9V163.1M590.9 72H782.1M590.9 108H782.1M590.9 126H782.1M590.9 162H782.1" fill="none" stroke={GRID} strokeWidth="0.4" />
+      <rect x="590.9" y="70.9" width="191.2" height="92.2" fill="none" stroke={INK} strokeWidth="1" />
+      <path d="M646 108V126M700 108V126M727 108V126" fill="none" stroke="#77777C" strokeWidth="2.6" />
+      <path d="M673 108V126" fill="none" stroke={ACCENT} strokeWidth="4" />
+      <circle cx="838" cy="88" r="11" fill="none" stroke={INK} strokeWidth="0.9" />
+      <path d="M848 88H832" fill="none" stroke={INK} strokeWidth="1.2" />
+      <path d="M827 88l9 -4.5v9z" fill={INK} />
+      <g fontSize="8.5" textAnchor="middle" fill={INK}>
+        <text x="592" y="175">1</text><text x="673" y="175" fontWeight="700">4</text><text x="781" y="175">8</text>
+        <text x="582" y="75">D</text><text x="582" y="111" fontWeight="700">C</text><text x="582" y="129" fontWeight="700">B</text><text x="582" y="165">A</text>
+      </g>
+      <text x="815" y="92" fontSize="11" fontWeight="700" textAnchor="middle" fill={INK}>N</text>
+      <g fontSize="9.5" fill={INK}>
+        <text x="560" y="60" fontSize="11" fontWeight="700">KEY PLAN</text>
+        <text x="806" y="124">WALL ON GRID 4, BETWEEN B AND C.</text>
+        <text x="806" y="136">THE ELEVATION LOOKS NORTH.</text>
+        <text x="806" y="148">WALLS ALSO ON GRIDS 3, 5 AND 6.</text>
+        <text x="560" y="204" fontSize="11" fontWeight="700">KEYNOTES</text><text x="624" y="204">ACI 318-19 UNLESS NOTED</text>
+        {KEYNOTES.map(([clause, check, where], i) => (
+          <React.Fragment key={clause}>
+            <text x="584" y={236 + 32 * i} fontWeight="700">{clause}</text><text x="690" y={236 + 32 * i}>{check}</text>
+            <text x="690" y={248 + 32 * i} fontSize="9">AT: {where}</text>
+          </React.Fragment>
+        ))}
+        <text x="560" y="382" fontSize="11" fontWeight="700">NOTES</text>
+        {S301_NOTES.map((t, i) => <text key={t} x="560" y={404 + 13 * i}>{t}</text>)}
+        <text x="46" y="641">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+      </g>
+      {/* title strip */}
+      <path d="M560 210H1020M560 388H1020M20 598H1020M46 627H452" fill="none" stroke={INK} strokeWidth="0.8" />
+      <text x="46" y="622" fontSize="14" fontWeight="700" fill={INK}>WALL BASE ELEVATION AT GRID 4, LOOKING NORTH</text>
+      <rect x="520" y="612" width="40" height="5" fill={INK} stroke={INK} strokeWidth="0.6" />
+      <rect x="560" y="612" width="40" height="5" fill="#fff" stroke={INK} strokeWidth="0.6" />
+      <g fontSize="9" textAnchor="middle" fill={INK}>
+        <text x="520" y="630">0</text><text x="560" y="630">5</text><text x="600" y="630">10 FT</text>
+      </g>
+      <rect x="962" y="604" width="58" height="40" fill="none" stroke={INK} strokeWidth="0.9" />
+      <text x="991" y="630" fontSize="15" fontWeight="700" textAnchor="middle" fill={INK}>S-301</text>
+    </Sheet>
+  );
+}
+
+// S-302: 28 units to a foot. Grid B at x = 185, grid C at x = 745, grid 4 at y = 200.
+// Three of the seven failure cards of "Structural walls and core": [cost, clause, the error in two lines].
+const FLAGS = [
+  ['LIFE SAFETY', '18.10.3.1', 'WALL SHEAR TAKEN FROM THE ANALYSIS WITH A FIXED', 'OVERSTRENGTH OF 1.5, OR WITH NO AMPLIFICATION.'],
+  ['LIFE SAFETY', '18.10.6.2(b)', 'SPECIAL BOUNDARY ELEMENTS CHECKED FOR HEIGHT ONLY;', 'THICKNESS AND DRIFT-CAPACITY CHECKS SKIPPED.'],
+  ['FINANCIAL', '11.6', 'MINIMUM WALL STEEL TAKEN FROM A REMEMBERED RATIO,', 'WITHOUT CHECKING BAR SIZE AND fy.'],
+];
+const S302_NOTES = [
+  '1. FLAGS ARE THREE OF THE SEVEN FAILURE CARDS WRITTEN FOR STRUCTURAL WALLS',
+  '    AND CORE: SIX ARE LIFE SAFETY, ONE IS FINANCIAL.',
+  '2. A FLAG MARKS WHERE THE ERROR LANDS ON THE WALL. IT IS NOT A FINDING ON A',
+  '    SUBMITTED DRAWING.',
+  '3. EVERY LIFE-SAFETY FINDING GOES TO AN ENGINEER FIRST.',
+  '4. COLUMNS 30" × 30". WALL PANEL 16". GEOMETRY FROM FEMA P-751 (2009), CH. 7.',
+  '5. REINFORCEMENT NOT SHOWN. FOR ILLUSTRATION. NOT FOR CONSTRUCTION.',
+];
+const flagColor = (cost) => (cost === 'LIFE SAFETY' ? RED : AMBER);
+
+// A revision cloud around a rectangle: scallops that bulge outward on every side.
+function cloud(x, y, w, h) {
+  const nx = Math.round(w / 18), ny = Math.round(h / 18);
+  const dx = +(w / nx).toFixed(2), dy = +(h / ny).toFixed(2);
+  const rx = +(dx * 0.62).toFixed(2), ry = +(dy * 0.62).toFixed(2);
+  return `M${x} ${y}${`a${rx} ${rx} 0 0 1 ${dx} 0`.repeat(nx)}${`a${ry} ${ry} 0 0 1 0 ${dy}`.repeat(ny)}${`a${rx} ${rx} 0 0 1 ${-dx} 0`.repeat(nx)}${`a${ry} ${ry} 0 0 1 0 ${-dy}`.repeat(ny)}z`;
+}
+
+function Flag({ x, y, n, color }) {
+  return (
+    <g>
+      <path d={`M${x} ${y - 12}l11.5 20h-23z`} fill="#fff" stroke={color} strokeWidth="1.4" />
+      <text x={x} y={y + 5} fontSize="10" fontWeight="700" textAnchor="middle" fill={color}>{n}</text>
+    </g>
+  );
+}
+
+export function SheetS302() {
+  return (
+    <Sheet
+      viewBox="0 0 1040 560"
+      label="Sheet S-302, plan section of the shear wall on grid 4: a 16 inch panel, 17 feet 6 inches clear between the 30 inch columns at B and C, with the frame beams above shown dashed. Three review flags mark where a general model is likely to go wrong: wall shear and minimum wall steel on the panel, and the boundary elements at both wall ends."
+    >
+      <defs><Hatch id="s302-hatch" /></defs>
+      <path d="M185 84V318M745 84V318M48 200H864" fill="none" stroke={GRID} strokeWidth="0.6" strokeDasharray={CHAIN} />
+      {/* frame beams over, 24 in. wide, on grids 4, B and C */}
+      <path d="M150 172H70M150 228H70M780 172H860M780 228H860M157 165V100M213 165V100M157 235V300M213 235V300M717 165V100M773 165V100M717 235V300M773 235V300" fill="none" stroke={INK} strokeWidth="0.9" strokeDasharray="7 3.5" />
+      {/* the cut: two 30 in. columns and the 16 in. panel between them */}
+      <path d="M150 165h70v16.33h490v-16.33h70v70h-70v-16.33h-490v16.33h-70z" fill="url(#s302-hatch)" stroke={INK} strokeWidth="1.6" />
+      {/* grid bubbles */}
+      <g fill="#fff" stroke={INK} strokeWidth="0.9"><circle cx="185" cy="72" r="12" /><circle cx="745" cy="72" r="12" /><circle cx="36" cy="200" r="12" /></g>
+      <g fontSize="12" fontWeight="600" textAnchor="middle" fill={INK}><text x="185" y="76">B</text><text x="745" y="76">C</text><text x="36" y="204">4</text></g>
+      {/* dimension strings */}
+      <path d="M220 330H710M150 352H780M220 264V336M710 264V336M150 264V358M780 264V358M878 181.33V218.67M866 181.33H884M866 218.67H884" fill="none" stroke={INK} strokeWidth="0.6" />
+      <path d="M216 334l8 -8M706 334l8 -8M146 356l8 -8M776 356l8 -8M875 184.33l6 -6M875 221.67l6 -6" fill="none" stroke={INK} strokeWidth="1.3" />
+      <g fontSize="10" fill={INK}>
+        <text x="465" y="326" textAnchor="middle">17'-6" CLEAR</text><text x="465" y="348" textAnchor="middle">22'-6" OVERALL</text>
+        <text x="889" y="204">16"</text>
+        <text x="786" y="108" fontSize="9.5">FRAME BEAMS OVER,</text><text x="786" y="120" fontSize="9.5">SHOWN DASHED</text>
+      </g>
+      {/* review clouds and their flags */}
+      <path d={cloud(380, 158, 180, 84) + cloud(132, 146, 132, 108) + cloud(666, 146, 132, 108)} fill="none" stroke={RED} strokeWidth="1.5" />
+      <path d="M430 137V149M300 137L268 151M630 137L662 151" fill="none" stroke={RED} strokeWidth="0.9" />
+      <path d="M510 137V149" fill="none" stroke={AMBER} strokeWidth="0.9" />
+      <Flag x={430} y={128} n="1" color={RED} /><Flag x={510} y={128} n="3" color={AMBER} />
+      <Flag x={300} y={128} n="2" color={RED} /><Flag x={630} y={128} n="2" color={RED} />
+      {/* flag schedule and notes */}
+      <path d="M46 394H540M580 394H1020M20 506H1020M46 535H452" fill="none" stroke={INK} strokeWidth="0.8" />
+      <g fontSize="9.5" fill={INK}>
+        <text x="46" y="388" fontSize="11" fontWeight="700">REVIEW FLAGS</text><text x="138" y="388">LIKELY ERRORS OF A GENERAL MODEL. CLAUSES: ACI 318-19.</text>
+        {FLAGS.map(([cost, clause, a, b], i) => (
+          <React.Fragment key={clause}>
+            <text x="80" y={418 + 30 * i} fontWeight="700" fill={flagColor(cost)}>{cost}</text>
+            <text x="166" y={418 + 30 * i} fontWeight="700">{clause}</text>
+            <text x="252" y={418 + 30 * i}>{a}</text><text x="252" y={429 + 30 * i}>{b}</text>
+          </React.Fragment>
+        ))}
+        <text x="580" y="388" fontSize="11" fontWeight="700">NOTES</text>
+        {S302_NOTES.map((t, i) => <text key={t} x="580" y={410 + 13 * i} style={{ whiteSpace: 'pre' }}>{t}</text>)}
+        <text x="46" y="549">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+      </g>
+      {FLAGS.map(([cost], i) => <Flag key={i} x={60} y={416 + 30 * i} n={i + 1} color={flagColor(cost)} />)}
+      {/* title strip */}
+      <circle cx="30" cy="526" r="9" fill="#fff" stroke={INK} strokeWidth="1" />
+      <text x="30" y="529.5" fontSize="10" fontWeight="700" textAnchor="middle" fill={INK}>1</text>
+      <text x="46" y="530" fontSize="14" fontWeight="700" fill={INK}>WALL PLAN SECTION AT GRID 4, WITH REVIEW FLAGS</text>
+      <rect x="520" y="520" width="28" height="5" fill={INK} stroke={INK} strokeWidth="0.6" />
+      <rect x="548" y="520" width="28" height="5" fill="#fff" stroke={INK} strokeWidth="0.6" />
+      <rect x="576" y="520" width="56" height="5" fill={INK} stroke={INK} strokeWidth="0.6" />
+      <g fontSize="9" textAnchor="middle" fill={INK}>
+        <text x="520" y="538">0</text><text x="548" y="538">1</text><text x="576" y="538">2</text><text x="632" y="538">4 FT</text>
+      </g>
+      <circle cx="700" cy="528" r="12" fill="none" stroke={INK} strokeWidth="0.9" />
+      <path d="M700 538V522" fill="none" stroke={INK} strokeWidth="1.2" />
+      <path d="M700 517l-4.5 9h9z" fill={INK} />
+      <text x="721" y="532" fontSize="11" fontWeight="700" textAnchor="middle" fill={INK}>N</text>
+      <rect x="962" y="512" width="58" height="40" fill="none" stroke={INK} strokeWidth="0.9" />
+      <text x="991" y="538" fontSize="15" fontWeight="700" textAnchor="middle" fill={INK}>S-302</text>
     </Sheet>
   );
 }
