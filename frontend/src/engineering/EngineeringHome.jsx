@@ -3,9 +3,8 @@
 // tnega.app's home since 2026-10-19 (owner): the structural engineering
 // review agent. The tokenized-stock product moved to /finance (basePath.js).
 //
-// WHAT THIS PAGE MAY SAY. The agent is in development: nothing here reads a
-// drawing yet, so the page never says it does. It describes what is being
-// built, shows the check library (the 3D town, public/town/, general
+// WHAT THIS PAGE MAY SAY. The page never says the agent reads a drawing. It
+// describes what the agent is designed to check, shows the check library (the 3D town, public/town/, general
 // engineering content from the public codes) and says who builds it.
 //
 // THE PAGE, TOP TO BOTTOM (owner, 2026-12-08):
@@ -100,8 +99,8 @@ const WORK = [
     text: 'For civil engineers evaluating frontier models on structural review.' },
   { name: 'BIM practice', status: 'Live', tone: 'live', href: '/bim/', link: 'Start practising',
     text: 'A free structural BIM course with an automatic checker, so anyone can practise without paid software.' },
-  { name: 'Review agent', status: 'In development', tone: 'dev', href: LINKEDIN, link: 'Talk about a pilot', newTab: true,
-    text: 'Checks reinforced concrete drawings against the code of record and sends every life-safety finding to an engineer. It does not review drawings yet.' },
+  { name: 'Review agent', status: 'Open to pilots', tone: 'dev', href: LINKEDIN, link: 'Talk about a pilot', newTab: true,
+    text: 'Designed to check reinforced concrete drawings against the code of record and send every life-safety finding to an engineer.' },
 ];
 const TONE = { live: 'text-pos', plain: 'text-muted', dev: 'text-warn' };
 
@@ -415,7 +414,7 @@ export default function EngineeringHome() {
             <p className="text-[17px] sm:text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
             <div className="flex-1 flex flex-col justify-between pt-2 pb-4 sm:flex-none sm:my-auto sm:py-0 sm:grid gap-x-12 sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
               <div>
-                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings, in development. It starts from six kinds of concrete structure, modelled in 3D:</p>
+                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings. It starts from six kinds of concrete structure, modelled in 3D:</p>
                 <ul className="mt-2 sm:mt-4">
                   {INTRO_LIST.map(([key, name]) => (
                     <li key={key}>
@@ -450,7 +449,7 @@ export default function EngineeringHome() {
         <section className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14 items-end">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Structural engineering · in development</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Structural engineering · AI review</p>
               <h1 className="mt-3 text-[34px] leading-[40px] sm:text-[46px] sm:leading-[52px] font-semibold tracking-[-0.02em] [text-wrap:balance]">
                 An AI reviewer for structural drawings that knows where AI goes wrong.
               </h1>
@@ -465,7 +464,7 @@ export default function EngineeringHome() {
                 <a href="#walk" className="h-11 px-5 rounded bg-accent text-accent-fg text-[14px] font-semibold inline-flex items-center">Walk through one building</a>
                 <a href="#eval" className="h-11 px-5 rounded border border-line-strong text-[14px] font-semibold inline-flex items-center">See the evaluation results</a>
               </div>
-              <p className="mt-4 text-[12px] text-muted">The agent does not review drawings yet. This page shows what it is being built to check.</p>
+              <p className="mt-4 text-[12px] text-muted">This page shows what the agent is designed to check.</p>
             </div>
           </div>
 

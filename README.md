@@ -3,10 +3,10 @@
 Live: [https://www.tnega.app](https://www.tnega.app) · Docs: [docs/](docs/README.md), also on the site at [/finance/docs](https://www.tnega.app/finance/docs) · Demo video: [YouTube](https://www.youtube.com/watch?v=AlatZXpy6Vo)
 
 **Two products, one domain (since 19 October 2026).** The home page,
-[tnega.app](https://www.tnega.app), is a structural engineering review agent in
-development: it is being built to check reinforced concrete drawings against
-ACI 318-19 and ASCE 7-16 and send every life-safety finding to an engineer. It
-does not review drawings yet; the page shows its check library as a 3D town
+[tnega.app](https://www.tnega.app), is the structural engineering review agent I
+am building: it is designed to check reinforced concrete drawings against
+ACI 318-19 and ASCE 7-16 and send every life-safety finding to an engineer. The
+page shows its check library as a 3D town
 ([/town/](https://www.tnega.app/town/), `frontend/public/town/`). Everything
 below is **Tnega Finance**, now at [tnega.app/finance](https://www.tnega.app/finance).
 Every older finance address (`/stocks`, `/sign/<id>`, `/market`, ...) still
@@ -28,8 +28,7 @@ the results side by side.
 
 Tnega never holds funds or a user's keys and never signs a transaction. A purchase or a sale is signed
 by the user, in their own wallet, or nothing happens. Everything on the site is
-a measurement, not a recommendation. Tnega is in its proof-of-concept phase and
-is not yet commercial.
+a measurement, not a recommendation. Tnega is not a commercial service.
 
 As of 11 October 2026 at 06:32 UTC, the live data (`/api/te/summary`, or the
 MCP tool `tnega_summary`) held 1,378 stocks and ETFs in 7,279 tokenized
@@ -108,9 +107,8 @@ on Ethereum. These figures move; the site and the API carry the current ones.
 
 ## Pricing
 
-Tnega is free while it is a proof of concept: no account, and no fee of its own
-on top of what a route costs. Once it works at scale, the plan is a
-subscription of 20 USDC (or $20) a month.
+Tnega is free: no account, and no fee of its own on top of what a route
+costs.
 
 ## Repository
 

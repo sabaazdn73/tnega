@@ -303,7 +303,7 @@ The not-valid state is a made-up link that carries no order.
 
 - LI.FI's fee, on the EVM chains: 0.25% of the amount, taken out of the amount paid (on a sale, out of the tokens sold, so out of what you receive).
 - The network fee for the approval and the swap, paid by your wallet in the chain's gas token. On Solana: the network fee in SOL for the one transaction, plus the rent of a token account if your wallet does not have one for that token yet. There is no LI.FI fee on Solana.
-- Tnega: none. Tnega is free while it is a proof of concept; once it works at scale, the plan is a subscription of 20 USDC (or $20) a month.
+- Tnega: none.
 
 The costs on Tnega's stock pages already include LI.FI's 0.25% fee and gas, so
 the figure the version was chosen by and the figure you pay are measured the

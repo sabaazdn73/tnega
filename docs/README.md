@@ -39,8 +39,7 @@ Everything on the site is a measurement, not a recommendation. Tnega never
 holds funds or keys and never signs: an order prepared through Tnega is signed
 by you, in your own wallet, on a signing page or a stock page's Buy or Sell
 tab, or nothing happens. Tnega takes
-no fee. It is free while it is a proof of concept; once it works at scale, the
-plan is a subscription of 20 USDC (or $20) a month.
+no fee.
 
 ## Buying
 
