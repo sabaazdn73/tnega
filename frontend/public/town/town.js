@@ -300,7 +300,7 @@ function render(){
       h+=`<h3>Critical checks to cover</h3>${checksList(S.checks)}${S.scen&&S.scen.length?`<h3>Review scenarios where a general AI model is likely to fail</h3>${scenarioCards(S.scen)}<p class="note">Results of these tasks: <a href="/eval/" target="_blank" rel="noopener">the task pipeline</a>. Prompts, answer keys and traps stay private.</p>`:''}<h3>Where AI goes wrong</h3>${trapCards(TRAPS[SKEY[current.s]])}${S.status==='plan'?'<p class="note">Planned after the structure types before it.</p>':''}`;
     }
   }
-  h+=`<p class="note">Clause numbers refer to ACI 318-19 unless another standard is named. General engineering content from the public codes. These are the checks Tnega's review agent is being built to run; the agent is in development and not available yet. Model geometry: see the source table of each structure.</p>`;
+  h+=`<p class="note">Clause numbers refer to ACI 318-19 unless another standard is named. General engineering content from the public codes. These are the checks Tnega's review agent is designed to run. Model geometry: see the source table of each structure.</p>`;
   panel.innerHTML=h; legend();
 }
 panel.addEventListener('click',e=>{
