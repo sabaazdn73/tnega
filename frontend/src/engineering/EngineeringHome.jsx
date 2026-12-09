@@ -92,6 +92,8 @@ const WORK = [
     text: 'Six kinds of concrete structure at true scale. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 6 structure types, 16 member groups, 84 failure cards, 25 review scenarios.' },
   { name: 'Structural Review Eval', status: 'Results published', tone: 'live', href: '#eval', link: 'See the results',
     text: 'Six review tasks on US codes, written and keyed by a structural engineer, run on four frontier models in 42 trials.' },
+  { name: 'Review Gauntlet', status: 'Live', tone: 'live', href: '/gauntlet/', link: 'Open the gauntlet', newTab: true,
+    text: 'The 42 trials of the six review tasks, each stamped approved, rejected or no answer. Switch the code book closed or open and follow each model through the six rounds.' },
   { name: 'Task pipeline', status: 'Public, read only', tone: 'plain', href: '/eval/', link: 'Open the pipeline', newTab: true,
     text: 'Nine stages for building a test task, with three human gates that cannot pass without a signature.' },
   { name: 'Review notebook', status: 'Live', tone: 'live', href: '/notebook/', link: 'Read the notebook',

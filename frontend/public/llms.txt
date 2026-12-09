@@ -1,6 +1,6 @@
 # Tnega
 
-Tnega has two parts. The home page, https://www.tnega.app/, is a structural engineering review agent in development: it is being built to check reinforced concrete drawings against ACI 318-19 and ASCE 7-16, mark where a general AI model is likely to go wrong, and send every life-safety finding to an engineer. It is not available to use yet. Everything below is Tnega Finance, at https://www.tnega.app/finance, which is live.
+Tnega has two parts. The home page, https://www.tnega.app/, is a structural engineering review agent in development: it is being built to check reinforced concrete drawings against ACI 318-19 and ASCE 7-16, mark where a general AI model is likely to go wrong, and send every life-safety finding to an engineer. It is not available to use yet. The results of the six structural review tasks are at https://www.tnega.app/gauntlet/ (the Review Gauntlet: 42 trials of four AI models, each stamped approved, rejected or no answer, with the code book closed or open). Everything below is Tnega Finance, at https://www.tnega.app/finance, which is live.
 
 ## Tnega Finance
 
