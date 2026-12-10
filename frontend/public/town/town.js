@@ -180,7 +180,7 @@ const STRUCTURES = {
     checks:[["13.3","Footing and mat bearing, one-way and two-way shear"],["ASCE 7 3.2","Lateral soil loads and hydrostatic pressure"],["IBC 1807","Foundation and retaining walls"],["","Overturning and sliding stability, key design"],["","Buoyancy of basement slabs"],["","Excavation shoring next to existing buildings"]],
     cam:[-130,30,470], target:[-17,-18,360]},
   bridge:{name:"Bridge condition assessment",status:"plan",phase:"Structure type 5 · planned",
-    lede:"Existing concrete girder bridge: inspection findings, load rating and vibration-based damage detection, the area of the MSc seminar.",
+    lede:"Existing concrete girder bridge: inspection findings, load rating and vibration-based damage detection, the area of the seminar in my MSc in Civil Engineering – Structural Engineering.",
     study:{href:"/bridge/vasco-da-gama/",label:"First worked study: modal model of the Vasco da Gama Bridge, Lisbon, calibrated to measured frequencies"},
     codes:["AASHTO MBE","AASHTO LRFD BDS 9th ed.","ACI 228.1R-19","ACI 228.2R"],
     checks:[["MBE Sec. 6","Load rating (LRFR) with condition and system factors"],["MBE Sec. 4","Inspection findings into member capacity"],["ACI 228.1R","In-place strength from nondestructive tests"],["","Damage detection from modal data and environmental effects"],["LRFD Sec. 5","Capacity of deteriorated prestressed girders"]],

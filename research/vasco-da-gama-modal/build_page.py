@@ -108,7 +108,7 @@ tr:last-child td{{border-bottom:0}}
 </div>
 
 <h2>Why this bridge</h2>
-<p>It is my favourite structure and it is close to where I live. It is also a good test case for vibration-based assessment, the subject of my MSc research: a long, fully suspended, lightly damped deck whose modes were measured carefully and published, so a model can be checked against the structure itself rather than against another model.</p>
+<p>It is my favourite structure and it is close to where I live. It is also a good test case for vibration-based assessment, the subject of the seminar in my MSc in Civil Engineering – Structural Engineering: a long, fully suspended, lightly damped deck whose modes were measured carefully and published, so a model can be checked against the structure itself rather than against another model.</p>
 
 <h2>What was done</h2>
 <ol>

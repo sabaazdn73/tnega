@@ -802,7 +802,7 @@ export default function EngineeringHome() {
           </div>
           <div>
             <p className="text-[17px] leading-[27px]">
-              Saba Azadegan is an independent researcher and developer with an MSc in Structural Engineering. She writes
+              Saba Azadegan is an independent researcher and developer with an MSc in Civil Engineering – Structural Engineering. She writes
               expert-level structural review tasks and judges how AI models answer them.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
