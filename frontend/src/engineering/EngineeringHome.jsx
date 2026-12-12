@@ -745,7 +745,7 @@ export default function EngineeringHome() {
                 <p className="mt-2 text-[15px] leading-[23px] text-muted">
                   Before the agent is trusted, it is measured on expert-written tasks. Each task moves through nine stages.
                   Stages 1, 2 and 9 are human gates that cannot pass without the engineer's signature. At every other stage
-                  the AI does the work and the engineer checks one decisive point.
+                  AI assists and the engineer checks the decisive point.
                 </p>
                 <div className="flex flex-wrap gap-x-7">
                   <a href="/eval/" target="_blank" rel="noreferrer" className={LINK}>Open the task pipeline <ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -760,7 +760,7 @@ export default function EngineeringHome() {
                 </ol>
                 <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
                   <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-sm bg-accent" />Human gate, signature needed</span>
-                  <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-sm bg-inset border border-line" />AI does it, the engineer checks one thing</span>
+                  <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-sm bg-inset border border-line" />AI assists, the engineer checks the decisive point</span>
                 </div>
               </div>
             </div>
