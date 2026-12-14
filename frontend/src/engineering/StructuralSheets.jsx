@@ -117,7 +117,7 @@ export function SheetS101() {
       {/* title strip */}
       <path d="M20 582H1020M20 609H250" fill="none" stroke={INK} strokeWidth="0.8" />
       <text x="20" y="604" fontSize="15" fontWeight="700" fill={INK}>TYPICAL FLOOR FRAMING PLAN</text>
-      <text x="20" y="624" fontSize="9.5" fill={INK}>RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+      <text x="20" y="624" fontSize="9.5" fill={INK}>CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
       <rect x="300" y="598" width="40" height="5" fill={INK} stroke={INK} strokeWidth="0.6" />
       <rect x="340" y="598" width="40" height="5" fill="#fff" stroke={INK} strokeWidth="0.6" />
       <rect x="380" y="598" width="80" height="5" fill={INK} stroke={INK} strokeWidth="0.6" />
@@ -259,7 +259,7 @@ export function SheetS201() {
         <text x="584" y="350.5">MEMBER UNDER REVIEW: THE SHEAR WALL, 1</text>
         <text x="560" y="372" fontSize="11" fontWeight="700">NOTES</text>
         {S201_NOTES.map(([x, t], i) => <text key={t} x={x} y={394 + 13 * i}>{t}</text>)}
-        <text x="46" y="641">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+        <text x="46" y="641">CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
       </g>
       {/* title strip */}
       <path d="M560 252H1020M560 378H1020M20 598H1020M46 627H452" fill="none" stroke={INK} strokeWidth="0.8" />
@@ -397,7 +397,7 @@ export function SheetS301() {
         ))}
         <text x="560" y="382" fontSize="11" fontWeight="700">NOTES</text>
         {S301_NOTES.map((t, i) => <text key={t} x="560" y={404 + 13 * i}>{t}</text>)}
-        <text x="46" y="641">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+        <text x="46" y="641">CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
       </g>
       {/* title strip */}
       <path d="M560 210H1020M560 388H1020M20 598H1020M46 627H452" fill="none" stroke={INK} strokeWidth="0.8" />
@@ -490,7 +490,7 @@ export function SheetS302() {
         ))}
         <text x="580" y="388" fontSize="11" fontWeight="700">NOTES</text>
         {S302_NOTES.map((t, i) => <text key={t} x="580" y={410 + 13 * i} style={{ whiteSpace: 'pre' }}>{t}</text>)}
-        <text x="46" y="549">RC CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
+        <text x="46" y="549">CODE TOWN, COMMERCIAL AND OFFICE BUILDING</text>
       </g>
       {FLAGS.map(([cost], i) => <Flag key={i} x={60} y={416 + 30 * i} n={i + 1} color={flagColor(cost)} />)}
       {/* title strip */}

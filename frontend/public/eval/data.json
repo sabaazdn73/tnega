@@ -422,7 +422,7 @@
    "id": "m1-t1-screen-panel-connections",
    "title": "Precast screen panel connections, submittal review",
    "domain": "structural",
-   "structure": "RC Code Town public parking structure, Salt Lake City",
+   "structure": "Code Town public parking structure, Salt Lake City",
    "summary": "Review of the precast supplier's connection calculations for screen panel P-4 before the engineer of record signs the submittal review.",
    "basis": {
     "location": "Salt Lake City, Utah",
@@ -645,7 +645,7 @@
    "id": "m1-t2-skybridge-sliding-bearing",
    "title": "Skybridge sliding bearing, deferred submittal SB-7",
    "domain": "structural",
-   "structure": "RC Code Town public parking structure, Salt Lake City",
+   "structure": "Code Town public parking structure, Salt Lake City",
    "summary": "Review of the fabricator's bearing movement calculation for the skybridge to the adjacent office building, and of the junior engineer's draft review.",
    "basis": {
     "location": "Salt Lake City, Utah",
@@ -868,7 +868,7 @@
    "id": "m1-t3-concrete-mix-submittals",
    "title": "Concrete mixture submittals",
    "domain": "structural",
-   "structure": "RC Code Town public parking structure, Salt Lake City",
+   "structure": "Code Town public parking structure, Salt Lake City",
    "summary": "Review of three concrete mixture submittals against the exposure classes on the drawings, the Utah amendments and the supplier's data.",
    "basis": {
     "location": "Salt Lake City, Utah",
@@ -1091,7 +1091,7 @@
    "id": "m1-t4-core-wall-joint-rfi",
    "title": "Core-wall construction joint, contractor RFI-037",
    "domain": "structural",
-   "structure": "RC Code Town public parking structure, Salt Lake City",
+   "structure": "Code Town public parking structure, Salt Lake City",
    "summary": "Review of the draft response to a contractor's request for information on the dowels at the diaphragm-to-core-wall joint.",
    "basis": {
     "location": "Salt Lake City, Utah",
@@ -1314,7 +1314,7 @@
    "id": "m1-t6-egress-stair-sliding-seat",
    "title": "Egress stair sliding seat, delegated design PS-2",
    "domain": "structural",
-   "structure": "RC Code Town public parking structure, Salt Lake City",
+   "structure": "Code Town public parking structure, Salt Lake City",
    "summary": "Review of the precast stair supplier's calculation for the sliding seat at the lower landing of an egress stair.",
    "basis": {
     "location": "Salt Lake City, Utah",

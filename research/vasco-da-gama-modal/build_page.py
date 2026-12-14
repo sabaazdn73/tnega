@@ -95,10 +95,10 @@ tr:last-child td{{border-bottom:0}}
 </head>
 <body>
 <main>
-<div class="eyebrow">RC Code Town · bridge condition assessment · worked study 1</div>
+<div class="eyebrow">Bridge modal study</div>
 <h1>Vasco da Gama Bridge: a calibrated modal model</h1>
 <p class="lede">A simplified 3D OpenSeesPy model of the cable-stayed main bridge over the Tagus in Lisbon, tuned to the natural frequencies measured in a published ambient vibration test, then checked against higher modes it was not tuned to.</p>
-<p class="meta">Saba Azadegan · code, data and figures: <a href="{REPO}">research/vasco-da-gama-modal</a> · back to the <a href="/town/">code town</a></p>
+<p class="meta">Saba Azadegan · code, data and figures: <a href="{REPO}">research/vasco-da-gama-modal</a> · back to <a href="/">Tnega</a></p>
 
 <div class="facts">
 <div><b>420 m</b><span>main span, 829.2 m cable-stayed length</span></div>

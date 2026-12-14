@@ -19,7 +19,7 @@ hard. How the tasks are designed is set out in
 | Page | What it shows | Code |
 |---|---|---|
 | [Home](https://www.tnega.app/) | The review agent and what it is designed to check | `frontend/src/engineering/` |
-| [RC Code Town](https://www.tnega.app/town/) | An interactive 3D town of US reinforced concrete structures: for each member, the governing ACI 318-19 and ASCE 7-16 provisions, the checks that matter and where a general AI model is likely to go wrong | `frontend/public/town/` |
+| [Code Town](https://www.tnega.app/town/) | An interactive 3D town of US reinforced concrete structures and railway bridge KW51: for each member, the governing provisions, the checks that matter and where a general AI model is likely to go wrong. The bridge is built from KU Leuven's finite element model (`kw51.js`, CC BY-NC-SA 4.0) | `frontend/public/town/` |
 | [Review Gauntlet](https://www.tnega.app/gauntlet/) | 42 attempts by four AI models on six expert structural review tasks, each stamped approved, rejected or no answer, with the code book closed or open | `frontend/public/gauntlet/` |
 | [Eval Task Pipeline](https://www.tnega.app/eval/) | How each expert evaluation task moves through nine stages, where the human signs, what the grader is given, and how the models score | `frontend/public/eval/` |
 | [Review Notebook for Civil Engineers](https://www.tnega.app/notebook/) | Structural engineering fundamentals, module by module, with worked examples, figures, practice problems, traps to test on AI models and the checks a review agent should run | `frontend/public/notebook/` |
@@ -72,6 +72,8 @@ in [`docs/`](docs/README.md) and on the site at
 MIT, see [LICENSE](LICENSE), except the photographs in
 [`frontend/public/photography/photos/`](frontend/public/photography/photos/): those are
 © Saba Azadegan, all rights reserved, and the MIT licence does not cover them.
+The geometry of railway bridge KW51 in [`frontend/public/town/kw51.js`](frontend/public/town/kw51.js), from the finite element
+model by K. Maes, M. van de Velde and G. Lombaert (KU Leuven), is under CC BY-NC-SA 4.0, like its source.
 Third-party dependencies and their terms are in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Data sources and their terms
 are described in [docs/data-sources.md](docs/data-sources.md).

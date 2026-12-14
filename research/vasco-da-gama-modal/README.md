@@ -2,9 +2,9 @@
 
 A simplified 3D OpenSeesPy model of the cable-stayed main bridge of the Vasco da Gama Bridge in Lisbon. The model is calibrated to the natural frequencies measured in a published ambient vibration test and then checked against higher modes that were not used in the fit.
 
-Study page: https://www.tnega.app/bridge/vasco-da-gama/ (linked from the bridge card in the code town).
+Study page: https://www.tnega.app/bridge/vasco-da-gama/
 
-This is the first worked study for the town's "Bridge condition assessment" structure type: vibration-based assessment starts from a model that reproduces the measured modes of the healthy structure.
+Vibration-based assessment starts from a model that reproduces the measured modes of the healthy structure. This study was first written for the code town's bridge; the town's bridge is now railway bridge KW51, built from KU Leuven's finite element model, and this study stays as a separate example on a second real bridge.
 
 ## Run it
 

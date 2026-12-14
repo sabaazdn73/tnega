@@ -88,7 +88,7 @@ const APP_GROUPS = [
 // The work on this site and where each part stands. tone: 'live' | 'plain' | 'dev'.
 const WORK = [
   { name: 'Code town', status: 'Live', tone: 'live', href: '/town/', link: 'Open the town', newTab: true,
-    text: 'Six kinds of concrete structure at true scale. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 6 structure types, 16 member groups, 84 failure cards, 25 review scenarios.' },
+    text: 'Six kinds of structure at true scale: five in concrete and a steel railway bridge. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 6 structure types, 16 member groups, 84 failure cards, 25 review scenarios.' },
   { name: 'Structural Review Eval', status: 'Results published', tone: 'live', href: '#eval', link: 'See the results',
     text: 'Six review tasks on US codes, written and keyed by a structural engineer, run on four frontier models in 42 trials.' },
   { name: 'Review Gauntlet', status: 'Live', tone: 'live', href: '/gauntlet/', link: 'Open the gauntlet', newTab: true,
@@ -108,7 +108,7 @@ const TONE = { live: 'text-pos', plain: 'text-muted', dev: 'text-warn' };
 // (STAGES), and step 5 hands that record to the review agent.
 const HOW = [
   { title: 'Model the structure', status: 'Live', tone: 'live',
-    text: 'Six kinds of concrete structure at true scale. Each member links to the provisions that govern it and the errors already found there.' },
+    text: 'Six kinds of structure at true scale: five in concrete and a steel railway bridge. Each member links to the provisions that govern it and the errors already found there.' },
   { title: 'Write the tests', status: 'Live', tone: 'live',
     text: 'A structural engineer writes review tasks from realistic project documents, each with an answer key checked against the code text.' },
   { title: 'Run the models', status: 'Live', tone: 'live',
@@ -270,7 +270,7 @@ function Bar({ passed, trials, interval, strong }) {
 const INTRO_KEY = 'tnega-intro';
 const INTRO_LIST = [
   ['bldg', 'Commercial and office building'], ['res', 'Residential tower'], ['park', 'Public parking structure'],
-  ['wall', 'Foundations, basements and retaining walls'], ['bridge', 'Bridge condition assessment'], ['mixed', 'Mixed-use podium building'],
+  ['wall', 'Foundations, basements and retaining walls'], ['bridge', 'Railway bridge KW51'], ['mixed', 'Mixed-use podium building'],
 ];
 const INTRO_EASE = 'cubic-bezier(.2,.7,.2,1)';
 function wantsIntro() {
@@ -414,7 +414,7 @@ export default function EngineeringHome() {
             <p className="text-[17px] sm:text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
             <div className="flex-1 flex flex-col justify-between pt-2 pb-4 sm:flex-none sm:my-auto sm:py-0 sm:grid gap-x-12 sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
               <div>
-                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings. It starts from six kinds of concrete structure, modelled in 3D:</p>
+                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings. It starts from six kinds of structure, modelled in 3D:</p>
                 <ul className="mt-2 sm:mt-4">
                   {INTRO_LIST.map(([key, name]) => (
                     <li key={key}>
@@ -470,7 +470,7 @@ export default function EngineeringHome() {
 
           <div id="town" className="mt-8 scroll-mt-4">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
-              <p className="text-[13px] text-muted">RC Code Town, live in 3D. Drag to orbit, click the model and scroll to zoom, click a part.</p>
+              <p className="text-[13px] text-muted">Code Town, live in 3D. Drag to orbit, click the model and scroll to zoom, click a part.</p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <button type="button" onClick={replay} className={LINK}><Play size={14} aria-hidden="true" /> Replay intro</button>
                 <a href="/town/" target="_blank" rel="noreferrer" className={LINK}><Maximize2 size={14} aria-hidden="true" /> Open full screen</a>
@@ -481,7 +481,7 @@ export default function EngineeringHome() {
               <iframe
                 id="town-frame"
                 src="/town/"
-                title="RC Code Town: an interactive 3D model of concrete structures and their code checks"
+                title="Code Town: an interactive 3D model of concrete structures and a steel railway bridge, and their code checks"
                 onLoad={() => setTownReady(true)}
                 className={`block w-full border-0 ${introOpen ? 'h-full' : 'h-[1100px] md:h-[720px]'}`}
               />
@@ -567,7 +567,7 @@ export default function EngineeringHome() {
           <div className="mt-7 rounded-lg border border-line bg-surface overflow-hidden">
             {view === 0 && (
               <div className="p-6 sm:p-7 grid gap-8 md:grid-cols-[minmax(0,470px)_minmax(0,1fr)] items-start">
-                <img src="/town/whole-site.jpg" alt="The whole RC Code Town in 3D on a gridded site sheet: columns in blue, beams in blue-green, walls and cores in red, each structure with its name tag" className="block w-full h-auto rounded border border-line" loading="lazy" />
+                <img src="/town/whole-site.jpg" alt="The whole Code Town in 3D on a gridded site sheet: columns in blue, beams in blue-green, walls and cores in red, railway bridge KW51 over the canal in front, each structure with its name tag" className="block w-full h-auto rounded border border-line" loading="lazy" />
                 <div>
                   <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">A 12-story cast-in-place office with retail at the ground floor.</h3>
                   <p className="mt-3 text-[15px] leading-[24px] text-muted">One of six kinds of structure in the town. Built from the FEMA P-751 design example and modelled at true scale, one unit to one foot.</p>

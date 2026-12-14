@@ -147,10 +147,10 @@ const TRAPS = {
     {sev:"life",ref:"ASCE 7 4.7.5",err:"Live load reduction applied to the fitness room and the event hall, or the courtyard soil weighed dry.",cons:"Beams, girders and podium columns are designed for less load than the code requires.",look:"ASCE 7-16 Table 4.3-1, 4.7.5 (no reduction in assembly uses) and 3.1.4 (saturated and dry soil).",ask:"The Level 2 occupancy plan and the courtyard landscape section with soil depths."},
     {sev:"money",ref:"Table 9.3.1.1",err:"Long-span podium beams sized from the Table 9.3.1.1 minimum depth although they support storefront glazing and partitions.",cons:"The table applies only to beams not supporting construction likely to be damaged; deflection cracks the glazing and finishes.",look:"ACI 318-19 9.3.1.1, 24.2.2 and Table 24.2.2.",ask:"What the beams support (glazing, partitions) and the deflection limit in the general notes."}],
   bridge:[
-    {sev:"life",ref:"MBE 6A",err:"An existing bridge checked with design provisions only, without the condition factor φc and system factor φs of the Manual for Bridge Evaluation.",cons:"Load rating is overstated for a deteriorated bridge; overweight trucks are allowed onto it.",look:"AASHTO MBE Section 6, Part A (LRFR).",ask:"The latest inspection report with condition ratings and the MBE edition required by the owner."},
-    {sev:"life",ref:"MBE 4",err:"Section loss and broken strands from the inspection report not carried into the girder capacity.",cons:"Capacity is overestimated where corrosion is worst.",look:"Inspection report element data; AASHTO LRFD Section 5 with reduced areas.",ask:"Element-level inspection data and photographs of the damaged girders."},
-    {sev:"both",ref:"Modal",err:"A drop in natural frequency read as damage without correcting for temperature and other environmental effects.",cons:"False alarms close a sound bridge, or real damage is masked by seasonal changes.",look:"Baseline modal data, temperature records and the measurement method.",ask:"Baseline modal measurements and temperature at each test."},
-    {sev:"both",ref:"ACI 228.1R",err:"Rebound hammer or pulse velocity readings converted to strength with a generic curve.",cons:"In-place strength is wrong by a large margin; unsafe rating or unnecessary repair.",look:"ACI 228.1R-19 correlation requirements; cores from the same structure.",ask:"Core test results to correlate with the nondestructive readings."}],
+    {sev:"both",ref:"Modal",err:"A change in natural frequency read as damage without separating the effect of temperature.",cons:"A sound bridge is closed on a false alarm, or real damage stays hidden inside the seasonal change.",look:"A year or more of frequency and temperature records, and how the frequencies follow temperature before any damage is assumed.",ask:"The monitoring records with the temperature at each measurement."},
+    {sev:"life",ref:"EN 1990 A2.4.4.2.1",err:"The deck acceleration of a ballasted railway bridge not checked, or checked against the 5 m/s² limit for direct-fastened track instead of 3.5 m/s².",cons:"Trains at resonance speeds can loosen the ballast, and the track loses its geometry.",look:"EN 1990 Annex A2, A2.4.4.2.1; EN 1991-2, 6.4.4 for when a dynamic analysis is required.",ask:"The track type on the bridge and the train types and speeds on the line."},
+    {sev:"life",ref:"EN 1993-1-9",err:"Welded connections of the diagonals checked for static strength only, without fatigue under the passing trains.",cons:"Cracks start at the weld toes and grow with every train until a connection fails.",look:"EN 1993-1-9 detail categories, with the stress ranges from the rail traffic of EN 1991-2 Annex D.",ask:"The connection detail drawings and the traffic on the line."},
+    {sev:"money",ref:"Retrofit",err:"Monitoring results from after a retrofit compared with those from before it, using a model that leaves out the mass and stiffness the retrofit added.",cons:"The change made by the repair is read as damage, or hides a real change; an inspection or closure follows that was not needed.",look:"The retrofit drawings and the finite element model updated for them (on KW51: steel boxes at the diagonal connections, 333 kg each).",ask:"The retrofit drawings and the date the works ended."}],
 };
 const SEVTXT={life:"Life safety",money:"Financial",both:"Life safety and financial"};
 const sevRank=s=>s==='life'||s==='both'?2:s==='money'?1:0;
@@ -179,12 +179,12 @@ const STRUCTURES = {
     codes:["ACI 318-19 Ch. 11, 13","ASCE 7-16 Ch. 3","IBC 2021 Ch. 18"],
     checks:[["13.3","Footing and mat bearing, one-way and two-way shear"],["ASCE 7 3.2","Lateral soil loads and hydrostatic pressure"],["IBC 1807","Foundation and retaining walls"],["","Overturning and sliding stability, key design"],["","Buoyancy of basement slabs"],["","Excavation shoring next to existing buildings"]],
     cam:[-130,30,470], target:[-17,-18,360]},
-  bridge:{name:"Bridge condition assessment",status:"plan",phase:"Structure type 5 · planned",
-    lede:"Existing concrete girder bridge: inspection findings, load rating and vibration-based damage detection, the area of the seminar in my MSc in Civil Engineering – Structural Engineering.",
-    study:{href:"/bridge/vasco-da-gama/",label:"First worked study: modal model of the Vasco da Gama Bridge, Lisbon, calibrated to measured frequencies"},
-    codes:["AASHTO MBE","AASHTO LRFD BDS 9th ed.","ACI 228.1R-19","ACI 228.2R"],
-    checks:[["MBE Sec. 6","Load rating (LRFR) with condition and system factors"],["MBE Sec. 4","Inspection findings into member capacity"],["ACI 228.1R","In-place strength from nondestructive tests"],["","Damage detection from modal data and environmental effects"],["LRFD Sec. 5","Capacity of deteriorated prestressed girders"]],
-    cam:[330,70,620], target:[94,-14,420]},
+  bridge:{name:"Railway bridge KW51",status:"plan",phase:"Structure type 5 · planned",
+    lede:"A real bridge: a steel bowstring arch with a span of about 115 m that carries the two tracks of line 36N over the Leuven-Mechelen canal in Leuven, Belgium. KU Leuven published its drawings, a finite element model and monitoring data from before, during and after a retrofit. This model is built from the nodes of that finite element model, so computed and measured mode shapes can be drawn on it.",
+    study:{href:"/notebook/inspection-monitoring/",label:"Worked module on this bridge: B11, inspection, rating and monitoring, in the review notebook"},
+    codes:["EN 1990 Annex A2","EN 1991-2","EN 1993-2","EN 1993-1-9","EN 1337","CEN/TS 17440"],
+    checks:[["EN 1991-2 6.3","Load Model 71 and SW/0 for the static checks, with the dynamic factor (6.4.5)"],["EN 1990 A2.4.4.2.1","Peak deck acceleration of a ballasted deck: 3.5 m/s² at most"],["EN 1993-1-9","Fatigue of the welded connections of the diagonals to the arches and the deck"],["EN 1337","Bearings N1 to N4: the directions each one holds, and the movements"],["","Damage detection from modal data, with the effect of temperature removed"],["","A retrofit in the model: the mass and stiffness it adds, before results from before and after are compared"]],
+    cam:[-30,110,780], target:[-300,15,470]},
   mixed:{name:"Mixed-use podium building",status:"prog",phase:"Structure type 6 · in progress",
     lede:"A fictional mid-rise block: a grocery and retail podium over two below-grade parking levels, an amenity level whose ceiling holds the transfer girders, and eight floors of apartments on a 20 ft grid that does not line up with the 30 ft podium grid. Transfer girders, the tall retail story and garage durability carry most of the risk.",
     codes:["ACI 318-19","ASCE 7-16","IBC 2021 406, 510","ACI 362.1R"],
@@ -354,18 +354,20 @@ const MODEL_SOURCES = {
       ["Footing","10'-3\" wide (toe 2'-9\", heel 4'-0\"), 2'-6\" thick; length 46.875 ft","Fig. 7-2; DS 7"],
       ["Backfill","120 pcf, Ka = 0.3; drained (no detail given)","DS 7"],
       ["Not given","shear key (none), drainage detail; wall ends and end slopes (2H:1V shown)","DS 7"]]},
-  bridge:{ref:"FHWA NHI-04-043 (2003) LRFD Design Example for a Prestressed Concrete Girder Bridge (Modjeski and Masters for FHWA); AASHTO LRFD BDS 9th ed. for lanes and truck.",
+  bridge:{ref:"Railway bridge KW51, Leuven (Belgium): the finite element model by K. Maes, M. van de Velde and G. Lombaert, KU Leuven (Zenodo, 2025, doi:10.5281/zenodo.17366771), with its blueprints, published with the permission of Infrabel NV under CC BY-NC-SA 4.0. Node data in kw51.js under the same licence; metres turned into feet (1 ft = 0.3048 m).",
     rows:[
-      ["Spans","2 x 110 ft, 20 deg skew","DS 2.1"],
-      ["Girders","6 AASHTO Type VI, 72 in. deep, at 9'-8\"; top flange 42 in., bottom 28 in. (flange thicknesses simplified)","DS 2.1"],
-      ["Deck","8 in. (overhang 9 in.), 55'-4 1/2\" out-to-out, 52'-0\" roadway: 6 ft + 3 x 12 ft + 10 ft","DS 2.1, 4.2, 4.3"],
-      ["Parapets","Type F, 42 in. high, 1'-8 1/4\" base (profile simplified)","DS 4.4, Fig. 4-2"],
-      ["Pier","4 columns 3'-6\" dia at 14'-1\", 18 ft; cap 4 x 4 ft, 58'-11 1/8\", tapering to 2 ft; footings 12 x 12 x 3 ft","DS 7.2"],
-      ["Bearings","elastomeric 7.5 x 24 x 1.86 in., 2 per girder at the pier","DS 6.1"],
-      ["Abutments","integral, 3 ft thick, 10'-3 3/4\" high, 58.93 ft; wingwalls 15 ft, 20.25 in., 10.31 to 2 ft; approach slab 25 ft x 1'-6\"","DS 7.1"],
-      ["Diaphragms","midspan, 10 x 50 in.","DS 2.1"],
-      ["HL-93 truck","axles 14 ft + 14 ft (min.), gage 6 ft, tire contact 20 x 10 in.","AASHTO LRFD 3.6.1.2.2, 3.6.1.2.5"],
-      ["Not given (display only)","clearance under the bridge, pier diaphragm, piles, embankment slope (2H:1V shown), haunch (4 in. max. used)","DS 2.2, 7.1"]]},
+      ["Span","bearings 114.20 m (374.7 ft) apart; main girders 116.32 m (381.6 ft) long","model_kw51.m"],
+      ["Main girders","2, 11.75 m (38.55 ft) apart; drawn from the bearings (z = -0.15 m) to the deck plate (1.156 m), 0.5 m wide (width display)","model_kw51.m"],
+      ["Arches","neutral axis z = -0.005668x² + 0.6593x + 0.3417 m, 19.5 m (64 ft) at midspan; box about 1.1 m, estimated from the section (A = 0.210 m²)","model_kw51.m"],
+      ["Diagonals","16 per arch in a W pattern, numbered 1 (Leuven end) to 16 (Brussels end); tubes about 0.33 m, estimated from A = 0.0209 m²","model_kw51.m; overview.pdf"],
+      ["Wind braces","4 between the arches, about 0.72 m, estimated from A = 0.0329 m²","model_kw51.m"],
+      ["Deck","orthotropic: 15 mm plate (drawn 50 mm), 12 U-shaped ribs at 750 mm, 33 transverse beams 1.155 m deep; porphyry ballast 0.6 m","model_kw51.m; KW51-06"],
+      ["Tracks","2 ballasted tracks; the centre lines curve by 1.56 m and 1.57 m over the bridge and run straight beyond it; gauge 1435 mm; rails drawn at 60E1 size and sleepers at 0.6 m (display, not read from the drawings)","xrail_2_P.m"],
+      ["Walkways","1.35 m wide outside each main girder, railing 1.048 m; level -0.110 on KW51-06, placed with the girder's neutral axis (-0.429 there, 0.272 m in the model)","KW51-06"],
+      ["Bearings","N1 to N4 (overview.pdf); the support conditions are on KW51-13; blocks drawn at display size","overview.pdf; KW51-13"],
+      ["Abutments","13.0 m wide, 3.80 m high, on a 1.20 m footing on piles; thickness along the bridge display; piles and wing walls not drawn","KW51-01A, section 51-1"],
+      ["Height on the site","ballast top 1 ft above the ground, level with the track beds on both banks (display)",""],
+      ["Not modeled","overhead line portals, cable trays, stairs to the walkways, ballast walls, the boxes added in the retrofit"," - "]]},
   mixed:{ref:"Fictional US mid-rise mixed-use block; no published design example: grid, levels and uses assumed for this concept, garage geometry from IBC 406, ADA 502 and the owner standards used for the parking structure; members sized for this model to ACI 318-19 minimums with first strength checks (calc_mixed.py, concept sizes, not a design).",
     rows:[
       ["Grid and levels", "podium and garage 7 x 30 ft = 210 ft (E-W) by 4 x 30 ft = 120 ft (N-S); P2 -22, P1 -11, L1 0 (20 ft), L2 +20 (14 ft), L3 +34, L3-L10 at 10 ft, roof +114 ft", "concept, assumed"],
@@ -394,7 +396,7 @@ const MODEL_SOURCES = {
       ["Lanes","12.0 ft","AASHTO LRFD 3.6.1.1.1"],
       ["Pavement markings","broken lines 10 ft / 30 ft gaps, 4 in. wide; yellow left edge on one-way roadways","MUTCD 2009 (rev. 2012) 3A.06, 3B.06"],
       ["Sidewalks","4.0 ft (minimum pedestrian access route)","PROWAG R302.3 (2013 SNPRM text; 2023 final rule to confirm)"],
-      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks are display choices, not from a source",""],
+      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks, the canal, the railway line and the end of the street at the valley are display choices, not from a source",""],
       ["Ground grid","lines every 20 ft, heavier every 100 ft: a scale aid, not a survey grid",""],
       ["Colors and line work","member-type colors, edge lines and name tags are display choices; the grid marks at the office building (A to D, 1 to 8) follow its source","FEMA P-751 (2009) Ch. 7"]]}
 };
@@ -412,10 +414,10 @@ function init(){
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(38,1,1,6000);
-  camera.position.set(-560,430,760);
+  camera.position.set(-640,410,880);
   controls=new THREE.OrbitControls(camera,canvas);
   controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=8; controls.maxDistance=2600;
-  controls.target.set(110,50,160);
+  controls.target.set(30,30,280);
   scene.add(new THREE.HemisphereLight(0xf3f6fa,0x8a8474,0.5));
   /* a weak second light from the south-east, so faces turned away from the sun keep their shape */
   const fill=new THREE.DirectionalLight(0xdfe8f5,0.17); fill.position.set(420,260,520); scene.add(fill);
@@ -510,8 +512,9 @@ function profileExtrude(prof,w,x,z,ang,mkey,tag,below=false){
 }
 const T=(s,p)=>({s,p});
 
-/* ===== Terrain (town at EL 0; valley for the bridge) ===== */
-const VAL={zTopN:291.0, zToeN:349.31, zToeS:490.69, zTopS:548.99, floor:-29.155};
+/* ===== Terrain (town at EL 0; valley for the bridge) =====
+   The south bank sits as far from bearings N3 and N4 of railway bridge KW51 as the north bank from N1 and N2 (7.53 ft). */
+const VAL={zTopN:291.0, zToeN:349.31, zToeS:592.30, zTopS:650.61, floor:-29.155};
 function groundY(z){
   if(z<=VAL.zTopN||z>=VAL.zTopS) return 0;
   if(z<VAL.zToeN) return -(z-VAL.zTopN)/2;
@@ -593,18 +596,22 @@ function build(){
   buildInk(); buildTags(); buildGridMarks();
 }
 
-/* ===== Streets: AASHTO LRFD 3.6.1.1.1 / design lanes 12.0 ft; N-S street = bridge roadway 52'-0" (6 ft left shoulder, 3 x 12 ft, 10 ft right shoulder, FHWA NHI-04-043 DS 2.1); sidewalks 4.0 ft (PROWAG R302.3 min.) ===== */
+/* ===== Streets: AASHTO LRFD 3.6.1.1.1 / design lanes 12.0 ft; N-S street 52'-0" (6 ft left shoulder, 3 x 12 ft, 10 ft right shoulder, the roadway of FHWA NHI-04-043 DS 2.1); sidewalks 4.0 ft (PROWAG R302.3 min.) ===== */
 const ST={x0:68,x1:120};
 function buildStreets(){
   strip(ST.x0,ST.x1,-330,284,'road'); strip(64,ST.x0,-330,284,'walk'); strip(ST.x1,124,-330,284,'walk');
   /* one-way southbound: right shoulder (10 ft) on the west, left shoulder (6 ft) on the east */
   solidZ(78,-330,284,'lineW'); dashedZ(90,-330,284,'lineW'); dashedZ(102,-330,284,'lineW'); solidZ(114,-330,284,'lineY');
   /* E-W street, two-way, 4 x 12 ft = 48 ft */
-  strip(-330,ST.x0,-164,-116,'road'); strip(ST.x1,520,-164,-116,'road'); strip(ST.x0,ST.x1,-164,-116,'road',0.035);
-  [[-330,ST.x0],[ST.x1,520]].forEach(([a,b])=>{solidX(-140-2*IN,a,b,'lineY');solidX(-140+6*IN,a,b,'lineY');dashedX(-152,a,b,'lineW');dashedX(-128,a,b,'lineW')});
-  strip(-330,ST.x0-4,-168,-164,'walk'); strip(-330,64,-116,-112,'walk'); strip(124,520,-168,-164,'walk'); strip(124,520,-116,-112,'walk');
-  /* valley road under the bridge, 2 x 12 ft */
+  /* the west arm stops short of the railway line (display choice) */
+  strip(-260,ST.x0,-164,-116,'road'); strip(ST.x1,520,-164,-116,'road'); strip(ST.x0,ST.x1,-164,-116,'road',0.035);
+  [[-260,ST.x0],[ST.x1,520]].forEach(([a,b])=>{solidX(-140-2*IN,a,b,'lineY');solidX(-140+6*IN,a,b,'lineY');dashedX(-152,a,b,'lineW');dashedX(-128,a,b,'lineW')});
+  strip(-260,ST.x0-4,-168,-164,'walk'); strip(-260,64,-116,-112,'walk'); strip(124,520,-168,-164,'walk'); strip(124,520,-116,-112,'walk');
+  /* valley road, 2 x 12 ft, and the canal under the railway bridge (width a display choice) */
   strip(-330,520,445,469,'road',VAL.floor+0.03); dashedX(457,-330,520,'lineY',VAL.floor+0.05);
+  strip(-4200,4400,505,585,'water',VAL.floor+0.02);
+  /* the street ends at the north bank: a barrier 32 in. high (display only) */
+  box(ST.x1-ST.x0+8,32*IN,2,(ST.x0+ST.x1)/2,0,285.5,'walk',null);
   [[96,-125],[96,-30],[66,40],[66,140],[122,-60],[122,200],[-20,-114],[-60,-166],[200,-166],[300,-114]].forEach(([x,z],i)=>person(x,0,z,i%2?'f':'m'));
   car(84,0,-60,true); car(96,0,40,true); car(108,0,180,true); car(-100,0,-146,false); car(260,0,-134,false); car(-150,VAL.floor,451,false); car(200,VAL.floor,463,false);
 }
@@ -770,61 +777,70 @@ function buildGarage(){
   person(X(150),LV[1],Z(256.5),'f');
 }
 
-/* ===== Bridge: FHWA NHI-04-043 PSC girder design example (two 110 ft spans, 20 deg skew) ===== */
-const BR={x:94, zN:310, zP:420, zS:530, sk:20*D2R};
+/* ===== Bridge: railway bridge KW51, Leuven (Belgium), steel bowstring arch over the Leuven-Mechelen canal =====
+   Node coordinates from KU Leuven's finite element model (kw51.js, CC BY-NC-SA 4.0), in metres, turned into feet here:
+   the model's x runs south along the town's z, its y runs east along the town's x, and its z is up. The ballast top sits
+   1 ft above the ground, level with the track beds on both banks. Member sizes are display sizes (see MODEL_SOURCES). */
+const FT=0.3048, KB={x:-300, z0:280, y0:1-1.756/FT};
+const kwP=(x,y,z)=>[KB.x+(y-KW51.width/2)/FT, KB.y0+z/FT, KB.z0+x/FT];
+/* a straight member between two model points in one vertical plane along the bridge (girders, arches, diagonals) */
+function kwMember(L,a,b,w,h){ const A=kwP(...a), B=kwP(...b), dy=B[1]-A[1], dz=B[2]-A[2];
+  L.push({x:A[0],yc:(A[1]+B[1])/2,z:(A[2]+B[2])/2,w:w/FT,h:h/FT,d:Math.hypot(dy,dz),rx:Math.atan2(-dy,dz)}) }
 function buildBridge(){
-  const Br=T('bridge'), tan=Math.tan(BR.sk);
-  const zLine=(z0,x)=>z0+(x-BR.x)*tan;
-  const gX=[-2.5,-1.5,-0.5,0.5,1.5,2.5].map(k=>BR.x+k*(9+8/12)); /* 6 girders at 9'-8" */
-  const deckTop=0, deckT=8*IN, haunch=4*IN, GD=6, brg=1.86*IN, capTop=deckTop-deckT-haunch-GD-brg, capD=4, colH=18, ftgTop=capTop-capD-colH;
-  const half=55.375/2, gdr=[], dia=[];
-  /* AASHTO Type VI girders, 72 in. deep, top flange 42 in., bottom flange 28 in. (flange thicknesses simplified) */
-  const gTop=deckTop-deckT-haunch;
-  gX.forEach(x=>{
-    [[zLine(BR.zN,x)-0.5,zLine(BR.zP,x)-0.25],[zLine(BR.zP,x)+0.25,zLine(BR.zS,x)+0.5]].forEach(([a,b])=>{
-      const L=b-a,zc=(a+b)/2;
-      gdr.push({x,yc:gTop-0.5,z:zc,w:42*IN,h:1,d:L}); gdr.push({x,yc:gTop-2.75,z:zc,w:8*IN,h:3.5,d:L}); gdr.push({x,yc:gTop-GD+0.75,z:zc,w:28*IN,h:1.5,d:L});
-    });
+  const Br=T('bridge'), K=KW51, W=K.width, xs=K.xn, xEnd=xs[xs.length-1], arch=x=>K.arch[0]*x*x+K.arch[1]*x+K.arch[2];
+  const beams=[], arches=[], diags=[], cross=[], ribs=[], brg=[], abut=[], ftg=[], rail=[], ties=[], guard=[];
+  /* main girders A (y = 0) and C (y = 11.75 m): bottom at the bearings, top at the deck plate; 0.5 m wide (display) */
+  [0,W].forEach(y=>kwMember(beams,[0,y,(K.bearings_z+K.plate_z)/2],[xEnd,y,(K.bearings_z+K.plate_z)/2],0.5,K.plate_z-K.bearings_z));
+  /* arches: one segment between each pair of model nodes; box about 1.1 m (display, estimated from the section area and inertia) */
+  [0,W].forEach(y=>{ for(let i=1;i<xs.length-2;i++) kwMember(arches,[xs[i],y,arch(xs[i])],[xs[i+1],y,arch(xs[i+1])],1.1,1.1) });
+  /* 16 diagonals per side, numbered 1 (Leuven end) to 16 (Brussels end): rectangular tubes, about 0.33 m (display) */
+  [0,W].forEach(y=>K.diagonals.forEach(([xl,xu])=>kwMember(diags,[xl,y,K.diag_low_z],[xu,y,arch(xu)],0.33,0.33)));
+  boxes(beams,'bridge.beam',Br); boxes(arches,'bridge.beam',Br); boxes(diags,'bridge.beam',Br);
+  /* 4 wind braces between the arches, about 0.72 m (display) */
+  K.braces_x.forEach(x=>{ const A=kwP(x,W/2,arch(x)); cross.push({x:A[0],yc:A[1],z:A[2],w:W/FT,h:0.72/FT,d:0.72/FT}) });
+  /* 33 transverse beams between the main girders, 1.155 m deep under the deck plate (KW51-06), 0.3 m wide (display) */
+  K.transverse_x.forEach(x=>{ const A=kwP(x,W/2,K.plate_z-1.155/2); cross.push({x:A[0],yc:A[1],z:A[2],w:W/FT,h:1.155/FT,d:0.3/FT}) });
+  boxes(cross,'bridge.beam',Br);
+  /* orthotropic deck: 12 U-shaped ribs under the 15 mm plate (plate drawn 50 mm thick so it shows) */
+  K.ribs_y.forEach(y=>{ const A=kwP(xEnd/2,y,K.plate_z-0.12); ribs.push({x:A[0],yc:A[1],z:A[2],w:0.3/FT,h:0.24/FT,d:xEnd/FT}) });
+  boxes(ribs,'bridge',Br);
+  const deck=(y0,y1,top,t,key)=>{ const a=kwP(0,y0,0), b=kwP(xEnd,y1,0); slab([[a[0],a[2]],[b[0],a[2]],[b[0],b[2]],[a[0],b[2]]],KB.y0+top/FT,t/FT,key,Br) };
+  deck(0,W,K.plate_z,0.05,'bridge');
+  /* porphyry ballast 0.6 m thick between the ballast walls */
+  deck(K.ballast[0],K.ballast[1],K.plate_z+K.ballast[2],K.ballast[2],'ballast');
+  /* service walkways 1.35 m wide outside the main girders, grating at -0.110 on KW51-06 (0.59 m in the model's z); railing 1.048 m */
+  [[-1.35,0],[W,W+1.35]].forEach(([y0,y1])=>{ deck(y0,y1,0.59,0.05,'bridge');
+    const yr=y0<0?y0+0.03:y1-0.03, top=0.59+1.048;
+    const A=kwP(xEnd/2,yr,top); guard.push({x:A[0],yc:A[1],z:A[2],w:0.05/FT,h:0.05/FT,d:xEnd/FT});
+    for(let x=0;x<=xEnd+0.01;x+=xEnd/58){ const P=kwP(x,yr,(0.59+top)/2); guard.push({x:P[0],yc:P[1],z:P[2],w:0.05/FT,h:1.048/FT,d:0.05/FT}) } });
+  boxes(guard,'bridge.guard',Br);
+  /* bearings N1 to N4 under the main girders (blocks of display size), on the abutments: 13.0 m wide, 3.80 m high, on a
+     1.20 m footing (section 51-1, KW51-01A); thickness along the bridge not read from the drawings (display) */
+  K.bearings_x.forEach(x=>{ [0,W].forEach(y=>{ const P=kwP(x,y,K.bearings_z-0.15); brg.push({x:P[0],yc:P[1],z:P[2],w:0.8/FT,h:0.3/FT,d:0.8/FT}) });
+    const c=kwP(x,W/2,K.bearings_z-0.3-3.8/2), f=kwP(x,W/2,K.bearings_z-0.3-3.8-0.6);
+    abut.push({x:c[0],yc:c[1],z:c[2],w:13/FT,h:3.8/FT,d:1.5/FT}); ftg.push({x:f[0],yc:f[1],z:f[2],w:13/FT,h:1.2/FT,d:4/FT}) });
+  boxes(brg,'bridge.fdn',Br); boxes(abut,'bridge.wall',Br,true); boxes(ftg,'bridge.fdn',Br,true);
+  /* two ballasted tracks, standard gauge 1435 mm, rails 60E1 (head 72 mm, 172 mm high) on sleepers at 0.6 m (display).
+     On the bridge the track centre lines follow the slight curve of the drawings (xrail_2_P.m); beyond it they run straight. */
+  const railTop=K.plate_z+K.ballast[2]+0.05+0.172, half=(1.435+0.072)/2;
+  [K.trackA,K.trackB].forEach(p=>{ const yc=x=>p[0]*x*x+p[1]*x+p[2];
+    [-half,half].forEach(o=>{ const xsT=K.transverse_x;
+      for(let i=0;i<xsT.length-1;i++){ const a=kwP(xsT[i],yc(xsT[i])+o,railTop-0.086), b=kwP(xsT[i+1],yc(xsT[i+1])+o,railTop-0.086), dx=b[0]-a[0], dz=b[2]-a[2];
+        rail.push({x:(a[0]+b[0])/2,yc:a[1],z:(a[2]+b[2])/2,w:0.072/FT,h:0.172/FT,d:Math.hypot(dx,dz),ry:Math.atan2(dx,dz)}) }
+      /* beyond the bridge, to the edge of the site */
+      const n=kwP(0,yc(0)+o,railTop-0.086), s=kwP(xEnd,yc(xEnd)+o,railTop-0.086);
+      rail.push({x:n[0],yc:n[1],z:(n[2]-4200)/2,w:0.072/FT,h:0.172/FT,d:n[2]+4200}); rail.push({x:s[0],yc:s[1],z:(s[2]+4600)/2,w:0.072/FT,h:0.172/FT,d:4600-s[2]}) });
+    for(let x=0.3;x<xEnd;x+=0.6){ const P=kwP(x,yc(x),railTop-0.172-0.1); ties.push({x:P[0],yc:P[1],z:P[2],w:2.6/FT,h:0.2/FT,d:0.25/FT}) }
+    const n=kwP(0,yc(0),0), s=kwP(xEnd,yc(xEnd),0), yT=KB.y0+(railTop-0.172-0.1)/FT;
+    for(let z=n[2]-0.6/FT;z>-1500;z-=0.6/FT) ties.push({x:n[0],yc:yT,z,w:2.6/FT,h:0.2/FT,d:0.25/FT});
+    for(let z=s[2]+0.6/FT;z<2300;z+=0.6/FT) ties.push({x:s[0],yc:yT,z,w:2.6/FT,h:0.2/FT,d:0.25/FT});
   });
-  /* intermediate diaphragms at midspan, 10 in. x 50 in. */
-  for(let i=0;i<5;i++){const xm=(gX[i]+gX[i+1])/2; [(BR.zN+BR.zP)/2,(BR.zP+BR.zS)/2].forEach(zm=>dia.push({x:xm,yc:gTop-50*IN/2,z:zLine(zm,xm),w:9+8/12-8*IN,h:50*IN,d:10*IN}))}
-  boxes(gdr,'bridge.beam',Br); boxes(dia,'bridge.beam',Br);
-  /* deck 8 in. (overhang 9 in.), out-to-out 55'-4 1/2", skewed ends at the abutment back faces */
-  const dz=(x)=>(x-BR.x)*tan, xa=BR.x-half, xb=BR.x+half, zA=BR.zN-1.5, zB=BR.zS+1.5;
-  slab([[xa,zA+dz(xa)],[xb,zA+dz(xb)],[xb,zB+dz(xb)],[xa,zB+dz(xa)]],deckTop,deckT,'bridge',Br);
-  /* Type F parapets, 42 in. high, 1'-8 1/4" base (profile simplified to a taper) */
-  [xa,xb].forEach((xe,i)=>{const s=i?-1:1, bw=20.25*IN; const prof=[[0,0],[bw,0],[bw*0.55,42*IN],[0,42*IN]].map(p=>[p[0]*s,p[1]]);
-    const L=zB-zA; const sh=new THREE.Shape(); prof.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-    const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false}); const m=new THREE.Mesh(g,mat('bridge')); m.position.set(xe,deckTop,zA+dz(xe)); inkMesh(m); tagMesh(m,Br);});
-  /* lane lines: 52 ft roadway, 6 ft left shoulder (east), 3 x 12 ft lanes, 10 ft right shoulder (west) */
-  [[78,'lineW',1],[90,'lineW',0],[102,'lineW',0],[114,'lineY',1]].forEach(([x,mk,solid])=>{const z0=zA+dz(x)+2,z1=zB+dz(x)-2; solid?solidZ(x,z0,z1,mk,deckTop+0.02):dashedZ(x,z0,z1,mk,deckTop+0.02)});
-  /* pier: 4 columns 3'-6" dia at 14'-1" along the skew, 18 ft tall; cap 4 ft x 4 ft, 58'-11 1/8" long, tapering to 2 ft; footings 12 x 12 x 3 ft */
-  const ux=Math.cos(BR.sk), uz=Math.sin(BR.sk), capL=58+11.125/12, ext=21.125+1.75;
-  const prof=[[-capL/2,capTop-2],[-ext,capTop-capD],[ext,capTop-capD],[capL/2,capTop-2],[capL/2,capTop],[-capL/2,capTop]];
-  profileExtrude(prof,4,BR.x,BR.zP,-BR.sk,'bridge.beam',Br);
-  const pc=[],pf=[],pads=[];
-  [-21.125,-7.0417,7.0417,21.125].forEach(s=>{const x=BR.x+s*ux, z=BR.zP+s*uz;
-    pc.push({x,yc:ftgTop+colH/2,z,dia:3.5,h:colH}); pf.push({x,yc:ftgTop-1.5,z,w:12,h:3,d:12,ry:-BR.sk});});
-  cyls(pc,'bridge.col',Br); boxes(pf,'footing',Br,true);
-  /* elastomeric bearings at the pier, 7.5 in. x 24 in. x 1.86 in., 2 per girder line */
-  gX.forEach(x=>[-0.4,0.4].forEach(o=>pads.push({x,yc:capTop+brg/2,z:zLine(BR.zP,x)+o,w:24*IN,h:brg,d:7.5*IN})));
-  boxes(pads,'bridge.beam',Br);
-  /* integral abutments: 3 ft thick, 10'-3 3/4" high, 58.93 ft along the skew; U-wingwalls 15 ft long, 20.25 in. thick, 10.31 ft to 2 ft; approach slab 25 ft x 1'-6" */
-  const abH=10+3.75/12, abL=58.93;
-  [[BR.zN,-1],[BR.zS,1]].forEach(([z0,dir])=>{
-    box(abL,abH,3,BR.x,deckTop-abH,z0,'bridge.wall',Br,-BR.sk);
-    [xa+20.25*IN/2,xb-20.25*IN/2].forEach(xw=>{const zb=z0+dz(xw)+dir*1.5;
-      const prof=[[0,deckTop],[15,deckTop],[15,deckTop-2],[0,deckTop-abH]];
-      const sh=new THREE.Shape(); prof.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-      const g=new THREE.ExtrudeGeometry(sh,{depth:20.25*IN,bevelEnabled:false}); g.translate(0,0,-20.25*IN/2);
-      const m=new THREE.Mesh(g,mat('bridge.wall')); m.position.set(xw,-0.05,zb); /* 0.05 ft down: display only, keeps the wall top under the approach slab */ m.rotation.y=dir>0?-Math.PI/2:Math.PI/2; inkMesh(m); tagMesh(m,Br);});
-    const zs=z0+dir*(1.5+12.5); box(55.34,1.5,25,BR.x,deckTop-1.5-0.02,zs,'bridge',Br);
-  });
-  /* HL-93 design truck (AASHTO LRFD 3.6.1.2.2): axles 14 ft + 14 ft (min.), gage 6 ft; tires 20 in. x 10 in. */
-  const tx=96, tz0=380, tires=[];
-  [0,14,28].forEach(a=>{[-3,3].forEach(g=>tires.push({x:tx+g,yc:deckTop+1*IN,z:tz0+a,w:20*IN,h:2*IN,d:10*IN})); tires.push({x:tx,yc:deckTop+2*IN,z:tz0+a,w:6,h:2*IN,d:2*IN});});
-  boxes(tires,'lineY',null);
-  [[70,330],[118,500],[50,420],[54,424]].forEach(([x,z],i)=>person(x,groundY(z)<0&&i>1?VAL.floor:0,z,i%2?'f':'m'));
+  boxes(rail,'rail',null); boxes(ties,'sleeper',null);
+  /* track beds on both banks: the ballast width of the bridge, 1 ft above the ground (display) */
+  const bw=(K.ballast[1]-K.ballast[0])/FT, bx=kwP(0,(K.ballast[0]+K.ballast[1])/2,0)[0], zn=kwP(0,0,0)[2], zs=kwP(xEnd,0,0)[2];
+  box(bw,1,zn+4200,bx,0,(zn-4200)/2,'ballast',null); box(bw,1,4600-zs,bx,0,(zs+4600)/2,'ballast',null);
+  /* two inspectors on the east walkway, near midspan */
+  const p1=kwP(54,W+0.7,0.59+0.025), p2=kwP(57,W+0.7,0.59+0.025); person(p1[0],p1[1],p1[2],'m'); person(p2[0],p2[1],p2[2],'f');
 }
 
 /* ===== Retaining wall: geometry of the FHWA LRFD steel girder example, Design Step 7 cantilever abutment ===== */
@@ -934,7 +950,7 @@ function applyTheme(){
   const rk=b=>css('--'+partSev(b==='rwall'?'wall2':b));
   for(const [k,m] of Object.entries(matCache)){ const b=baseOf(k); if(b in KIND) m.color.set(mode==='type'?css('--m-'+kindOf(k)):mode==='risk'?rk(b):st(b)) }
   if(terrain){ terrain.material.color.set(0xeeeeee); paintSheet() }
-  const fix={ground:'--ground',road:'--road',walk:'--walk',lineW:'--lineW',lineY:'--lineY',people:'--person',car:'--car',carcab:'--carcab'};
+  const fix={ground:'--ground',road:'--road',walk:'--walk',lineW:'--lineW',lineY:'--lineY',people:'--person',car:'--car',carcab:'--carcab',water:'--water',ballast:'--ballast',rail:'--rail',sleeper:'--sleeper'};
   for(const [k,v] of Object.entries(fix)) if(matCache[k]) matCache[k].color.set(css(v));
   if(inkLines){ inkLines.material.color.set(css('--edge')); inkLines.material.opacity=+css('--edgeA')||.5 }
   if(markMat) markMat.color.set(css('--edge'));
@@ -961,7 +977,7 @@ function label(H,draw,fixed){
 }
 const FONT=w=>`${w} 56px "Hanken Grotesk","Arial Narrow",Arial,sans-serif`;
 /* name tag: number in a circle, the name on a landing line, at the top of a leader from the structure */
-const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[94,0,420,66,1],mixed:[405,114,-65,134]};
+const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[-300,59.3,470.8,120,1],mixed:[405,114,-65,134]};
 function buildTags(){
   tags=new THREE.Group(); markMat=new THREE.LineBasicMaterial({transparent:true,opacity:.85});
   Object.entries(STRUCTURES).forEach(([k,S],i)=>{
@@ -1047,7 +1063,7 @@ let sleep=null;
 /* the home page's first view of the office building, standing back so the street and the neighbours show */
 /* The whole site in view. The view is set for a wide screen; on a narrow or tall stage (a phone) the camera stands
    further back along the same line, so all six structures still fit across the frame. */
-const SITE_POS=[-560,430,760], SITE_TGT=[110,50,160];
+const SITE_POS=[-640,410,880], SITE_TGT=[30,30,280];
 function siteView(back=1){
   const t=new THREE.Vector3(...SITE_TGT), k=back*Math.max(1,Math.pow(1.45/camera.aspect,0.9));
   fly(new THREE.Vector3(...SITE_POS).sub(t).multiplyScalar(k).add(t),t);
