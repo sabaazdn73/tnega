@@ -88,7 +88,7 @@ const APP_GROUPS = [
 // The work on this site and where each part stands. tone: 'live' | 'plain' | 'dev'.
 const WORK = [
   { name: 'Code town', status: 'Live', tone: 'live', href: '/town/', link: 'Open the town', newTab: true,
-    text: 'Six kinds of structure at true scale: five in concrete and a steel railway bridge. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 6 structure types, 16 member groups, 84 failure cards, 25 review scenarios.' },
+    text: 'Seven kinds of structure at true scale: six in concrete, one of them a girder road bridge, and a steel railway bridge. Click a member to see the governing provisions and where a general AI model is likely to go wrong, with what that error costs. 7 structure types, 16 member groups, 88 failure cards, 25 review scenarios.' },
   { name: 'Structural Review Eval', status: 'Results published', tone: 'live', href: '#eval', link: 'See the results',
     text: 'Six review tasks on US codes, written and keyed by a structural engineer, run on four frontier models in 42 trials.' },
   { name: 'Review Gauntlet', status: 'Live', tone: 'live', href: '/gauntlet/', link: 'Open the gauntlet', newTab: true,
@@ -108,7 +108,7 @@ const TONE = { live: 'text-pos', plain: 'text-muted', dev: 'text-warn' };
 // (STAGES), and step 5 hands that record to the review agent.
 const HOW = [
   { title: 'Model the structure', status: 'Live', tone: 'live',
-    text: 'Six kinds of structure at true scale: five in concrete and a steel railway bridge. Each member links to the provisions that govern it and the errors already found there.' },
+    text: 'Seven kinds of structure at true scale: six in concrete, one of them a girder road bridge, and a steel railway bridge. Each member links to the provisions that govern it and the errors already found there.' },
   { title: 'Write the tests', status: 'Live', tone: 'live',
     text: 'A structural engineer writes review tasks from realistic project documents, each with an answer key checked against the code text.' },
   { title: 'Run the models', status: 'Live', tone: 'live',
@@ -264,13 +264,14 @@ function Bar({ passed, trials, interval, strong }) {
   );
 }
 
-// The one-time intro: the town full screen behind the six kinds of structure. It shows on a visitor's first visit
+// The one-time intro: the town full screen behind the seven kinds of structure. It shows on a visitor's first visit
 // to the home page in this browser, and never to a visitor who arrives on a link to a section, who asks the system
 // for reduced motion, or whose browser cannot remember that it was shown. The footer has a link to see it again.
 const INTRO_KEY = 'tnega-intro';
 const INTRO_LIST = [
   ['bldg', 'Commercial and office building'], ['res', 'Residential tower'], ['park', 'Public parking structure'],
   ['wall', 'Foundations, basements and retaining walls'], ['bridge', 'Railway bridge KW51'], ['mixed', 'Mixed-use podium building'],
+  ['rcb', 'Concrete girder road bridge'],
 ];
 const INTRO_EASE = 'cubic-bezier(.2,.7,.2,1)';
 function wantsIntro() {
@@ -284,8 +285,9 @@ const townWindow = () => document.getElementById('town-frame')?.contentWindow;
 // What the town has written for one structure, counted by the town itself (town.js, introFacts).
 function introFact(f) {
   if (!f) return ['', ''];
-  if (f.cards) return [f.cards, `failure cards written, across ${f.parts} parts of the structure`];
+  if (f.cards && f.parts) return [f.cards, `failure cards written, across ${f.parts} parts of the structure`];
   if (f.tasks) return [f.tasks, 'expert review tasks written on this structure'];
+  if (f.cards) return [f.cards, `failure cards written, with ${f.checks} critical checks`];
   return [f.checks, 'critical checks listed. The failure cards are planned.'];
 }
 
@@ -414,7 +416,7 @@ export default function EngineeringHome() {
             <p className="text-[17px] sm:text-[20px] font-semibold tracking-[-0.01em]">Tnega</p>
             <div className="flex-1 flex flex-col justify-between pt-2 pb-4 sm:flex-none sm:my-auto sm:py-0 sm:grid gap-x-12 sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:items-end" style={{ textShadow: '0 1px 14px rgba(8,13,20,.6)' }}>
               <div>
-                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings. It starts from six kinds of structure, modelled in 3D:</p>
+                <p className="text-[13px] leading-[19px] sm:text-[15px] sm:leading-[23px] text-white/75 max-w-[460px]">An AI reviewer for structural drawings. It starts from seven kinds of structure, modelled in 3D:</p>
                 <ul className="mt-2 sm:mt-4">
                   {INTRO_LIST.map(([key, name]) => (
                     <li key={key}>
@@ -567,10 +569,10 @@ export default function EngineeringHome() {
           <div className="mt-7 rounded-lg border border-line bg-surface overflow-hidden">
             {view === 0 && (
               <div className="p-6 sm:p-7 grid gap-8 md:grid-cols-[minmax(0,470px)_minmax(0,1fr)] items-start">
-                <img src="/town/whole-site.jpg" alt="The whole Code Town in 3D on a gridded site sheet: columns in blue, beams in blue-green, walls and cores in red, railway bridge KW51 over the canal in front, each structure with its name tag" className="block w-full h-auto rounded border border-line" loading="lazy" />
+                <img src="/town/whole-site.jpg" alt="The whole Code Town in 3D on a gridded site sheet: columns in blue, beams in blue-green, walls and cores in red, railway bridge KW51 over the canal in front and the concrete girder road bridge on the far bank, each structure with its name tag" className="block w-full h-auto rounded border border-line" loading="lazy" />
                 <div>
                   <h3 className="text-[22px] leading-[29px] sm:text-[24px] sm:leading-[30px] font-semibold">A 12-story cast-in-place office with retail at the ground floor.</h3>
-                  <p className="mt-3 text-[15px] leading-[24px] text-muted">One of six kinds of structure in the town. Built from the FEMA P-751 design example and modelled at true scale, one unit to one foot.</p>
+                  <p className="mt-3 text-[15px] leading-[24px] text-muted">One of seven kinds of structure in the town. Built from the FEMA P-751 design example and modelled at true scale, one unit to one foot.</p>
                   <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
                     {[['Stories', '12 above grade, 1 basement'], ['Roof height', '161 ft'], ['Plan', '212\'-6" by 102\'-6"'], ['Codes', 'ACI 318-19, ASCE 7-16, IBC 2021']].map(([k, v]) => (
                       <div key={k}><dt className="text-[13px] text-muted">{k}</dt><dd className="text-[15px] font-semibold">{v}</dd></div>

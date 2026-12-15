@@ -151,6 +151,11 @@ const TRAPS = {
     {sev:"life",ref:"EN 1990 A2.4.4.2.1",err:"The deck acceleration of a ballasted railway bridge not checked, or checked against the 5 m/s² limit for direct-fastened track instead of 3.5 m/s².",cons:"Trains at resonance speeds can loosen the ballast, and the track loses its geometry.",look:"EN 1990 Annex A2, A2.4.4.2.1; EN 1991-2, 6.4.4 for when a dynamic analysis is required.",ask:"The track type on the bridge and the train types and speeds on the line."},
     {sev:"life",ref:"EN 1993-1-9",err:"Welded connections of the diagonals checked for static strength only, without fatigue under the passing trains.",cons:"Cracks start at the weld toes and grow with every train until a connection fails.",look:"EN 1993-1-9 detail categories, with the stress ranges from the rail traffic of EN 1991-2 Annex D.",ask:"The connection detail drawings and the traffic on the line."},
     {sev:"money",ref:"Retrofit",err:"Monitoring results from after a retrofit compared with those from before it, using a model that leaves out the mass and stiffness the retrofit added.",cons:"The change made by the repair is read as damage, or hides a real change; an inspection or closure follows that was not needed.",look:"The retrofit drawings and the finite element model updated for them (on KW51: steel boxes at the diagonal connections, 333 kg each).",ask:"The retrofit drawings and the date the works ended."}],
+  rcb:[
+    {sev:"life",ref:"fib Bulletin 34",err:"Corrosion from carbonation assumed for a bridge that gets deicing salt, so the slow carbonation rates are used instead of the chloride ones.",cons:"With the inputs of this study, chloride corrosion starts after 26 to 33 years on average and removes 0.21 mm of bar radius a year; carbonation starts after 41 to 51 years and removes 0.0075 mm a year. The wrong mechanism reports a safe bridge for decades too long.",look:"The exposure of each member (salt on the deck, spray from the road below, wet and dry cycles), and the models of fib Bulletin 34 for both mechanisms.",ask:"The use of deicing salt on and under the bridge, and any chloride profiles or carbonation depths measured on the concrete."},
+    {sev:"life",ref:"Eq. (2)",err:"Only the bending of the girders checked after corrosion, with the stirrups kept at their original area.",cons:"For 1 mm of lost radius a 40 mm bar keeps 90% of its area, but a 10 mm stirrup keeps only 64%. The shear strength can fall below the demand first, and a shear failure gives little warning.",look:"Both limit states for every girder element: bending, Eq. (1), and shear, Eq. (2), each with its own remaining bar area from Eqs. (3) and (4).",ask:"The stirrup size and spacing from the drawings (here 10 mm every 200 mm), and the state of the stirrups wherever the cover has spalled."},
+    {sev:"money",ref:"Value of information",err:"Monitoring recommended because more data is always better, without asking whether any result could change what the owner does.",cons:"In this study, for carbonation every measuring plan had a negative value: no result could trigger a repair, so the 10,000 to 28,000 euros of measurement, plus 30,000 euros for closing the road, could not change any decision.",look:"A pre-posterior analysis: which result would change the action, and when in the service life a measurement can still change it. For chlorides the study finds the highest value at about 40 years.",ask:"The actions the owner would take for each result, with their costs, and the service life left."},
+    {sev:"both",ref:"fib MC2020",err:"One reliability target used for every decision, or a target for a 50-year period compared with a one-year reliability index.",cons:"A bridge upgraded only to the human-safety minimum has no margin left and falls below it again as corrosion goes on; a target for the wrong period makes the bridge look safer or less safe than it is.",look:"fib Model Code 2020 for the consequence class and the reference period. Here, class CC2 and one year: 3.3 from cost alone (plus 0.5 when several failure modes matter equally), 3.57 for human safety, and 4.2 for an upgrade.",ask:"The consequence class the owner assigns and the reference period of the assessment."}],
 };
 const SEVTXT={life:"Life safety",money:"Financial",both:"Life safety and financial"};
 const sevRank=s=>s==='life'||s==='both'?2:s==='money'?1:0;
@@ -189,7 +194,13 @@ const STRUCTURES = {
     lede:"A fictional mid-rise block: a grocery and retail podium over two below-grade parking levels, an amenity level whose ceiling holds the transfer girders, and eight floors of apartments on a 20 ft grid that does not line up with the 30 ft podium grid. Transfer girders, the tall retail story and garage durability carry most of the risk.",
     codes:["ACI 318-19","ASCE 7-16","IBC 2021 406, 510","ACI 362.1R"],
     parts:["footing","rmat","pgdeck","column","retail","xfer","flat","rslab","rshear","seismic","construction"],
-    cam:[690,200,270], target:[405,30,-40]}
+    cam:[690,200,270], target:[405,30,-40]},
+  rcb:{name:"Concrete girder road bridge",status:"plan",phase:"Structure type 7, planned",
+    lede:"A real road bridge from a published study: a reinforced concrete slab on 14 reinforced concrete girders, in two symmetrical parts divided by a joint, 13 m long with a skew of 7°. Vereecken, Botte, Caspeele and Lombaert (IALCCE 2025) used it to ask when measuring a corroding bridge is worth its cost: strains under a proof load, or natural frequencies and mode shapes from ambient vibration. The paper does not name the bridge or its location. This model is built from the paper's Figure 1.",
+    study:{href:"https://doi.org/10.1201/9781003595120-79",label:"The study this bridge comes from: Vereecken et al., IALCCE 2025, open access"},
+    codes:["fib Model Code 2020","fib Bulletin 34 (2006)","fib Bulletin 80 (2016)","JCSS Probabilistic Model Code","DuraCrete (2000)"],
+    checks:[["Eq. (1)","Bending of each girder element with the bar area left after corrosion, As(t), and the lever arm h - c - 0.5 As fy / (b fc)"],["Eq. (2)","Shear of each girder element with the stirrup area left after corrosion, Asw(t), and cot θ = 1.19"],["Eqs. (3), (4)","Bar area left: the radius shrinks by Vcorr each year once corrosion starts at Ti"],["fib MC2020","One-year targets for consequence class 2: 3.3 from cost alone (plus 0.5 when failure modes matter equally), 3.57 for human safety, 4.2 after an upgrade"],["fib Bulletin 34","Start of corrosion Ti by cover and mechanism: carbonation LN(41; 21) to LN(51; 21) years, chlorides LN(26; 23) to LN(33; 26) years, for 30 to 40 mm cover"],["","Value of information: measure only where a result can change the action; the costs of measuring and of closing the road below count"]],
+    cam:[212,30,930], target:[166,13,780]}
 };
 
 const PARTS = {
@@ -257,7 +268,7 @@ function header(){
   <div class="chips">${chips}</div>
   <div class="mode" role="group" aria-label="Color the model by"><button data-mode="type" aria-pressed="${mode==='type'}">Member type</button><button data-mode="status" aria-pressed="${mode==='status'}">Coverage</button><button data-mode="risk" aria-pressed="${mode==='risk'}">AI error risk</button></div><hr>`;
 }
-const SKEY={park:'park',wall:'wall2',bridge:'bridge'};
+const SKEY={park:'park',wall:'wall2',bridge:'bridge',rcb:'rcb'};
 function trapCards(list){
   if(!list||!list.length) return '';
   return list.map(x=>`<div class="trap ${x.sev==='both'?'life':x.sev}"><div class="th"><span class="sev">${esc(SEVTXT[x.sev])}</span><span class="ref">${esc(x.ref)}</span></div>
@@ -389,6 +400,19 @@ const MODEL_SOURCES = {
       ["Foundations", "spread footings 12 x 12 x 4 ft under the podium columns and 5 ft mats under the cores: display only, sizes assumed (no geotechnical report)", "assumed"],
       ["Guards", "roof (+114 ft) and exposed podium-deck edges (+34 ft) under construction: top rail 42 in., midrail, toeboard 3 1/2 in.", "29 CFR 1926.502(b)(1), (b)(2)(i), (j)(3)"],
       ["Not given (not modeled)", "stairs and elevators inside the cores, apartment layouts, facade, MEP, drainage slopes, entry ramp details and signals, foundation design", " - "]]},
+  rcb:{ref:"Vereecken, Botte, Caspeele and Lombaert (2025), Value of information of static and modal data for a concrete bridge exposed to reinforcement corrosion, IALCCE 2025, pp. 653-660, doi:10.1201/9781003595120-79, open access (CC BY-NC-ND 4.0). The paper does not name the bridge or give its location; the model follows its Figure 1.",
+    rows:[
+      ["Length and skew","13 m (42.65 ft) along the girders; skew 7°, drawn as the angle between the abutments and the road below","§2"],
+      ["Parts and girders","two symmetrical parts divided by a joint, 7 girders each, 14 in all; about 29.0 m (95 ft) wide in all","§2; Fig. 1(a)"],
+      ["Slab","0.200 m (7.9 in.)","Fig. 1(a)"],
+      ["Girders","0.885 m (2.90 ft) below the slab; edge girder 0.570 m wide, five inner girders 0.500 m, a 0.200 m member at the joint","Fig. 1(a)"],
+      ["Clear gaps","2.750 m, then 4 x 1.833 m, then 0.716 m to the joint member; inner girders 2.333 m centre to centre","Fig. 1(a)"],
+      ["Reinforcement (not drawn)","edge girder 8 bars of 40 mm in two rows, inner girders 10 bars of 40 mm in two rows, stirrups 10 mm every 200 mm; 14 mm bars in the joint member","Fig. 1(b)"],
+      ["Transverse girders","the girders are split into four elements by transverse girders; drawn at the ends and quarter points, 0.30 m wide and 0.60 m deep (display)","§2"],
+      ["Not dimensioned","slab overhang outside the edge girder about 0.43 m and joint member about 0.48 m deep, both scaled from Fig. 1(a); the joint drawn 20 mm wide (display)","Fig. 1(a), scaled"],
+      ["Abutments","not given in the paper: front walls 1.2 m thick, backwalls, footings 3.0 m wide, in-line wing walls (display)",""],
+      ["Roads","a road runs under the bridge (the paper says it may have to be closed for monitoring); its two 12 ft lanes, the 5.0 m clearance, the road on the bridge, its lanes and parapets, and the approach embankments at 5 % are display","§3.3"],
+      ["Corrosion and cost inputs","Ti and Vcorr for carbonation and chlorides; Table 1; bridge and removal 1,700,000 euros; measurement and road-closure costs","§3.1 to 3.3; Table 1"]]},
   site:{ref:"Town-wide elements",
     rows:[
       ["Scale","1 model unit = 1 ft; true scale throughout",""],
@@ -396,7 +420,7 @@ const MODEL_SOURCES = {
       ["Lanes","12.0 ft","AASHTO LRFD 3.6.1.1.1"],
       ["Pavement markings","broken lines 10 ft / 30 ft gaps, 4 in. wide; yellow left edge on one-way roadways","MUTCD 2009 (rev. 2012) 3A.06, 3B.06"],
       ["Sidewalks","4.0 ft (minimum pedestrian access route)","PROWAG R302.3 (2013 SNPRM text; 2023 final rule to confirm)"],
-      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks, the canal, the railway line and the end of the street at the valley are display choices, not from a source",""],
+      ["Layout","positions of the structures on the site, the valley and its 2H:1V banks, the canal, the railway line, the end of the street at the valley and the roads at the concrete girder bridge are display choices, not from a source",""],
       ["Ground grid","lines every 20 ft, heavier every 100 ft: a scale aid, not a survey grid",""],
       ["Colors and line work","member-type colors, edge lines and name tags are display choices; the grid marks at the office building (A to D, 1 to 8) follow its source","FEMA P-751 (2009) Ch. 7"]]}
 };
@@ -445,7 +469,7 @@ const FLUSH_BELOW=new Set(['beam','joint','xfer','flat']);
 /* Member type of each material, for the "Member type" colors. A key may name its type after a dot ('park.col'): the part
    before the dot is the member group or structure (coverage, risk and selection follow it), the part after is the type. */
 const KINDS=[['col','Columns'],['beam','Beams and girders'],['slab','Slabs and decks'],['wall','Walls and cores'],['fdn','Foundations'],['xfer','Transfer girders'],['guard','Guards']];
-const KIND={footing:'fdn',rmat:'fdn',column:'col',joint:'col',beam:'beam',retail:'beam',xfer:'xfer',oneway:'slab',flat:'slab',rslab:'slab',rcant:'slab',pgdeck:'slab',wall:'wall',rshear:'wall',rwall:'wall',construction:'guard',park:'slab',bridge:'slab'};
+const KIND={footing:'fdn',rmat:'fdn',column:'col',joint:'col',beam:'beam',retail:'beam',xfer:'xfer',oneway:'slab',flat:'slab',rslab:'slab',rcant:'slab',pgdeck:'slab',wall:'wall',rshear:'wall',rwall:'wall',construction:'guard',park:'slab',bridge:'slab',rcb:'slab'};
 const baseOf=k=>k.split('.')[0], kindOf=k=>k.split('.')[1]||KIND[k];
 /* Where two members share a plane (a slab edge on a column face, a wall top under a roof slab) the two colors would
    flicker. Each member type gets its own small push back in depth, so the same one always wins: slab, then beam,
@@ -592,6 +616,7 @@ function build(){
   buildBridge();
   buildRetainingWall();
   buildMixed();
+  buildGirderBridge();
   buildPeople(); buildCars();
   buildInk(); buildTags(); buildGridMarks();
 }
@@ -941,6 +966,75 @@ function buildMixed(){
   [[60,30],[150,40],[30,90]].forEach(([x,z],i)=>person(X(x),ROOF,Z(z),i%2?'f':'m'));
 }
 
+/* ===== Concrete girder road bridge: the case study of Vereecken, Botte, Caspeele and Lombaert (IALCCE 2025) =====
+   Slab and girders from Fig. 1 of the paper, in metres, turned into feet here. The road on the bridge runs east-west and
+   the road below runs 7° off north-south; the abutments follow the road below, which gives the 7° skew. Across the
+   bridge u runs north to south from the joint between the two parts; along it s runs east from midspan. A point (u, s)
+   lies at x = GB.x + (s + u tan 7°), z = GB.z + u. Abutments, roads and embankments are display (see MODEL_SOURCES). */
+const GB={x:170, z:780, skew:7*D2R, L:13, clear:5.0, web:0.885, slab:0.2, joint:0.02, grade:0.05};
+/* one part from its outer edge: [start, width] of the edge girder, the five inner girders and the member at the joint;
+   the slab overhang outside the edge girder (0.43 m) is scaled from the figure, which does not dimension it */
+const GB_PART=(()=>{ const g=[[0.43,0.570]]; let u=0.43+0.570+2.750;
+  for(let i=0;i<5;i++){ g.push([u,0.5]); u+=0.5+(i<4?1.833:0.716) } g.push([u,0.2]); return {g,w:u+0.2} })();
+function buildGirderBridge(){
+  const Tg=T('rcb'), tn=Math.tan(GB.skew), cs=Math.cos(GB.skew), L=GB.L, W=2*GB_PART.w+GB.joint;
+  const P=(u,s)=>[GB.x+(s+u*tn)/FT, GB.z+u/FT];
+  const yb=GB.clear/FT, ys=(GB.clear+GB.web)/FT, yd=(GB.clear+GB.web+GB.slab)/FT;
+  /* the two parts: north (u < 0) and south (u > 0), mirror images about the joint */
+  const parts=[[-W/2,1],[W/2,-1]], gird=[], trans=[], walls=[], ftg=[], guard=[];
+  parts.forEach(([edge,dir])=>{
+    const at=t=>edge+dir*t, uIn=at(GB_PART.w);
+    GB_PART.g.forEach(([t,w],i)=>{ const uc=at(t+w/2), [x,z]=P(uc,0), deep=i===GB_PART.g.length-1?0.48:GB.web; /* joint member about 0.48 m, scaled */
+      gird.push({x,yc:ys-deep/FT/2,z,w:L/FT,h:deep/FT,d:w/FT}) });
+    /* slab 0.200 m over the whole part */
+    const pts=[P(edge,-L/2),P(uIn,-L/2),P(uIn,L/2),P(edge,L/2)];
+    slab(pts,yd,GB.slab/FT,'rcb',Tg);
+    /* transverse girders at the ends and quarter points (0.30 x 0.60 m, display), along the skew */
+    const u1=at(GB_PART.g[0][0]), u2=at(GB_PART.w), um=(u1+u2)/2;
+    for(let k=0;k<5;k++){ const s=-L/2+0.15+k*(L-0.3)/4, [x,z]=P(um,s); trans.push({x,yc:ys-0.3/FT,z,w:0.3*cs/FT,h:0.6/FT,d:Math.abs(u2-u1)/cs/FT,ry:GB.skew}) }
+    /* parapet on the outer edge (1.0 m high, display) */
+    const ug=edge+dir*0.15, [gx,gz]=P(ug,0); guard.push({x:gx,yc:yd+0.5/FT,z:gz,w:L/FT,h:1.0/FT,d:0.25/FT});
+  });
+  boxes(gird,'rcb.beam',Tg); boxes(trans,'rcb.beam',Tg); boxes(guard,'rcb.guard',Tg);
+  /* abutments: front walls 1.2 m thick from the footing to the girder seats, backwalls to the deck top, footings
+     3.0 m wide and 1.0 m thick (all display; the paper gives no abutment data) */
+  [-1,1].forEach(sg=>{
+    const wall=(s0,s1,y0,y1,list,len)=>{ const [x,z]=P(0,sg*(s0+s1)/2); list.push({x,yc:(y0+y1)/2,z,w:(s1-s0)*cs/FT,h:y1-y0,d:len/cs/FT,ry:GB.skew}) };
+    wall(L/2-0.7,L/2+0.5,-2,yb,walls,W); wall(L/2+0.03,L/2+0.5,yb,yd,walls,W);
+    wall(L/2-1.6,L/2+1.4,-2-1/FT,-2,ftg,W+1);
+  });
+  boxes(walls,'rcb.wall',Tg); boxes(ftg,'rcb.fdn',Tg,true);
+  /* approach embankments on both sides at 5 % down to the ground, side slopes 2H:1V (display) */
+  const sb=L/2+0.5, Lr=(yd*FT)/GB.grade, Y=s=>{ const a=Math.abs(s); return a<=sb?yd:Math.max(0,yd*(1-(a-sb)/Lr)) };
+  const V=(u,s,y)=>{ const [x,z]=P(u,s); return [x,y,z] };
+  const quad=(a,b,c,d,mkey,shadow,recv=true)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c,...a,...c,...d],3)); g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat(mkey)); m.receiveShadow=recv; m.castShadow=!!shadow; m.material.side=THREE.DoubleSide; scene.add(m); return m };
+  [-1,1].forEach(sg=>{ const s0=sg*sb, s1=sg*(sb+Lr), H=yd, h=2*H*FT; /* toe offset in metres for a 2H:1V slope */
+    const nT=V(-W/2,s0,H), sT=V(W/2,s0,H), nB=V(-W/2-h,s0,0), sB=V(W/2+h,s0,0), nE=V(-W/2,s1,0), sE=V(W/2,s1,0);
+    quad(nT,sT,sE,nE,'ground'); quad(nB,nT,nE,nE,'ground'); quad(sT,sB,sE,sE,'ground');
+    /* the fill face behind the abutment, which shows beyond its ends as in-line wing walls (display) */
+    const wing=quad(nB,sB,sT,nT,'rcb.wall',false); wing.userData=Tg; pickables.push(wing);
+    /* the road on the embankment */
+    const c=W/2-1.5; quad(V(-c,s0,H+0.25),V(c,s0,H+0.25),V(c,s1,0.06),V(-c,s1,0.06),'road',false,false);
+  });
+  /* the road on the bridge (it takes no shadows: the slab just under it would speckle it): carriageway 26.0 m between 1.5 m verges, three 12 ft lanes each way, surfacing 3 in. (display) */
+  const c=W/2-1.5; quad(V(-c,-sb,yd+0.25),V(c,-sb,yd+0.25),V(c,sb,yd+0.25),V(-c,sb,yd+0.25),'road',false,false);
+  const line=(u,wd,s0,s1,mkey)=>quad(V(u-wd/2,s0,Y(s0)+0.3),V(u+wd/2,s0,Y(s0)+0.3),V(u+wd/2,s1,Y(s1)+0.3),V(u-wd/2,s1,Y(s1)+0.3),mkey,false,false);
+  const S=sb+Lr, lw=4*IN*FT;
+  [-0.15,0.15].forEach(u=>[[-S,-sb],[-sb,sb],[sb,S]].forEach(([a,b])=>line(u,lw,a,b,'lineY')));
+  [-1,1].forEach(sg=>[12,24].forEach(off=>{ const u=sg*(0.15+off*FT); for(let s=-S;s+10*FT<=S;s+=40*FT){ const a=s,b=s+10*FT; if(a<-sb&&b>-sb||a<sb&&b>sb) continue; line(u,lw,a,b,'lineW') } }));
+  /* the road below: two 12 ft lanes and 4 ft shoulders, along the skew from the south bank of the valley to the edge of
+     the site; the north end stops at the bank behind a barrier 32 in. high (display, as at the end of the street) */
+  const dx=Math.sin(GB.skew), dz=Math.cos(GB.skew), zA=VAL.zTopS+1, zB=2300, along=(off,z)=>[GB.x+(z-GB.z)*tn+off/dz,z];
+  const rd=(off0,off1,mkey,y)=>{ const a=along(off0,zA), b=along(off1,zA), cc=along(off1,zB), d=along(off0,zB); quad([a[0],y,a[1]],[b[0],y,b[1]],[cc[0],y,cc[1]],[d[0],y,d[1]],mkey) };
+  rd(-16,16,'road',0.03); rd(-12-2*IN,-12+2*IN,'lineW',0.05); rd(12-2*IN,12+2*IN,'lineW',0.05);
+  const dash=[]; for(let z=zA;z+10*dz<=zB;z+=40*dz){ const p=along(0,z+5*dz); dash.push({x:p[0],yc:0.05,z:p[1],w:4*IN,h:0.01,d:10,ry:GB.skew}) } boxes(dash,'lineY',null);
+  { const p=along(0,zA+0.5); box(40,32*IN,2,p[0],0,p[1],'walk',null,GB.skew) }
+  /* two inspectors on the east shoulder under the bridge, a car on each road */
+  [[-3.2,'m'],[1.4,'f']].forEach(([u,sx])=>{ const [x,z]=P(u,4.6); person(x,0,z,sx) });
+  { const p=along(-6,980); car(p[0],0,p[1],true) } { const [x,z]=P(5,-2); car(x,yd,z,false) }
+}
+
 function applyTheme(){
   if(!renderer) return;
   const bg=new THREE.Color(css('--bg')); scene.fog=new THREE.Fog(bg,1400,3600);
@@ -977,7 +1071,7 @@ function label(H,draw,fixed){
 }
 const FONT=w=>`${w} 56px "Hanken Grotesk","Arial Narrow",Arial,sans-serif`;
 /* name tag: number in a circle, the name on a landing line, at the top of a leader from the structure */
-const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[-300,59.3,470.8,120,1],mixed:[405,114,-65,134]};
+const ANCHOR={bldg:[0,161,0,180],res:[210,234.25,-53,254],park:[233,30,155,60],wall:[-16.56,-7.15,359.1,30,1],bridge:[-300,59.3,470.8,120,1],mixed:[405,114,-65,134],rcb:[170,19.96,780,110,1]};
 function buildTags(){
   tags=new THREE.Group(); markMat=new THREE.LineBasicMaterial({transparent:true,opacity:.85});
   Object.entries(STRUCTURES).forEach(([k,S],i)=>{
@@ -1041,7 +1135,9 @@ function loop(){
     camera.position.lerpVectors(tween.p0,tween.p1,k); controls.target.lerpVectors(tween.t0,tween.t1,k); if(tween.t>=1) tween=null}
   controls.update();
   /* near plane follows the zoom: a fixed 1 ft near plane with a 6000 ft far plane leaves too little depth precision at the overview distance */
-  const nr=Math.min(20,Math.max(0.5,camera.position.distanceTo(controls.target)/150)); if(Math.abs(nr-camera.near)>0.01){camera.near=nr; camera.updateProjectionMatrix()}
+  const dist=camera.position.distanceTo(controls.target), nr=Math.min(20,Math.max(0.5,dist/150)); if(Math.abs(nr-camera.near)>0.01){camera.near=nr; camera.updateProjectionMatrix()}
+  /* the fog moves back with the camera, so the whole site stays clear when a narrow stage stands further back */
+  if(scene.fog){ scene.fog.near=Math.max(1400,dist*0.8); scene.fog.far=scene.fog.near+2200 }
   /* name tags show in the wide views only; close to one structure they would run off the frame or sit half behind it */
   if(tags&&tags.visible){ const far=camera.position.distanceTo(controls.target)>900; for(const t of TAGS) t.visible=far }
   renderer.render(scene,camera);
@@ -1062,8 +1158,8 @@ if(embedded) document.documentElement.classList.add('embedded');
 let sleep=null;
 /* the home page's first view of the office building, standing back so the street and the neighbours show */
 /* The whole site in view. The view is set for a wide screen; on a narrow or tall stage (a phone) the camera stands
-   further back along the same line, so all six structures still fit across the frame. */
-const SITE_POS=[-640,410,880], SITE_TGT=[30,30,280];
+   further back along the same line, so all seven structures still fit across the frame. */
+const SITE_POS=[-700,640,1150], SITE_TGT=[50,10,400];
 function siteView(back=1){
   const t=new THREE.Vector3(...SITE_TGT), k=back*Math.max(1,Math.pow(1.45/camera.aspect,0.9));
   fly(new THREE.Vector3(...SITE_POS).sub(t).multiplyScalar(k).add(t),t);
@@ -1114,7 +1210,7 @@ function introFacts(){
     const parts=S.parts||[];
     out[k]={name:S.name,status:S.status,parts:parts.length,
       checks:parts.reduce((n,p)=>n+((PARTS[p]||{}).checks||[]).length,(S.checks||[]).length),
-      cards:parts.reduce((n,p)=>n+(TRAPS[p]||[]).length,0),
+      cards:parts.reduce((n,p)=>n+(TRAPS[p]||[]).length,(TRAPS[SKEY[k]]||[]).length),
       tasks:new Set([...(S.scen||[]),...parts.flatMap(p=>(PARTS[p]||{}).scen||[])]).size};
   }
   return out;
