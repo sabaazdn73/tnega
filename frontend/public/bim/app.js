@@ -63,12 +63,18 @@
     const toc = $('#toc');
     toc.textContent = '';
     for (const s of C.sections) {
-      toc.append(el('h2', { text: `${s.id}. ${s.title.split(':')[0]}` }));
-      toc.append(el('ol', null, s.exercises.map(eid => el('li', null,
-        el('a', { href: `#/ex/${eid}`, 'aria-current': eid === current ? 'page' : null },
-          el('span', { class: 'n', text: eid }),
-          el('span', { text: C.exercises[eid].title }),
-          el('span', { class: 'ok', text: done.has(eid) ? '✓' : '', 'aria-label': done.has(eid) ? 'done' : null }))))));
+      const n = s.exercises.filter(e => done.has(e)).length;
+      // One section open at a time: the one with the current exercise.
+      toc.append(el('details', { open: s.exercises.includes(current) },
+        el('summary', null,
+          el('span', { class: 'n', text: s.id }),
+          el('span', { text: s.title.split(':')[0] }),
+          el('span', { class: 'cnt', text: `${n}/${s.exercises.length}` })),
+        el('ol', null, s.exercises.map(eid => el('li', null,
+          el('a', { href: `#/ex/${eid}`, 'aria-current': eid === current ? 'page' : null },
+            el('span', { class: 'n', text: eid }),
+            el('span', { text: C.exercises[eid].title }),
+            el('span', { class: 'ok', text: done.has(eid) ? '✓' : '', 'aria-label': done.has(eid) ? 'done' : null })))))));
     }
     const n = ids().filter(e => done.has(e)).length;
     $('#bar').style.width = `${(100 * n) / ids().length}%`;
@@ -136,6 +142,7 @@
   const currentEid = () => (location.hash.match(/^#\/ex\/([\d.]+)$/) || [])[1] || null;
 
   // ------------------------------------------------------------ pages
+  // Start, brief and files get the full width and no exercise list; exercise pages keep the list.
   function page(...kids) {
     const v = $('#view');
     v.textContent = '';
@@ -146,29 +153,40 @@
 
   function startPage() {
     renderToc(null);
+    document.body.classList.add('wide');
     document.title = 'BIM Practice';
     page(
       el('p', { class: 'crumb', text: 'Free and open source' }),
       el('h1', { text: 'Practise structural BIM without paying for software' }),
-      el('p', { class: 'lead', text: 'You model one small reinforced concrete building, TB-01, from levels and grids to the issued model, in 32 exercises. Every exercise tells you what to build and how, step by step, in FreeCAD or in Bonsai. When you are done, drop your file here (the IFC model, or the drawing or schedule you exported) and the checker tells you, line by line, what is right and what is not.' }),
+      el('p', { class: 'lead', text: 'You model one small reinforced concrete building, TB-01, in 32 exercises, with steps for FreeCAD and for Bonsai. Drop your file here and the checker tells you what is right and what is not.' }),
       el('ol', { class: 'how' },
-        el('li', null, el('b', { text: 'Install a free BIM program' }), 'FreeCAD or Blender with the Bonsai add-on. Both are free and open source and export IFC, the open BIM standard.'),
-        el('li', null, el('b', { text: 'Follow the exercise' }), 'Each exercise has the numbers from the project brief and the steps for both programs.'),
-        el('li', null, el('b', { text: 'Check your file here' }), 'The checker runs in your browser. Your file is not uploaded anywhere.')),
+        el('li', null, el('b', { text: 'Install a free BIM program' }), 'FreeCAD, or Blender with the Bonsai add-on. Both export IFC.'),
+        el('li', null, el('b', { text: 'Follow the exercise' }), 'The numbers come from the project brief.'),
+        el('li', null, el('b', { text: 'Check your file here' }), 'The checker runs in your browser. Your file is not uploaded.')),
       el('p', null, el('a', { class: 'btn primary', href: '#/ex/1.1', text: 'Start with exercise 1.1' }), ' ',
         el('a', { class: 'btn', href: '#/brief', text: 'Read the project brief' })),
-      el('h2', { text: 'What you need' }),
-      el('div', { html: C.need }),
-      el('p', { class: 'note', text: 'Python and Git are only needed if you want to run the checker on your own computer, and for exercise 7.3. In this panel the checker runs in the browser.' }),
-      el('h2', { text: 'Starting files' }),
-      el('p', null, 'Some exercises start from files the course gives you. They are all on the ', el('a', { href: '#/files', text: 'Files' }), ' page.'),
-      el('h2', { text: 'If you know Revit' }),
-      el('div', { html: C.revit }),
+      el('h2', { text: 'The course' }),
+      el('ol', { class: 'map' }, C.sections.map(s => {
+        const n = s.exercises.filter(e => done.has(e)).length;
+        const [name, about] = s.title.split(': ');
+        return el('li', null, el('a', { href: `#/ex/${s.exercises[0]}` },
+          el('span', { class: 'sn', text: s.id }),
+          el('b', { text: name }),
+          about ? el('span', { class: 'about', text: about }) : null,
+          el('span', { class: 'cnt', text: `${s.exercises.length} exercises` + (n ? `, ${n} done` : '') })));
+      })),
+      el('h2', { text: 'Before you start' }),
+      el('details', { class: 'more' }, el('summary', { text: 'Software you need' }),
+        el('div', { html: C.need }),
+        el('p', { class: 'note', text: 'Python and Git are only needed if you want to run the checker on your own computer, and for exercise 7.3. In this panel the checker runs in the browser.' })),
+      el('details', { class: 'more' }, el('summary', { text: 'If you know Revit' }), el('div', { html: C.revit })),
+      el('p', { class: 'more-line' }, 'Some exercises start from files the course gives you. They are all on the ', el('a', { href: '#/files', text: 'Files' }), ' page.'),
     );
   }
 
   function briefPage() {
     renderToc(null);
+    document.body.classList.add('wide');
     document.title = 'Project brief · BIM Practice';
     const div = el('div', { class: 'brief', html: C.brief });
     const drawings = el('div', { class: 'drawings' }, ...[...div.querySelectorAll('a[href^="files/drawings/"]')].map(a =>
@@ -176,11 +194,17 @@
         el('img', { src: a.getAttribute('href'), alt: a.textContent, loading: 'lazy' }), a.textContent)));
     const h1 = div.querySelector('h1');
     if (h1) h1.after(drawings); else div.prepend(drawings);
+    const heads = [...div.querySelectorAll('h2')];
+    heads.forEach((h, i) => { h.id = 'b' + (i + 1); });
+    const onpage = el('nav', { class: 'onpage', 'aria-label': 'On this page' }, heads.map(h =>
+      el('a', { href: '#' + h.id, text: h.textContent, onclick: (ev) => { ev.preventDefault(); h.scrollIntoView(); } })));
+    drawings.after(onpage);
     page(el('p', { class: 'crumb', text: 'Project brief' }), div);
   }
 
   function filesPage() {
     renderToc(null);
+    document.body.classList.add('wide');
     document.title = 'Files · BIM Practice';
     page(
       el('p', { class: 'crumb', text: 'Files' }),
@@ -318,6 +342,7 @@
     const e = C.exercises[eid];
     if (!e) return startPage();
     renderToc(eid);
+    document.body.classList.remove('wide');
     $('#toc').classList.remove('open');
     $('#menu').setAttribute('aria-expanded', 'false');
     document.title = `${eid} ${e.title} · BIM Practice`;
