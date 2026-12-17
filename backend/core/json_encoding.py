@@ -2,8 +2,8 @@
 
 WHY THIS IS ITS OWN MODULE
 --------------------------
-It was not. agents_index.py had this for the REST path and mcp_server/envelope.py
-had a shorter version of it for MCP, and the shorter one had no Decimal branch,
+It was not. The REST path had one encoder and mcp_server/envelope.py had a
+shorter version of it for MCP, and the shorter one had no Decimal branch,
 so a rate that Cockroach returns as a Decimal went out over MCP as the string
 "0.9554368932038834951456310680" while the same field on the same measurement
 went out over REST as the number 0.9554368932038834951456310680.
@@ -15,7 +15,7 @@ arithmetic on a string.
 
 One rule, both transports. The types here are the ones that actually come out
 of this project's stores: datetime and Decimal from Cockroach, ObjectId and
-Decimal128 from Mongo, UUID from the agent records.
+Decimal128 from Mongo, UUID.
 
 FIDELITY, AND THE ONE PLACE IT IS DELIBERATELY LOST
 ---------------------------------------------------

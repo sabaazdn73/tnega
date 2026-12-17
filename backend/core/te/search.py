@@ -5,9 +5,6 @@ they are, and which versions matched when the match was on a token symbol or
 an address. An address that is in the universe but not listed comes back too,
 flagged `listed: false` with the reason, so a pasted address is never met
 with a silent nothing.
-
-Vaults are not indexed yet (SPEC B.5, track T6); every answer says so in
-`coverage` rather than implying there are none.
 """
 
 from __future__ import annotations
@@ -22,8 +19,6 @@ MAX_LIMIT = 50
 
 COVERAGE = {
     "instruments": "every listed token (see /api/te/summary for the definition)",
-    "vaults": None,
-    "vaults_reason": "vaults are searched on the Vaults page, not here",
 }
 
 _EVM = re.compile(r"^0x[0-9a-fA-F]{40}$")

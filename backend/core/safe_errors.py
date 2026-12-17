@@ -8,12 +8,9 @@ Why this exists (2026-09-24). httpx builds an HTTPStatusError's message from
 the full request URL, and several of this project's request URLs carry a
 credential:
 
-  - Etherscan's V2 API takes the key as an `apikey` query parameter
-    (adapters/contract_verification.py).
   - Infura holds the key in the path, `https://<net>.infura.io/v3/<key>`
-    (core/rpc.py, reached by every RPC caller through the automatic
-    failover as well as by the status page's own backup probe).
-  - The Graph's gateway holds the key in the path (adapters/thegraph.py).
+    (core/rpc.py, reached through the automatic failover).
+  - Paid RPC endpoints set through TE_RPC_* often carry a key in the path.
 
 Interpolating such an exception into a returned `reason` handed the
 credential to the caller, and in two places cached it for re-serving.

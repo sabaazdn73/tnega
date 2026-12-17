@@ -5,13 +5,9 @@
 #
 # WHO CALLS THIS
 # --------------
-# publicapi/keys.py, for the wallet that signs for an API key: the key table
-# and the challenge table store this fingerprint and never the address, and
-# issuing refuses when this refuses. Its lookups are exact matches on a
-# fingerprint computed from an address the caller supplies again, so the
-# stored value must be stable, which is the next paragraph's point.
-# No route mounts publicapi yet, so in the running service nothing reaches
-# this today; the discipline is in place for when one does.
+# core/te/wallet_view.py uses is_address() to check a wallet address before
+# it is read. Nothing in the running service stores an address hash today;
+# the rules below are for when something does.
 #
 # WHY ITS OWN SALT AND NOT FIRST_VISIT_SALT
 # -----------------------------------------

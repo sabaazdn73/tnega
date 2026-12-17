@@ -1,10 +1,9 @@
-"""The tools: six that read measurements, three that prepare an order.
+"""The tools: five that read measurements, three that prepare an order.
 
 The surface is split by the shape of the answer, not by subject. Subject is a
-parameter whose valid values come from tnega_catalogue at run time. mcp/DESIGN.md
-section 2 has the argument; the consequence is here: a new dataset adds a row to
-the catalogue, never a tool, so the tool list a client cached last month is still
-correct.
+parameter whose valid values come from tnega_catalogue at run time, so a new
+dataset adds a row to the catalogue, never a tool, and the tool list a client
+cached last month is still correct.
 
 ON THE DESCRIPTIONS
 -------------------
@@ -52,12 +51,9 @@ def _echo(query: str) -> str:
 
 
 _ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
-_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
-_NUMERIC = re.compile(r"^\d+$")
 
 LIST_DEFAULT = 25
 LIST_MAX = 50
-SERIES_MAX = 200
 RESOLVE_MAX = 12  # an xStocks address is one version on each of four EVM chains, plus the address datasets
 
 
@@ -106,7 +102,7 @@ def _as_of(fn, block: Any) -> str | None:
     """When the data was measured, from a dataset's own reader, or null.
 
     Never the call time: that is served_at, and the two being the same field
-    is how a series that stopped on 2026-09-19 read as current on the 25th.
+    would make stale data read as current.
     A reader that fails gives null rather than taking the answer down with it.
     """
     if fn is None or not isinstance(block, dict):
@@ -122,10 +118,8 @@ def _empty_result(tool: str, dataset: str, filters: dict, cov: dict,
     """Nothing matched, said as a reason rather than as zeros.
 
     The server's own instructions promise that a measurement with nothing
-    behind it returns a withheld_reason. Asking agents.index for chain 1
-    returned matched 0 with every tier count at 0 and withheld_reason null,
-    which reads as a measured absence of agents rather than as a filter that
-    selected nothing.
+    behind it returns a withheld_reason, so a filter that selects nothing says
+    so rather than answering with zeros.
     """
     shown = ", ".join(f"{k}={v!r}" for k, v in sorted(filters.items())) or "no filters"
     return envelope.withheld(
@@ -227,10 +221,7 @@ async def catalogue(datasets: dict, args: dict) -> dict:
 
 
 async def resolve(datasets: dict, args: dict) -> dict:
-    """Local data only. The live 8004scan and RPC lookups in
-    core/universal_search.py stay out: they spend a shared per-IP quota, and
-    behind an unauthenticated endpoint that is a free proxy to someone else's
-    rate budget."""
+    """Stored data only: no live lookup is made for a query."""
     refused = _undeclared("tnega_resolve", args, RESOLVE_ARGS)
     if refused:
         return refused
@@ -240,26 +231,9 @@ async def resolve(datasets: dict, args: dict) -> dict:
             measured="what a string could refer to",
             coverage={"searched": "stored data only", "partial": False},
             reason="empty_query",
-            explanation="Give a 0x address, a token id, an agent id, a chain view name, a stock ticker or "
-                        "company name, or a basket code.")
+            explanation="Give a stock ticker or company name, a token address, or a basket code.")
 
     candidates: list[dict] = []
-    if _ADDRESS.match(query):
-        addr = query.lower()
-        for ds, note in (("hyperliquid.post_only", "as a maker address"),
-                         ("budgets.escrow", "as an agent address"),
-                         ("jobs.erc8183", "as a provider address")):
-            if ds in datasets:
-                candidates.append({"dataset": ds, "key": addr, "why": note})
-    if _UUID.match(query) or _NUMERIC.match(query):
-        if "agents.index" in datasets:
-            candidates.append({"dataset": "agents.index", "key": query.lower(),
-                               "why": "as an agent id or token id"})
-    if "chains.views" in datasets:
-        from core import chain_views
-        if query.lower() in chain_views.view_ids():
-            candidates.append({"dataset": "chains.views", "key": query.lower(),
-                               "why": "as a chain view"})
     # Tokenized equities (mcp/TOKENIZED-EQUITIES.md section 5): a ticker or a
     # company name resolves to one underlying, which lists its versions; a
     # token address resolves to that version. Stored data only: the same
@@ -315,7 +289,7 @@ async def resolve(datasets: dict, args: dict) -> dict:
                              "why": f"{h.get('name') or h['underlying']}: every version side by side"})
         # ONE ORDER FOR EVERY QUERY: the underlying first (every version side
         # by side), then the labelled versions by chain id (Solana, which has
-        # none, last), then the other datasets that merely accept the string.
+        # none, last).
         def _chain_order(c: dict) -> tuple:
             head = str(c["key"]).split("/", 1)[0]
             return (0, int(head)) if head.isdigit() else (1, 0)
@@ -333,7 +307,7 @@ async def resolve(datasets: dict, args: dict) -> dict:
             measured=f"what '{_echo(query)}' could refer to",
             coverage={"searched": "stored data only", "partial": False},
             reason="unrecognised_identifier",
-            explanation="Not an address, token id, agent id, chain view name, listed stock or basket code. "
+            explanation="Not a listed stock, a token address or a basket code. "
                         "Free text is not searched here; use tnega_list with a "
                         "search filter instead.")
 
@@ -376,7 +350,7 @@ async def get(datasets: dict, args: dict) -> dict:
 
     if record is None:
         # The dataset's time, since that is when the absence was established:
-        # nothing under this key as of the index's last run.
+        # nothing under this key as of the last measurement.
         return envelope.withheld(
             measured=f"one record from {dataset}", coverage=cov,
             as_of=_as_of(d.as_of, cov),
@@ -384,9 +358,8 @@ async def get(datasets: dict, args: dict) -> dict:
             explanation=f"{dataset} holds nothing under '{key[:48]}'. This is an "
                         f"absence of a record, not a measurement of zero.")
 
-    # A dataset's own withheld reason wins. The Hyperliquid service returns one
-    # rather than a rate for most addresses, and flattening that into a record
-    # with nulls would lose the reason a reader needs.
+    # A dataset's own withheld reason wins: flattening it into a record with
+    # nulls would lose the reason a reader needs.
     inner = record.get("withheld_reason") if isinstance(record, dict) else None
     return envelope.build(
         measured=f"one record from {dataset}", coverage=cov, value=record,
@@ -399,11 +372,10 @@ async def get(datasets: dict, args: dict) -> dict:
 # was dropped and the call answered as if it had not been given: a filter
 # the caller believed applied, silently not. These are the arguments each
 # tool reads; anything else is refused by name.
-LIST_ARGS = ("dataset", "key", "limit", "cursor", "chain_id", "category", "search", "verified", "sort")
-SUMMARY_ARGS = ("dataset", "chain_id", "category", "search")
+LIST_ARGS = ("dataset", "key", "limit", "cursor", "chain_id", "search")
+SUMMARY_ARGS = ("dataset", "chain_id", "search")
 GET_ARGS = ("dataset", "id")
 RESOLVE_ARGS = ("query",)
-SERIES_ARGS = ("dataset", "key", "limit", "before")
 CATALOGUE_ARGS: tuple = ()
 
 
@@ -442,7 +414,7 @@ async def list_(datasets: dict, args: dict) -> dict:
         offset = int(decoded.get("o") or 0)
         filters = decoded.get("f") or {}
     else:
-        for k in ("key", "chain_id", "category", "search", "verified", "sort"):
+        for k in ("key", "chain_id", "search"):
             if args.get(k) not in (None, ""):
                 filters[k] = args[k]
 
@@ -462,17 +434,8 @@ async def list_(datasets: dict, args: dict) -> dict:
     rows = page.get("rows") or []
     total = page.get("total")
 
-    # A HANDLER THAT REFUSES SAYS SO, rather than returning an empty page.
-    #
-    # jobs.erc8183 needs a provider address and cannot list without one. It
-    # said so, in a `note` this function dropped, and the refusal reached the
-    # caller as zero rows, matched null, partial false, withheld_reason null,
-    # and one caveat reading "a source was not readable" -- which was not what
-    # happened and named no source. The one surface that carries a buyer
-    # address and an escrowed amount therefore answered the most important
-    # question about any agent with silence.
-    #
-    # A refusal is a withheld_reason in this project's vocabulary, so it is
+    # A HANDLER THAT REFUSES SAYS SO, rather than returning an empty page: a
+    # refusal is a withheld_reason in this project's vocabulary, so it is
     # returned as one.
     if page.get("withheld_reason"):
         return envelope.withheld(
@@ -532,7 +495,7 @@ async def summary(datasets: dict, args: dict) -> dict:
     if d is None or d.summary is None:
         return _unknown_dataset("tnega_summary", dataset, datasets,
                                 verb="summary" if d is not None else None)
-    filters = {k: args[k] for k in ("chain_id", "category", "search")
+    filters = {k: args[k] for k in ("chain_id", "search")
                if args.get(k) not in (None, "")}
     try:
         cov = _coverage(await call(d.coverage))
@@ -548,60 +511,6 @@ async def summary(datasets: dict, args: dict) -> dict:
         caveats=list(d.caveats) + [
             "An aggregate over what is stored, which is what coverage "
             "describes, not over everything that exists."])
-
-
-async def series(datasets: dict, args: dict) -> dict:
-    refused = _undeclared("tnega_series", args, SERIES_ARGS)
-    if refused:
-        return refused
-    dataset = str(args.get("dataset") or "")
-    d = datasets.get(dataset)
-    if d is None or d.series is None:
-        return _unknown_dataset("tnega_series", dataset, datasets,
-                                verb="series" if d is not None else None)
-    key = str(args.get("key") or "").strip()
-    if not key:
-        return envelope.withheld(
-            measured=f"a series from {dataset}",
-            coverage={"accepts": d.keys, "partial": False},
-            reason="missing_key",
-            explanation=f"{dataset} needs a {d.keys[0]} to return a series.")
-
-    limit = _clamp(args.get("limit"), SERIES_MAX, SERIES_MAX)
-    out = await call(d.series, key, limit=limit, before=args.get("before"))
-    points = out.get("points") or []
-    inner_cov = out.get("coverage") or {}
-    # The series' own coverage, not the dataset's: a series is as current as
-    # its last bucket, whatever the collector behind the rest of the dataset
-    # did since.
-    as_of = _as_of(d.as_of, inner_cov)
-
-    if not points:
-        return envelope.withheld(
-            measured=f"a series from {dataset} for {key[:48]}",
-            coverage=_coverage(inner_cov, points=0),
-            as_of=as_of,
-            reason="no_observations",
-            explanation="Nothing was recorded for this key in the window. "
-                        "coverage says whether it was being watched and heard "
-                        "nothing, or was not being watched at all.")
-
-    return envelope.build(
-        measured=f"a series from {dataset} for {key[:48]}",
-        coverage=_coverage(inner_cov, points=len(points),
-                           bucket_seconds=out.get("bucket_seconds")),
-        as_of=as_of,
-        value=points,
-        next_cursor=out.get("next_before"),
-        # A trimmed series continues from the last point kept. `before` is
-        # exclusive, so that point's time is the cursor.
-        # No cursor once the points consumed are all there is: every point
-        # of this call, with none beyond it (no next_before).
-        resume=lambda kept: (kept[-1].get("t")
-                             if kept and (len(kept) < len(points)
-                                          or out.get("next_before"))
-                             else None),
-        caveats=list(d.caveats))
 
 
 # ── preparing an order ───────────────────────────────────────────────────────
@@ -778,17 +687,14 @@ TOOLS = [
             # when readOnlyHint is false. Set anyway for a client that reads
             # it without checking readOnlyHint first.
             "destructiveHint": False,
-            # True, and measured rather than defaulted. tnega_get on
-            # hyperliquid.post_only reaches api.hyperliquid.xyz through
-            # attribution.attribute while answering. The others are set
-            # the same way rather than claimed closed, because proving
-            # that negative across every dataset reader is not worth a
-            # false annotation, and true is the spec default anyway.
+            # True rather than claimed closed: proving that no dataset
+            # reader reaches outside is not worth a false annotation, and
+            # true is the spec default anyway.
             "openWorldHint": True,
         },
         "description":
             "Lists every measurement Tnega holds: dataset ids, what each one "
-            "measures, the keys it accepts, which of get/list/summary/series it "
+            "measures, the keys it accepts, which of get/list/summary it "
             "supports, its live coverage and as_of, when it was last measured. "
             "Takes no arguments and returns one row per dataset, under 16KB. "
             "Call this first when you do not know a dataset id; then use "
@@ -816,17 +722,16 @@ TOOLS = [
             "openWorldHint": False,
         },
         "description":
-            "Turns one string into the datasets that accept it: a 0x address, an "
-            "ERC-8004 token id, an agent id, a chain view name, a stock or ETF "
-            "ticker or company name, or a basket code. Returns up to "
+            "Turns one string into the datasets that accept it: a stock or ETF "
+            "ticker or company name, a token address, or a basket code. Returns up to "
             "12 candidates under 2KB, from stored data only, with no live lookup. "
             "Use it before tnega_get when you hold an identifier and do not know "
             "which dataset it belongs to.",
         "inputSchema": {
             "type": "object",
             "properties": {"query": {"type": "string",
-                                     "description": "An address, token id, agent id, chain view name, stock or "
-                                                    "ETF ticker, company name, token address or basket code."}},
+                                     "description": "A stock or ETF ticker, company name, token address or "
+                                                    "basket code."}},
             "required": ["query"], "additionalProperties": False,
         },
         "handler": resolve,
@@ -845,18 +750,15 @@ TOOLS = [
             # when readOnlyHint is false. Set anyway for a client that reads
             # it without checking readOnlyHint first.
             "destructiveHint": False,
-            # True, and measured rather than defaulted. tnega_get on
-            # hyperliquid.post_only reaches api.hyperliquid.xyz through
-            # attribution.attribute while answering. The others are set
-            # the same way rather than claimed closed, because proving
-            # that negative across every dataset reader is not worth a
-            # false annotation, and true is the spec default anyway.
+            # True rather than claimed closed: proving that no dataset
+            # reader reaches outside is not worth a false annotation, and
+            # true is the spec default anyway.
             "openWorldHint": True,
         },
         "description":
-            "One record in full from one dataset: an agent, a Hyperliquid "
-            "address, a provider's job record, an agent's budget record, or a "
-            "chain view. Give dataset and id. Returns the record with its "
+            "One record in full from one dataset: one tokenized version of a stock "
+            "or ETF, every version of one underlying side by side, or one basket. "
+            "Give dataset and id. Returns the record with its "
             "coverage, caveats and as_of (when it was measured; served_at is "
             "the call) under 8KB, or the reason there is nothing to return. "
             "For many records at once use tnega_list.",
@@ -884,12 +786,9 @@ TOOLS = [
             # when readOnlyHint is false. Set anyway for a client that reads
             # it without checking readOnlyHint first.
             "destructiveHint": False,
-            # True, and measured rather than defaulted. tnega_get on
-            # hyperliquid.post_only reaches api.hyperliquid.xyz through
-            # attribution.attribute while answering. The others are set
-            # the same way rather than claimed closed, because proving
-            # that negative across every dataset reader is not worth a
-            # false annotation, and true is the spec default anyway.
+            # True rather than claimed closed: proving that no dataset
+            # reader reaches outside is not worth a false annotation, and
+            # true is the spec default anyway.
             "openWorldHint": True,
         },
         "description":
@@ -903,14 +802,11 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "dataset": {"type": "string", "description": "A dataset id from tnega_catalogue."},
-                "key": {"type": "string", "description": "Narrow to the records belonging to one entity, using that dataset's key. jobs.erc8183 uses it for a provider address, to list that provider's jobs."},
+                "key": {"type": "string", "description": "Narrow to the records belonging to one entity, using that dataset's key."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": LIST_MAX},
                 "cursor": {"type": "string", "description": "next_cursor from a previous call. Carries the filters, so do not resend them."},
                 "chain_id": {"type": "integer"},
-                "category": {"type": "string"},
-                "search": {"type": "string", "description": "Matches name and description."},
-                "verified": {"type": "boolean", "description": "Only agents where an address other than the owner funded an on-chain job that the agent then marked delivered. The marking is the provider calling submit, which is its own claim; nothing checks what was handed over."},
-                "sort": {"type": "string"},
+                "search": {"type": "string", "description": "Matches ticker, name and token symbol."},
             },
             "required": ["dataset"], "additionalProperties": False,
         },
@@ -930,71 +826,26 @@ TOOLS = [
             # when readOnlyHint is false. Set anyway for a client that reads
             # it without checking readOnlyHint first.
             "destructiveHint": False,
-            # True, and measured rather than defaulted. tnega_get on
-            # hyperliquid.post_only reaches api.hyperliquid.xyz through
-            # attribution.attribute while answering. The others are set
-            # the same way rather than claimed closed, because proving
-            # that negative across every dataset reader is not worth a
-            # false annotation, and true is the spec default anyway.
+            # True rather than claimed closed: proving that no dataset
+            # reader reaches outside is not worth a false annotation, and
+            # true is the spec default anyway.
             "openWorldHint": True,
         },
         "description":
             "An aggregate over one dataset with the coverage behind it: counts by "
-            "verification tier or behaviour band, category breakdowns, totals. "
-            "Give dataset and optional filters. Returns one rollup with as_of, "
-            "when it was measured, under 8KB and never a list of records. Use "
-            "tnega_list for the rows, or tnega_series for movement over time.",
+            "chain and by state, totals. Give dataset and optional filters. "
+            "Returns one rollup with as_of, when it was measured, under 8KB and "
+            "never a list of records. Use tnega_list for the rows.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "dataset": {"type": "string", "description": "A dataset id from tnega_catalogue."},
                 "chain_id": {"type": "integer"},
-                "category": {"type": "string"},
                 "search": {"type": "string"},
             },
             "required": ["dataset"], "additionalProperties": False,
         },
         "handler": summary,
-    },
-    {
-        "name": "tnega_series",
-        "annotations": {
-            "title": "A measurement over time",
-            # NOTHING THIS SERVER EXPOSES WRITES ANYTHING. Stated here rather
-            # than only in prose, because a client can enforce this and a
-            # listing cannot. Verified rather than assumed: no handler in
-            # tools.py, no dataset reader in registry.py, and nothing they
-            # dispatch to performs a write, a signature or a transaction.
-            "readOnlyHint": True,
-            # Redundant under the spec, which says this is only meaningful
-            # when readOnlyHint is false. Set anyway for a client that reads
-            # it without checking readOnlyHint first.
-            "destructiveHint": False,
-            # True, and measured rather than defaulted. tnega_get on
-            # hyperliquid.post_only reaches api.hyperliquid.xyz through
-            # attribution.attribute while answering. The others are set
-            # the same way rather than claimed closed, because proving
-            # that negative across every dataset reader is not worth a
-            # false annotation, and true is the spec default anyway.
-            "openWorldHint": True,
-        },
-        "description":
-            "A measurement over time from one dataset, newest first. Today that "
-            "is hyperliquid.post_only at 10 second buckets for one address. Give "
-            "dataset and key, with limit up to 200 points, returned under 16KB "
-            "with the denominator behind them and as_of, the last bucket. For "
-            "the current value rather than its history use tnega_get.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "dataset": {"type": "string", "description": "A dataset id from tnega_catalogue."},
-                "key": {"type": "string", "description": "The key, as named by that dataset."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": SERIES_MAX},
-                "before": {"type": "string", "description": "next_cursor from a previous call, to walk backwards."},
-            },
-            "required": ["dataset", "key"], "additionalProperties": False,
-        },
-        "handler": series,
     },
     {
         "name": "tnega_prepare_buy",

@@ -1,8 +1,7 @@
-"""The tokenized-equity, vault and curated-basket datasets.
+"""The tokenized-equity and curated-basket datasets.
 
-Three descriptors on the six existing tools (mcp/TOKENIZED-EQUITIES.md: one
-dataset, no new tools; the vault and basket datasets follow the same
-pattern). No tool, input schema or handler signature changes: every argument
+Two descriptors on the tools (mcp/TOKENIZED-EQUITIES.md: one
+dataset, no new tools; the basket dataset follows the same pattern). No tool, input schema or handler signature changes: every argument
 arrives in the compound key or in a filter the tools already speak
 (chain_id, search, key).
 
@@ -11,7 +10,6 @@ functions:
   tokenized_equities  /api/te/list, /underlying, /summary, /controls: the
                       cost engine's stored measurements (core/te/cost_views,
                       cost_store) and the verified universe (core/te/universe)
-  vaults.stablecoin   /api/vaults: the vault collector's store (core/vaults)
   baskets.curated     /api/baskets/curated and /<code> (core/te/baskets)
 
 THE SCOPE BOUNDARY (spec section 0), kept here:
@@ -47,8 +45,6 @@ COST_SOURCE = ("Tnega's cost engine: a buy simulated on the pool itself at a sta
                "dollar stablecoins taken at $1, an assumption")
 UNIVERSE_SOURCE = ("Tnega's verified universe: issuer contracts read on chain by structure, "
                    "issuer terms linked and dated, never restated as figures")
-VAULT_SOURCE = ("Tnega's vault collector: vault accounts read on chain (Solana through Helius) and the "
-                "operator's own documents, each field with its provenance class")
 BASKET_SOURCE = ("Tnega's curated baskets (backend/data/te/baskets.json), each leg priced from the cost "
                  "engine's stored measurements")
 
@@ -57,9 +53,9 @@ _SOL = re.compile(r"^solana/([1-9A-HJ-NP-Za-km-z]{32,44})(?:/(supply))?$")
 _TICKER = re.compile(r"^[A-Z0-9.\-]{1,12}$")
 
 
-# The filters the six tools pass (tools.list_ and tools.summary), named so a
+# The filters the tools pass (tools.list_ and tools.summary), named so a
 # dataset can say which it applies and refuse the rest rather than ignore it.
-LIST_FILTERS = ("key", "chain_id", "category", "search", "verified", "sort")
+LIST_FILTERS = ("key", "chain_id", "search")
 
 
 # The cost counts under the names this server serves (instruments_*), which
@@ -217,7 +213,7 @@ def _aave_v4_all() -> dict:
     }
 
 
-def build_te(providers=None) -> list[Dataset]:
+def build_te() -> list[Dataset]:
     from core.te import cost_views as cv
     from core.te import controls as te_controls
     from core.te.cost_store import get_store
@@ -568,123 +564,7 @@ def build_te(providers=None) -> list[Dataset]:
     )]
 
 
-def build_vaults(providers=None) -> list[Dataset]:
-    from core.vaults import service
-    from core.vaults.store import get_store
-
-    async def coverage():
-        body = await service.list_vaults(get_store(fast=True), None, 1, 0)
-        if body is None:
-            return {"vaults": 0, "partial": True, "note": "no vault read has been stored yet"}
-        return {"vaults": body.get("total"),
-                "platforms": [{"platform": p.get("platform"), "listed": p.get("listed"), "status": p.get("status")}
-                              for p in body.get("platforms") or []],
-                "listing_rule_at": "https://agents-marketplace-q3k4.onrender.com/api/vaults (field rule)",
-                "read_at": body.get("computed_at"),
-                "partial": bool(body.get("partial"))}
-
-    VAULT_LIST_FILTERS = ("search",)
-
-    def _row(v: dict) -> dict:
-        # About 250 bytes: what to choose a vault by. Who controls it, what it
-        # lends against, fees and audits are one tnega_get away.
-        return {"key": v.get("key"), "name": v.get("name"), "platform": v.get("platform"),
-                "token": v.get("token_symbol") or v.get("tvl_symbol"),
-                "tvl_usd": v.get("tvl_usd"), "tvl_source": v.get("tvl_source"),
-                "tvl_stale": v.get("tvl_stale"),
-                "inside_another_listed_vault": bool(v.get("nested_in")),
-                "source": "vault collector"}
-
-    async def list_(*, limit, offset, **given):
-        applied, bad = _filters(given, VAULT_LIST_FILTERS)
-        if bad:
-            return _refused("vaults.stablecoin", bad, VAULT_LIST_FILTERS)
-        search = applied.get("search")
-        body = await service.list_vaults(get_store(fast=True), None, 1000, 0)
-        if body is None:
-            return {"rows": [], "total": None, "partial": True, "note": "no vault read has been stored yet",
-                    "filters": {"applied": applied}}
-        rows = body.get("vaults") or []
-        q = str(search or "").strip().lower()
-        if q:
-            rows = [v for v in rows if q in (v.get("name") or "").lower() or q in (v.get("platform") or "").lower()
-                    or q in (v.get("address") or "").lower() or q in (v.get("token_symbol") or "").lower()]
-        return {"rows": [_row(v) for v in rows[offset:offset + limit]], "total": len(rows),
-                "partial": bool(body.get("partial")), "filters": {"applied": applied},
-                "note": "in the site's order (platform, then name), not ranked. tvl_usd counts tokens at 1 USD "
-                        "(face value); a vault inside another listed vault is named in nested_in, and its dollars "
-                        "are already in that vault's TVL. Source: " + VAULT_SOURCE}
-
-    def _field(x):
-        """A due-diligence field as its text with its provenance class (and the
-        slot, link or date behind it), as the collector stored them."""
-        if not isinstance(x, dict):
-            return x
-        return {k: x[k] for k in ("text", "class", "slot", "url", "read_on", "source") if x.get(k) is not None}
-
-    async def get(key: str):
-        parts = str(key).split("/")
-        if len(parts) != 2:
-            return None
-        d = await service.vault_detail(get_store(fast=True), parts[0], parts[1])
-        if d is None:
-            return None
-        row = d.get("row") or {}
-        return {"key": key, "name": d.get("name"), "platform": d.get("platform"), "chain": d.get("chain"),
-                "address": d.get("address"), "token": d.get("token"),
-                "tvl": {k: v for k, v in (d.get("tvl") or {}).items() if k not in ("allocations",)},
-                **{f: _field(d.get(f)) for f in ("manager", "controls", "fees", "lockup", "audits", "assets")},
-                "provenance_classes": "A: read on chain at the slot given; D: the operator's own document, "
-                                      "linked and dated",
-                "lends_against": row.get("lends_against"), "notes": row.get("notes"),
-                "nested_in": row.get("nested_in"), "contains_nested": row.get("contains_nested"),
-                "read_at": d.get("read_at"), "deposits": "on the venue, signed in the user's own wallet; this "
-                                                         "server never holds funds and has no deposit path",
-                "source": VAULT_SOURCE}
-
-    async def summary(**given):
-        applied, bad = _filters(given, ())
-        if bad:
-            return {"filters": {"not_supported": bad, "supported": []},
-                    "note": f"vaults.stablecoin summary applies no filter; {', '.join(bad)} not applied, so no "
-                            f"totals are given."}
-        body = await service.list_vaults(get_store(fast=True), None, 1000, 0)
-        if body is None:
-            return {"note": "no vault read has been stored yet"}
-        vs = body.get("vaults") or []
-        nested = {v.get("address") for v in vs if v.get("nested_in")}
-        by_platform: dict[str, dict] = {}
-        for v in vs:
-            p = by_platform.setdefault(v.get("platform"), {"vaults": 0, "tvl_usd": 0.0})
-            p["vaults"] += 1
-            p["tvl_usd"] = round(p["tvl_usd"] + (v.get("tvl_usd") or 0), 2)
-        return {"filters": {"applied": {}}, "vaults": len(vs), "by_platform": by_platform,
-                "tvl_usd_sum": round(sum(v.get("tvl_usd") or 0 for v in vs), 2),
-                "tvl_usd_sum_basis": "the sum of each listed vault's TVL, tokens at 1 USD; vaults inside another "
-                                     "listed vault are counted in both, so this sum counts those dollars twice",
-                "vaults_inside_another_listed_vault": len(nested),
-                "read_at": body.get("computed_at"), "source": VAULT_SOURCE}
-
-    return [Dataset(
-        id="vaults.stablecoin",
-        title="Stablecoin vaults: due diligence",
-        measures="vaults taking a stablecoin deposit, read on chain: TVL, who controls them, what they lend "
-                 "against, fees, lockup and audits",
-        keys=["platform/address, as kamino/A1USdzqDHmw5oz97AkqAGLxEQZfFjASZFuy4T6Qdvnpo"],
-        coverage=coverage, get=get, list=list_, summary=summary,
-        as_of=lambda c: iso_utc(c.get("read_at")),
-        record_as_of=lambda r: iso_utc((r or {}).get("read_at")),
-        caveats=["Read on chain and from each operator's documents; not a recommendation, not ranked. "
-                 "Deposits happen on each venue, signed in the user's own wallet. Row field source: vault "
-                 "collector means " + VAULT_SOURCE + ".",
-                 "TVL counts stablecoins at 1 USD (face value). No 30-day return or age is served yet: the "
-                 "collector keeps its latest read, not a history.",
-                 "as_of is the collector's last pass, coverage.read_at; a vault marked tvl_stale carries an "
-                 "older figure, as recorded."],
-    )]
-
-
-def build_baskets(providers=None) -> list[Dataset]:
+def build_baskets() -> list[Dataset]:
     from core.te import baskets as core
     from core.te.cost_store import get_store
 

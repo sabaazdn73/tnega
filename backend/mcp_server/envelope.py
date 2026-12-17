@@ -31,11 +31,9 @@ call time standing in for it. The call time is served_at, under its own name.
 
 WHY THE CEILING LIVES HERE
 --------------------------
-docs/memory-ceiling.md: the whole agents payload is 15,748,096 bytes, a page of
-24 is 27,776, and the container is OOM killed roughly every two hours as it
-stands. Ten concurrent callers of the large shape exceeded the headroom that
-exists 90% of the time, and a model in a loop is a more likely ten concurrent
-callers than ten people ever were.
+The web service runs in a 512 MiB container, and a model in a loop is a more
+likely source of ten concurrent callers than ten people ever were, so every
+answer has a byte ceiling.
 
 Enforcing that per tool would mean every new dataset could opt out of it by
 forgetting. It is enforced here instead, on the way out, so a dataset added in
@@ -50,9 +48,8 @@ from typing import Any, Callable
 
 from core.json_encoding import json_default
 
-# Per tool, in bytes of encoded JSON. The basis for each is in mcp/DESIGN.md
-# section 3; the short version is that they are derived from measured record
-# sizes rather than chosen.
+# Per tool, in bytes of encoded JSON, derived from measured record sizes
+# rather than chosen (scripts/te_response_sizes.py prints them).
 CEILINGS = {
     # 16KB, not 8KB. The catalogue went over 8KB once the per-dataset caveats
     # rode along in every row, and was cut to 4 of 6 rows in production: the
@@ -81,8 +78,8 @@ DEFAULT_CEILING = 8_192
 
 # One encoder rule for both transports, in core/json_encoding.py. This module
 # had its own shorter version, without a Decimal branch, and that is how a
-# Hyperliquid rejection rate went out over MCP as a string while the REST path
-# served the same field as a number.
+# rate went out over MCP as a string while the REST path served the same field
+# as a number.
 _default = json_default
 
 

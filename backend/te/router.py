@@ -11,8 +11,8 @@ computed from the chain in a request; a figure is at most 15 minutes old
 and carries its block and time. Public, like every /api/* route.
 
 Mounted from server.py with a single include line, so other tokenized-equity
-routers (universe and controls, vaults) can be added beside it without
-touching each other.
+routers (universe and controls, baskets) sit beside it without touching
+each other.
 """
 
 from __future__ import annotations

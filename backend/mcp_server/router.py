@@ -1,49 +1,24 @@
 """The mount point. One POST route, and the wiring that keeps this an adapter.
 
-server.py calls build_router(providers) and includes the result. Nothing here
-imports server.py, so the dependency runs one way: the transport composes the
-adapter, the adapter never reaches back for the transport.
+server.py calls build_router() and includes the result. Nothing here imports
+server.py, so the dependency runs one way: the transport composes the adapter,
+the adapter never reaches back for the transport.
 
-Mounted into the existing process rather than given a service of its own. The
-expensive thing is not the protocol, it is the agents index at 21.53MB
-resident, held as one cache. A second service means a second copy of that cache
-in a second 512MiB container, and the first one is already being killed every
-two hours. The cost of that choice is that an MCP caller can now contribute to
-an OOM that takes the site down with it, which is what the gate in protocol.py
-and the ceilings in envelope.py exist to bound. mcp/DESIGN.md section 8.
+Mounted into the API's own process rather than given a service of its own, on
+a 512 MiB container. The gate in protocol.py and the ceilings in envelope.py
+bound what an MCP caller can cost it.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from starlette.requests import ClientDisconnect
 
-from core.env_caps import cap_from_env  # telegram_bot imports it from here too
+from core.env_caps import cap_from_env
 from mcp_server import envelope, protocol, registry
-
-
-@dataclass(frozen=True)
-class Providers:
-    """What the adapter cannot import for itself.
-
-    Today, three things about the agents index, which lives in server.py's
-    cache because server.py owns its refresh:
-
-      agents_index         the index, or None if this process has not built it
-      agents_index_as_of   when its data was last refreshed from the registry,
-                           computed once when the index is built; agents.index
-                           as_of. Unset, that as_of is null, never the call time
-      ensure_agents_index  builds the index into the same cache if it is not
-                           there yet, so an MCP caller on a fresh process does
-                           not depend on a site visit having come first
-    """
-    agents_index: Callable[[], Any]
-    agents_index_as_of: Callable[[], Any] | None = None
-    ensure_agents_index: Callable[[], Awaitable[Any]] | None = None
 
 
 # The body a client that speaks only the stateless revision needs to see
@@ -155,7 +130,7 @@ class ClientGone(ClientDisconnect):
     """The client disconnected before its body was complete.
 
     A subclass of Starlette's ClientDisconnect so that a caller which does not
-    catch it (the Telegram webhook) still hands the app-wide middleware an
+    catch it still hands the app-wide middleware an
     exception it recognises and ends quietly, rather than reaching uvicorn as
     "Exception in ASGI application" with a traceback. It has already been
     logged once here, and the scope says so, so the middleware does not log
@@ -314,9 +289,9 @@ async def answer_batch(body: list, datasets: dict, headers) -> Response:
                     headers=extra)
 
 
-def build_router(providers: Providers) -> APIRouter:
+def build_router() -> APIRouter:
     router = APIRouter()
-    datasets = registry.build(providers)
+    datasets = registry.build()
 
     @router.post("/mcp")
     async def mcp_endpoint(request: Request) -> Response:

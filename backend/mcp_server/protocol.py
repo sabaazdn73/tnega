@@ -49,9 +49,9 @@ SERVER_INFO = {
     "version": "0.1.0",
     "description": (
         "Measured all-in cost of buying tokenized stocks and ETFs on every "
-        "chain, tokenized-stock balances for a wallet, on-chain AI agent and "
-        "vault data, and buy or sell orders prepared for you to sign in your "
-        "own wallet. Read only; Tnega never signs or holds funds."),
+        "chain, tokenized-stock balances for a wallet, and buy or sell orders "
+        "prepared for you to sign in your own wallet. Read only; Tnega never "
+        "signs or holds funds."),
     "websiteUrl": "https://www.tnega.app",
     # Fendi, the Tnega cat. Served by the site (Vercel), so they exist whatever
     # happens to this host. Clients that read icons from serverInfo use these;
@@ -90,15 +90,10 @@ BUSY_CODE = -32029
 
 INSTRUCTIONS = (
     "Measurements from Tnega, read only, and orders prepared for the user to "
-    "sign. agents.index is ERC-8004 agents on "
-    "BNB Chain; chains.agents is agents on Ethereum, Arbitrum, Robinhood "
-    "Chain, Solana and Monad; jobs.erc8183 is ERC-8183 jobs on BNB Chain; "
-    "budgets.escrow is spending budgets; hyperliquid.post_only is post-only "
-    "rejection on Hyperliquid; chains.views is chain coverage; "
-    "tokenized_equities is what a tokenized stock or ETF costs to buy, per "
-    "issuer's version on each chain, and whether Aave V4 on Base takes a "
-    "version as collateral (key aave_v4/base); vaults.stablecoin is stablecoin vaults "
-    "read on chain; baskets.curated is fixed example baskets, priced. Start with "
+    "sign. tokenized_equities is what a tokenized stock or ETF costs to buy, "
+    "per issuer's version on each chain, and whether Aave V4 on Base takes a "
+    "version as collateral (key aave_v4/base); baskets.curated is fixed "
+    "example baskets of tokenized stocks, priced. Start with "
     "tnega_catalogue. tnega_prepare_buy and tnega_prepare_sell prepare an "
     "order for a tokenized stock and return a link to tnega.app/sign, where "
     "the user signs every transaction in their own wallet; Tnega never signs "

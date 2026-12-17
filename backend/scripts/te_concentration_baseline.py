@@ -40,10 +40,7 @@ ENDPOINTS. Two, both public, no key, overridable by environment:
 
 No key is read or sent. Do not put one in this file.
 
-Dependencies: httpx (requirements.txt), eth_utils and eth_abi. The last two
-are present in the backend venv through web3 and eth-account, and
-core/hyperliquid/corestate.py already imports eth_utils; neither is listed in
-requirements.txt.
+Dependencies: httpx, eth_utils and eth_abi, all in requirements.txt.
 
 Exit status is 0 when every compared value matches, 1 otherwise.
 """

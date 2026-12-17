@@ -1,7 +1,7 @@
 {
   "name": "tnega-mcp",
-  "version": "0.1.3",
-  "description": "Adds Tnega's read-only MCP server to your client: tokenized stocks and ETFs with what each version costs to buy, stablecoin vaults read on chain, curated baskets, on-chain agents and Hyperliquid post-only rejection, each answer carrying its own coverage.",
+  "version": "0.2.0",
+  "description": "Adds Tnega's read-only MCP server to your client: tokenized stocks and ETFs with what each version costs to buy, curated baskets of them, and orders prepared for you to sign, each answer carrying its own coverage.",
   "bin": {
     "tnega-mcp": "bin/tnega-mcp.js"
   },
@@ -26,10 +26,7 @@
     "tokenized-stocks",
     "tokenized-etfs",
     "rwa",
-    "vaults",
     "baskets",
-    "erc-8004",
-    "hyperliquid",
     "read-only"
   ]
 }

@@ -3,8 +3,8 @@ bnb_usd.py
 
 BNB/USD, read from BNB Chain itself: the time-weighted average price of the
 PancakeSwap v3 WBNB/USDT pool, over a fixed window, through the pool's own
-observe(). Backs /api/market/bnb-price. The maths is in core/v3_oracle.py; this
-module does the read, the checks and the response.
+observe(). core/te/gasusd.py uses it to put a dollar figure on BNB Chain gas.
+The maths is in core/v3_oracle.py; this module does the read and the checks.
 
 Why on chain (2026-09-25). The price used to come from CoinGecko's free keyless
 API. Its terms do not cover a commercial site, and serving the figure onward

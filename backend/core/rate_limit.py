@@ -83,11 +83,7 @@ DEFAULT_PER_MINUTE = 120
 DEFAULT_MAX_KEYS = 20_000
 DEFAULT_IP_HEADER = "true-client-ip"
 DEFAULT_EXEMPT_PATHS = (
-    "/api/telegram/webhook",   # Telegram's servers, a few shared addresses
-    "/api/admin/*",            # GitHub Actions, gated by BATCH_TRIGGER_SECRET
     "/api/health",             # uptime monitors; answers a constant
-    # Not /api/status: it runs an uncached Mongo query and live external checks
-    # on each call, so it is the route that most needs the limit.
     "/mcp",                    # vendors' shared ranges; its own global cap applies
 )
 WINDOW_SECONDS = 60.0
