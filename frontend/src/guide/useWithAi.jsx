@@ -3,11 +3,11 @@
 // The guide's section for the /ai page. That page keeps the endpoint, the
 // install line, the clients, the tools and one example; everything the page
 // explained before it was made short lives here, as the same components
-// (HowItWorksPage.jsx McpFront with its note, and McpDetails), so the words
+// (mcpServer.jsx McpFront with its note, and McpDetails), so the words
 // exist once.
 
 import React from 'react';
-import { McpFront, McpDetails } from '../HowItWorksPage';
+import { McpFront, McpDetails } from '../mcpServer';
 import { Q, P } from './parts';
 
 function Body() {

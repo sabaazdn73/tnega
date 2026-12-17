@@ -5,25 +5,18 @@
 //
 // WHY THIS IS GLOBAL RATHER THAN PER-CALL
 // ---------------------------------------
-// The backend is OOM-killed by its 512Mi cap roughly 0.4 times an hour and
-// restarts in seconds (docs/memory-ceiling.md). Any request that lands in
-// one of those windows fails. The agent list was given its own retry after
-// the marketplace rendered "Couldn't load the agent list" with every count
-// at 0; the next report named a different endpoint, /api/my-jobs, showing
-// "Couldn't load your hires". That was predictable: 21 files call the
-// backend and only 6 went through the resilient helper, so fixing them one
-// at a time would have meant waiting for each to be reported.
+// The backend runs in a 512 MiB container and restarts in seconds when it
+// is killed or redeployed. Any request that lands in
+// one of those windows fails, whichever endpoint it was.
 //
 // Patching fetch once covers every call site, including ones added later,
 // which is the point. A per-call fix has to be remembered; this does not.
 //
 // WHAT IT DELIBERATELY DOES NOT RETRY
 // -----------------------------------
-// Only idempotent requests. GET and HEAD are safe to repeat; POST is not,
-// and this app POSTs to /api/agents/negotiate and /api/agents/notify-funded
-// during a hire. Retrying a write that succeeded but whose
-// response was lost would duplicate a action against someone's money,
-// which is far worse than the error message this exists to prevent.
+// Only idempotent requests. GET and HEAD are safe to repeat; POST is not:
+// retrying a write that succeeded but whose response was lost would repeat
+// it, which is far worse than the error message this exists to prevent.
 //
 // It also only retries OUR backend. Third-party endpoints have their own
 // rate limits and budgets, and silently tripling a request against a
@@ -46,10 +39,9 @@ const RETRY_DELAYS_MS = [1200, 3500, 9000];   // 4 attempts, ~14s total
 //                       the first), then the page's notice shows: ~8 + 1.2
 //                       + 8, about 17 s.
 //   BODY_TIMEOUT_MS     for the body once the headers are in. A phone on a
-//                       slow network can take many seconds to receive the
-//                       vault list (92.7 KB raw, about 10 KB as sent, Brotli-compressed; measured
-//                       2026-09-27), so this is generous, and
-//                       it is not retried: the server did answer.
+//                       slow network can take many seconds to receive a
+//                       long list, so this is generous, and it is not
+//                       retried: the server did answer.
 // The body is read here, under its own limit, and handed on as a fresh
 // Response, so the caller never waits on an unbounded stream.
 // A refused connection still takes the retries, ~14 s.
@@ -58,8 +50,7 @@ const BODY_TIMEOUT_MS = 20000;
 const HEADER_TIMEOUT_RETRIES = 1;
 
 // A caller may give one endpoint a longer header limit, through the fetch
-// init key HEADERS_TIMEOUT_KEY (fetch ignores keys it does not know): the
-// vault list takes 6 to 7 s to its first byte live, too close to 8 s.
+// init key HEADERS_TIMEOUT_KEY (fetch ignores keys it does not know).
 export const HEADERS_TIMEOUT_KEY = 'tnegaHeadersTimeoutMs';
 
 // The limit that fired is in the message, so the notice names the right

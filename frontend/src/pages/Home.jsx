@@ -5,11 +5,10 @@
 //   proof line, hero, product shot (the popular list, framed),
 //   feature sections, alternating text and card: one stock many tokens (02),
 //     every chain (03), the real cost (04), the buy (06), My ETFs (07),
-//     vaults (08), issuer controls (09, a summary; the table is on
-//     /issuer-controls), use with AI (13),
-//   the live lists: tokenized ETFs, curated ETFs, vaults.
-// The footer is the shell's. No reviews (there are no users yet) and nothing
-// about agents above the footer.
+//     issuer controls (09, a summary; the table is on /issuer-controls),
+//     use with AI (13),
+//   the live lists: tokenized ETFs and curated ETFs.
+// The footer is the shell's. No reviews (there are no users yet).
 //
 // EVERY FIGURE IS A READ. A feature section renders only when its endpoint
 // answers with the rows it needs (te/api.js). Two sections describe a flow
@@ -21,22 +20,21 @@
 
 import ReadError from '../te/ReadError';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Layers, Network, Gauge, PenLine, PieChart, ShieldCheck, Lock, Terminal, Search, Play } from 'lucide-react';
-import { useTe, VAULT_LIST_HEADERS_MS } from '../te/api';
+import { Layers, Network, Gauge, PenLine, PieChart, Lock, Terminal, Search, Play } from 'lucide-react';
+import { useTe } from '../te/api';
 import { Eyebrow, PrimaryButton, SecondaryButton, DevTag } from '../ui/primitives';
 import {
   VersionsCard, pricedCount, ChainsCard, CostCurveCard, BuyStepsCard, BasketCard,
-  VaultChecksCard, AiCard, InstrumentList, VaultTable,
+  AiCard, InstrumentList,
 } from '../home/cards';
 import { SECTION_LIVE, TOUR_VIDEO_URL, TOUR_POSTER_URL, FEATURE_TICKER } from '../home/sections';
 import { isLive } from '../shell/productNav';
 import { DATA_LIVE } from '../dataLive';
 import TourModal from '../home/TourModal';
 import ControlsSummary from '../controls/ControlsSummary';
-import { platformKeyOf } from '../vaults/model';
 
-// Film still 01's stocks, and vaults; each chip opens that stock's page (SPEC
-// A.1 section 1), Vaults the vault list.
+// Film still 01's stocks; each chip opens that stock's page (SPEC A.1
+// section 1).
 const CHIPS = ['NVDA', 'TSLA', 'SPY', 'QQQ', 'GLD'];
 
 function Feature({ layout, icon, label, title, text, cta, card, flip }) {
@@ -91,7 +89,6 @@ export default function Home({ layout = 'web', onNavigate }) {
   const versions = useTe(te(`/api/te/underlying/${FEATURE_TICKER}?size=1000`)).data;
   const curve = useTe(te(`/api/te/curve/${FEATURE_TICKER}`)).data;
   const baskets = useTe(te('/api/baskets/curated'));
-  const vaults = useTe(te('/api/vaults?limit=4'), { headersTimeoutMs: VAULT_LIST_HEADERS_MS });
   const controls = useTe(te('/api/te/controls?by=issuer')).data;
   const [stockGroup, setStockGroup] = useState('all');
   const [etfGroup, setEtfGroup] = useState('all');
@@ -180,7 +177,6 @@ export default function Home({ layout = 'web', onNavigate }) {
               {CHIPS.map((t) => (
                 <button key={t} type="button" onClick={() => go(`/stocks/${t}`)} className="h-8 px-3 rounded border border-line-strong text-[12px] font-semibold text-fg hover:bg-inset">{t}</button>
               ))}
-              {isLive('vaults') && <button type="button" onClick={() => go('/vaults')} className="h-8 px-3 rounded border border-line-strong text-[12px] font-semibold text-fg hover:bg-inset">Vaults</button>}
             </div>
           </>
         )}
@@ -206,7 +202,7 @@ export default function Home({ layout = 'web', onNavigate }) {
           read they would all vanish without a word, so one notice says so. */}
       {!summary && summaryRead.error && (
         <div className={`${wrap} ${mobile ? 'px-4' : ''} mb-6`}>
-          <ReadError error={summaryRead.error} body={summaryRead.errorBody} what="the live counts, costs, lists and vaults on this page" />
+          <ReadError error={summaryRead.error} body={summaryRead.errorBody} what="the live counts, costs and lists on this page" />
         </div>
       )}
       <div className={wrap}>
@@ -242,12 +238,6 @@ export default function Home({ layout = 'web', onNavigate }) {
           cta={cta('my-etfs', 'Build one', '/my-etfs#build')}
           card={firstBasket ? <BasketCard basket={firstBasket} source={baskets.data} /> : null} />
 
-        <Feature layout={layout} icon={ShieldCheck} label="Vaults" flip
-          title="Vaults, checked on chain before you trust them."
-          text="Who controls the money, what it lends and against what, read on chain."
-          cta={cta('vaults', 'See the vaults', '/vaults')}
-          card={vaults.data?.vaults?.length ? <VaultChecksCard data={vaults.data} /> : null} />
-
         <Feature layout={layout} icon={Lock} label="Issuer controls"
           title="Who can freeze your stock? Now you know."
           text="Pause, freeze, burn, upgrade and who may hold it, for every token we list."
@@ -269,11 +259,11 @@ export default function Home({ layout = 'web', onNavigate }) {
 
         {/* THE LIVE LISTS. Each keeps its card on an empty filter and says so
             when its read failed (home/cards.jsx). */}
-        {(etfs.data || baskets.data || vaults.data || ((etfs.error && etfs.ever) || (baskets.error && baskets.ever) || (vaults.error && vaults.ever))) && (
+        {(etfs.data || baskets.data || ((etfs.error && etfs.ever) || (baskets.error && baskets.ever))) && (
           <section className={mobile ? 'px-4 py-10 space-y-4' : 'py-20 space-y-6'}>
             {/* "Live now" only over lists that answered; a failed read is
                 not live. */}
-            {(etfs.data?.rows?.length || baskets.data?.baskets?.length || vaults.data?.vaults?.length) ? (
+            {(etfs.data?.rows?.length || baskets.data?.baskets?.length) ? (
               <h2 className={`${mobile ? 'text-[28px]' : 'text-[40px]'} font-bold tracking-[-0.02em] text-fg`}>Live now</h2>
             ) : null}
             <InstrumentList title="Tokenized ETFs" state={etfs} group={etfGroup} onGroup={setEtfGroup} onOpen={openRow} onSeeAll={seeAll} compact={mobile} universe={summary?.underlyings} />
@@ -292,7 +282,6 @@ export default function Home({ layout = 'web', onNavigate }) {
                 <p className="mt-3 text-[13px] text-muted">Couldn&apos;t read the baskets. Try again later.</p>
               </div>
             ) : null}
-            <VaultTable state={vaults} compact={mobile} onOpen={isLive('vaults') ? (v) => go(`/vaults/${platformKeyOf(v)}/${v.address}`) : undefined} />
           </section>
         )}
       </div>

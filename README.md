@@ -61,11 +61,30 @@ python figures.py
 ## Tnega Finance
 
 The same domain also hosts Tnega Finance, at
-[tnega.app/finance](https://www.tnega.app/finance), a separate product that is
-kept in this repository. The backend, the contracts, the MCP server, the
-browser extension and the remaining folders belong to it. Its documentation is
-in [`docs/`](docs/README.md) and on the site at
+[tnega.app/finance](https://www.tnega.app/finance), a separate product kept in
+this repository: what a tokenized stock or ETF really costs to buy on each
+chain, issuer controls, baskets of tokenized stocks, a wallet's holdings, and
+an MCP server that prepares an order for the user to sign in their own wallet.
+Its API and MCP server are in [`backend/`](backend/README.md), the swap probe
+behind the cost figures in [`contracts/`](contracts/README.md), the receipt
+program in [`solana/tnega-receipt/`](solana/tnega-receipt/), the MCP install
+package in [`mcp/npm/`](mcp/npm/README.md), and its documentation in
+[`docs/`](docs/README.md), also on the site at
 [/finance/docs](https://www.tnega.app/finance/docs).
+
+### Running Tnega Finance locally
+
+From `backend/`:
+
+```bash
+python -m venv venv && ./venv/bin/pip install -r requirements.txt
+cp .env.example .env
+./venv/bin/uvicorn server:app --reload --port 8000
+./venv/bin/python scripts/api_selfcheck.py
+```
+
+Then the site from `frontend/` as above; it reads the API at
+`VITE_API_BASE_URL` (default `http://localhost:8000`).
 
 ## Licence and notices
 

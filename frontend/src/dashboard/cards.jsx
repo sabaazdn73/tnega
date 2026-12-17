@@ -3,7 +3,7 @@
 // The Dashboard's cards, laid out like getquin's dashboard (owner's
 // reference, 05-dashboard-getquin-style and getquin/dashboard-01 to 03):
 // Portfolio and Positions on the left, Allocation, Dividends and P/L on the
-// right, then one card per asset class (Stocks, ETFs, Vaults, Tokens).
+// right, then one card per asset class (Stocks, ETFs, Tokens).
 // Short on the face: a title, the figure, at most one muted line. Sources,
 // times, method and every "why not" sit behind the (i) beside a title and in
 // each figure's hover text.
@@ -19,12 +19,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Eye, EyeOff, Info, Loader2, RefreshCw, Layers, LineChart as LineIcon, Coins, Landmark, CandlestickChart, Boxes,
+  Eye, EyeOff, Info, Loader2, RefreshCw, Layers, LineChart as LineIcon, Coins, CandlestickChart, Boxes,
   TrendingUp, ExternalLink,
 } from 'lucide-react';
 import { SymbolTile, fmtUsd } from '../ui/primitives';
-import { useTe, VAULT_LIST_HEADERS_MS } from '../te/api';
-import { readErrorText } from '../te/ReadError';
 import { fmtAge, fmtCount, fmtUtc } from '../wallet/format';
 import {
   CLASSES, listWords, shareText, compactNumber, compactUsd, exactUsd, signedUsd, signedPct, priceUsd, toneOf,
@@ -155,7 +153,7 @@ function Panel({ cls = null, className = '', children, ...rest }) {
 function BrandBand() {
   return (
     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 rounded-t-xl"
-      style={{ background: 'linear-gradient(90deg, rgb(var(--cls-vaults)), rgb(var(--cls-other)), rgb(var(--cls-tokens)), rgb(var(--cls-etfs)), rgb(var(--cls-stocks)))' }} />
+      style={{ background: 'linear-gradient(90deg, rgb(var(--cls-other)), rgb(var(--cls-tokens)), rgb(var(--cls-etfs)), rgb(var(--cls-stocks)))' }} />
   );
 }
 
@@ -332,7 +330,6 @@ export function PortfolioCard({ d, data, read, hidden, onToggleHidden, trades: t
           <Tip label="About this total">
             <span className="block">The sum of the positions below that carry a value. Each value&apos;s source and time is on its hover.</span>
             {data && <span className="block">Rows without a value are not in it. {readLine(data)}</span>}
-            <span className="block">Vaults are not checked for an EVM address and are not counted.</span>
           </Tip>
         )}
         right={(
@@ -438,9 +435,8 @@ function Ring({ slices, size = 188, children }) {
 export function AllocationCard({ d, data, read, hidden }) {
   const slices = d?.slices || [];
   const sum = slices.reduce((a, s) => a + s.usd, 0);
-  const legend = ['stocks', 'etfs', 'vaults', 'tokens', ...(d?.rows.untyped.length ? ['untyped'] : [])];
+  const legend = ['stocks', 'etfs', 'tokens', ...(d?.rows.untyped.length ? ['untyped'] : [])];
   const status = (k) => {
-    if (k === 'vaults') return 'not checked';
     if (d.unavailable) return 'not read';
     const t = d.totals[k];
     if (!t.rows) return d.partial ? 'none on chains read' : 'none';
@@ -453,7 +449,6 @@ export function AllocationCard({ d, data, read, hidden }) {
       <Title tip={(
         <Tip label="About the allocation">
           <span className="block">Each class&apos;s share of the valued total. Only positions with a value count.</span>
-          <span className="block">Vaults: the vaults Tnega lists are on Solana; an EVM address is not checked for them, so they are not counted.</span>
           <span className="block">Tokens: each chain&apos;s own coin at an on-chain 30-minute average, and stablecoins counted at $1 (an assumption about the peg).</span>
         </Tip>
       )}>Allocation</Title>
@@ -881,7 +876,7 @@ export function PnlCard({ trades: tr, hidden }) {
 
 // ── the asset-class sections ───────────────────────────────────────────────
 
-const CLASS_ICON = { stocks: CandlestickChart, etfs: Layers, vaults: Landmark, tokens: Coins, untyped: Boxes };
+const CLASS_ICON = { stocks: CandlestickChart, etfs: Layers, tokens: Coins, untyped: Boxes };
 
 function ClassHead({ k, value, tip, sub }) {
   const cls = CLASSES[k];
@@ -959,39 +954,6 @@ export function ClassCard({ k, d, data, read, hidden }) {
       {data && d.partial && !d.unavailable && (
         <div className="mt-3"><GapLine d={d} /></div>
       )}
-    </Panel>
-  );
-}
-
-/** Vaults: not checked for an EVM address, and never counted; the vault
- *  list's own platform counts (GET /api/vaults) are in the (i). */
-export function VaultsCard() {
-  const v = useTe('/api/vaults?limit=1', { headersTimeoutMs: VAULT_LIST_HEADERS_MS });
-  const plats = v.data?.platforms || [];
-  const listed = plats.filter((p) => p.status === 'listed' && p.listed > 0);
-  const solana = listed.filter((p) => p.group === 'nonevm');
-  const evm = listed.filter((p) => p.group === 'evm');
-  const count = solana.reduce((n, p) => n + p.listed, 0);
-  const tip = (
-    <Tip label="About vaults">
-      {v.error && <span className="block">{readErrorText(v.error, 'the vault list', v.errorBody)}</span>}
-      {solana.length > 0 && (
-        <span className="block">The vaults Tnega lists on Solana ({listWords(solana.map((p) => `${p.platform} ${fmtCount(p.listed)}`))}) are held through a Solana address. This dashboard is connected to an EVM address, so it cannot tell whether you hold any.</span>
-      )}
-      {evm.length > 0 && <span className="block">Vaults listed on {listWords(evm.map((p) => `${p.chain} (${p.platform})`))} are not read for this address yet.</span>}
-      {v.data && !listed.length && <span className="block">Tnega lists no vault right now.</span>}
-      <span className="block">Not counted in the total or the allocation.</span>
-      {v.data?.as_of && <span className="block">Vault list as read {v.data.as_of}.</span>}
-    </Tip>
-  );
-  return (
-    <Panel cls={CLASSES.vaults} aria-label="Vaults">
-      <ClassHead k="vaults" tip={tip}
-        value={<span className="text-[15px] font-semibold text-fg">Not checked</span>}
-        sub={<a href="/vaults" className="text-[12px] font-semibold text-fg hover:underline whitespace-nowrap">Browse vaults</a>} />
-      <p className="mt-2 text-[12px] text-muted">
-        {v.loading && !v.data ? 'Reading the vault list…' : v.data && count ? `${fmtCount(count)} listed on Solana · needs a Solana address` : 'Needs a Solana address'}
-      </p>
     </Panel>
   );
 }

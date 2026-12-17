@@ -16,14 +16,14 @@ import './index.css';
 
 // WHICH PRODUCT THIS ADDRESS IS (basePath.js). "/" is the structural
 // engineering review agent; everything under /finance is the tokenized-stock
-// product. A finance address from before the move (/stocks, /sign/<id>,
-// /market, "/?agent=<id>") is moved under /finance here, replaced rather than
-// pushed, before anything renders. An address that is neither goes to "/".
+// product. A finance address from before the move (/stocks, /sign/<id>) is
+// moved under /finance here, replaced rather than pushed, before anything
+// renders. An address that is neither goes to "/".
 function bootProduct() {
   const { pathname, search, hash } = window.location;
   const p = stripTrailingSlash(pathname);
   if (isFinancePath(p)) return 'finance';
-  if (p === '/' && !/[?&]agent=/.test(search)) return 'engineering';
+  if (p === '/') return 'engineering';
   const { unknown } = resolvePath(p);
   try {
     window.history.replaceState(window.history.state, '', unknown ? `/${hash}` : `${fp(p)}${search}${hash}`);

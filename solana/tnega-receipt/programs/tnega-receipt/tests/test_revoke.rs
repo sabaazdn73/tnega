@@ -76,8 +76,8 @@ fn the_authority_can_revoke_too() {
 
 #[test]
 fn a_pause_never_blocks_a_revocation() {
-    // The invariant carried over from AgentBudgetEscrow: pausing can stop
-    // new issuance, but it can never stop someone undoing a bad receipt.
+    // Pausing can stop new issuance, but it can never stop someone undoing a
+    // bad receipt.
     let mut ctx = setup();
     let o = order(5);
     issue(&mut ctx, &o);

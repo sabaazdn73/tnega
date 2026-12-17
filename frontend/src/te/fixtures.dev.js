@@ -1,8 +1,8 @@
 // te/fixtures.dev.js
 //
 // DEVELOPMENT ONLY. Answers in the shapes te/api.js documents. The cost
-// reads (summary, lists, underlying, curve), the vaults and some searches
-// are the backend's REAL answers, sampled (see the imports below). The rest
+// reads (summary, lists, underlying, curve) and some searches are the
+// backend's REAL answers, sampled (see the imports below). The rest
 // (portfolio, controls by issuer, other searches) is invented, and none of
 // it is a measurement. The tickers (FOO, BAR, BAZ, QUX, ...) and every
 // number are made up and round, and none repeats a figure from the launch
@@ -22,9 +22,6 @@
 
 export const FIXTURE_MARKER = 'TNEGA_DEV_FIXTURE_7f3a';
 
-import T6_VAULTS from './fixtures/t6-vaults.dev.json' with { type: 'json' };
-import T6_KAMINO from './fixtures/t6-vault-kamino.dev.json' with { type: 'json' };
-import T6_VOLTR from './fixtures/t6-vault-voltr.dev.json' with { type: 'json' };
 // T2's real search answers (scratchpad/t2_resp__api_te_search_q_*.json),
 // served for the queries they were taken for.
 import T2_SEARCH from './fixtures/t2-search.dev.json' with { type: 'json' };
@@ -33,8 +30,7 @@ import T2_SEARCH from './fixtures/t2-search.dev.json' with { type: 'json' };
 // cost counts, the stock and ETF lists (All and non-EVM; EVM answers
 // byte-for-byte as All today, every measured version being EVM), NVDA, DIS,
 // INTC and FXI at $1,000 (NVDA also at $10,000) and the NVDA and DIS curves.
-// Same lesson as the vaults: the cost pages are built against what the
-// engine serves. A path not sampled answers 404, as the API would.
+// The cost pages are built against what the engine serves. A path not sampled answers 404, as the API would.
 import T3A from './fixtures/t3a-cost.dev.json' with { type: 'json' };
 // T4a's REAL answers for the instrument page (/stocks/NVDA): NVDA at all 11
 // sizes and its curve, from te-cost's own views over the same store read
@@ -157,29 +153,8 @@ function portfolio() {
 const ALL_VERSIONS = () => UNIVERSE.flatMap(([u, , , raw]) => raw.map((r) => version(u, r)));
 
 
-// VAULTS: T6's REAL answers (branch te-vaults, samples rebuilt from its
-// final code, copied from scratchpad/t6/ into te/fixtures/*.dev.json). Real
-// vault names and figures, because the data is real: the pages are tested
-// against what the backend serves, not against a shape we imagined (a hand
-// fixture hid a missing platform_key once). Like the rest of this file,
-// they load only in a dev server with VITE_TE_FIXTURES=1.
-// Detail answers exist for the two vaults sampled (a nested pair: Allez USDC
-// on Kamino holds part of Hubra Copilot USDC on Voltr); any other address
-// answers as the API does, 404.
 const BASKET_SIZES = ['100', '250', '500', '1000', '2500', '5000', '10000', '25000', '50000', '100000', '250000'];
 const addr = (n) => `DevAddr${String(n).padStart(3, '0')}xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`.slice(0, 44);
-const T6_DETAILS = [T6_KAMINO, T6_VOLTR];
-const vaultPlatformKey = (v) => v.platform_key || String(v.key || '').split('/')[0];
-function vaultList(q) {
-  const limit = Math.min(100, Number(q?.get('limit') || 24));
-  const vaults = T6_VAULTS.vaults.slice(0, limit);
-  return { ...T6_VAULTS, _fixture: true, _marker: FIXTURE_MARKER, limit, count: vaults.length, vaults };
-}
-function vaultDetail(platformKey, address) {
-  const d = T6_DETAILS.find((x) => (x.platform_key || vaultPlatformKey(x.row)) === platformKey && x.address === address);
-  return d ? { ...d, _fixture: true, _marker: FIXTURE_MARKER } : null;
-}
-
 const answers = {
   '/api/te/summary': () => real(T3A.summary),
   '/api/te/list': (q) => {
@@ -203,7 +178,7 @@ const answers = {
     // made-up answer in T2's shape over the made-up universe.
     const term = (q.get('q') || '').trim().toLowerCase();
     if (T2_SEARCH[term]) return { ...T2_SEARCH[term], _fixture: true, _marker: FIXTURE_MARKER };
-    const coverage = { instruments: 'every listed token (dev fixture)', vaults: null, vaults_reason: 'no vault is searched (dev fixture)' };
+    const coverage = { instruments: 'every listed token (dev fixture)' };
     if (!term) return { ...F, q: '', coverage, results: [], reason: 'empty query' };
     const results = UNIVERSE.map(([u, name, type, raw]) => {
       const vs = raw.map((r) => version(u, r));
@@ -252,7 +227,6 @@ const answers = {
     const held = [...new Set(Object.values(T7.evaluate).map((x) => x.legs_param))].join('; ');
     return { __status: 404, __body: { error: 'not_found', reason: `this built basket is not in the dev fixture, which holds ${held}` } };
   },
-  '/api/vaults': (q) => vaultList(q),
   '/api/site/portfolio': () => portfolio(),
 };
 
@@ -260,8 +234,6 @@ const answers = {
 export function answer(path) {
   const [p, qs] = path.split('?');
   const q = new URLSearchParams(qs || '');
-  const vd = p.match(/^\/api\/vaults\/([a-z]+)\/([A-Za-z0-9]+)$/);
-  if (vd) return vaultDetail(vd[1], vd[2]);
   const bd = p.match(/^\/api\/baskets\/(?!curated$|evaluate$)([a-z0-9-]+)$/);
   if (bd) {
     if (!BASKET_SIZES.includes(q.get('size') || '1000')) return { __status: 400, __body: T7.errors.size.body };
@@ -347,22 +319,6 @@ export function checkFixtures() {
   const ctl = answer('/api/te/controls').rows.map((r) => r.issuer);
   for (const i of new Set(vs.map((v) => v.issuer))) ok(ctl.includes(i), `no controls row for issuer ${i}`);
   for (const i of ctl) ok(vs.some((v) => v.issuer === i), `controls row for ${i}, which has no token`);
-  // Vaults (T6's real answers): each platform's listed count matches its
-  // rows; each sampled detail agrees with its list row; every nesting link
-  // names a listed vault, both ways, with the same token amount.
-  const vl = answer('/api/vaults?limit=100');
-  for (const p of vl.platforms) ok((p.listed || 0) === vl.vaults.filter((v) => vaultPlatformKey(v) === p.platform_key).length, `vaults: ${p.platform} listed count != its rows`);
-  ok(vl.count === vl.vaults.length && vl.total >= vl.count, 'vaults: count/total disagree with the rows');
-  for (const d of T6_DETAILS) {
-    const row = vl.vaults.find((v) => v.address === d.address);
-    ok(row && row.tvl_usd === d.tvl.usd && row.name === d.name, `vault ${d.name}: detail disagrees with the list`);
-  }
-  for (const v of vl.vaults) for (const n of v.nested_in || []) {
-    const parent = vl.vaults.find((x) => x.address === n.address);
-    ok(parent, `vault ${v.name}: nested_in names no listed vault`);
-    ok(parent && (parent.contains_nested || []).some((c) => c.address === v.address && c.tokens === n.tokens), `vault ${v.name}: its parent does not list it with the same amount`);
-  }
-  for (const p of vl.platforms) for (const x of p.named_exclusions || []) ok(!vl.vaults.some((v) => v.address === x.address), `vaults: ${x.address} is both listed and excluded`);
   // Baskets (T7's real answers): each list row agrees with its detail at
   // $1,000; weights sum to 10,000 in every version; the cost is the
   // weighted sum of the legs' leg_cost_bps; signatures count priced legs;

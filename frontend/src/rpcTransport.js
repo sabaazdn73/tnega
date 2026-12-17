@@ -4,14 +4,10 @@
 // a Infura BSC endpoint (bsc-mainnet.infura.io) as an automatic backup
 // via viem's own `fallback()` transport, added 2026-09-04.
 //
-// Real, confirmed reason this exists: wagmiConfig.js and altana.js each
-// independently hardcoded their own single-URL `http(MAINNET_READ_RPC)`
-// transport (bloXroute only, no backup), see wagmiConfig.js's own
-// 2026-08-29 bug comment for the incident this caused (a direct-
-// wallet Venus Lending run timed out waiting on a slow/unreachable
-// primary, with nothing to fail over to). This is the one, shared place
-// that transport now lives, so both callers get the same failover,
-// not two independently-maintained copies.
+// Why it exists: a single-URL transport has nothing to fail over to when the
+// primary is slow or unreachable (see wagmiConfig.js's 2026-08-29 note). This
+// is the one place the transport lives, so every caller gets the same
+// failover.
 //
 // `fallback()` is used in `{ rank: false }` mode deliberately: bloXroute
 // is ALWAYS tried first, never reordered by measured latency/uptime, the

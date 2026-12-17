@@ -1,6 +1,6 @@
-# Tnega
+# Tnega Finance
 
-Live: [https://www.tnega.app](https://www.tnega.app)
+Live: [https://www.tnega.app/finance](https://www.tnega.app/finance)
 
 Tnega lists every tokenized version of a stock or an ETF it can find across
 chains, and measures what each one really costs to buy. The same share, NVIDIA
@@ -29,7 +29,6 @@ header at that time). The screenshot's header row was updated on 1 October
 - **What it costs to buy.** For each EVM version, the all-in price per share at sizes from $100 to $250,000: the pool's price, price impact, the network fee, the L1 fee where there is one and LI.FI's 0.25% fee, over the tokens received, over the shares each token represents, simulated on the pools, not quoted. For each Solana version, Jupiter's route and price impact at $1,000 and $10,000, at a stated slot. See [Stocks & ETFs](stocks-and-etfs.md).
 - **Issuer controls.** Who can pause the token, freeze a wallet, burn or seize tokens, upgrade the contract or mint, each read from the contract on chain with the block it was read at; and who may hold the token, in the issuer's own words, linked and dated. See [Issuer controls](issuer-controls.md).
 - **Aave V4 collateral on Base.** For each Base version, whether the Aave V4 Equities Hub accepts it as collateral and at what maximum LTV, read on chain at a stated block. Shown on the stock pages.
-- **Vaults.** Vaults that take a stablecoin deposit, with their admin, timelock and total value computed from chain reads. See [Vaults](vaults.md).
 - **My ETFs.** Baskets of up to five stocks or ETFs, priced by the same cost engine, shared as a link. See [My ETFs](my-etfs.md).
 - **Dashboard.** What a connected wallet holds: the total, the allocation by class and every position, read on six chains. See [Dashboard](dashboard.md).
 - **Use with AI.** An MCP server that gives your assistant every measurement here, and can prepare an order for you to sign, on the EVM chains or on Solana. See [Buy a tokenized stock through your assistant](buy-with-your-assistant.md).
@@ -53,16 +52,6 @@ paid in USDC. That route, with screenshots of every step, is
 [Buy a tokenized stock through your assistant (step by step)](buy-with-your-assistant.md).
 After a purchase on Solana you can ask for a [receipt](receipt.md).
 
-## Also here
-
-- [On-chain agents](onchain-agents.md): Explore agents, the ERC-8004 agent registries Tnega reads on six chains. This is where the project started.
-- [Hyperliquid](hyperliquid-order-book.md): the order-book readings tab (post-only rejection per market and per maker) and the Chrome extension, with its practice mode on Hyperliquid's trading pages.
-
 ## Reference
 
 - [MCP tools](mcp-tools.md), [Data sources](data-sources.md), [Privacy](privacy.md), [Deployed contracts](deployments.md), [Tnega Receipt on Solana](receipt.md) and [Tokenized equity measurements and their provenance](tokenized-equity-measurements.md).
-
-Pages that describe earlier parts of the project, such as the agent studio,
-native agents, budgets and escrow, the investigations and the hackathon
-entries, are kept under **Archive** at the end of the navigation. They
-describe the project as it was when each was written, and are not updated.

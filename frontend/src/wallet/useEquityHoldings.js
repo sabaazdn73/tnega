@@ -6,8 +6,7 @@
 // holdings.py, the reader behind the MCP tool tnega_wallet_holdings, shaped by
 // core/te/wallet_view.py). The response shape is in te/api.js.
 //
-// THE ADDRESS GOES IN THE BODY, NEVER THE URL, as for /api/wallet/habits: a
-// URL lands in access logs. See docs/data-handling.md and the privacy page.
+// THE ADDRESS GOES IN THE BODY, NEVER THE URL: a URL lands in access logs. See the privacy page.
 //
 // The server reads a limited number of new wallets a minute across everyone
 // and answers 429 with Retry-After when it cannot. This hook asks once per
@@ -71,7 +70,7 @@ function readHoldings(key) {
   return p;
 }
 
-// The same guard as useHabits.js: an answer is written only while its address
+// An answer is written only while its address
 // and load are still the latest, so a late answer for a previous wallet never
 // shows under the current one.
 export function useEquityHoldings(address) {

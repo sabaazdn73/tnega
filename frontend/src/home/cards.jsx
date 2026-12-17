@@ -300,34 +300,6 @@ export function BasketCard({ basket, source, onOpen }) {
   );
 }
 
-/* 08 · Vault due diligence. GET /api/vaults?limit=4
- * The five checks are the fields every vault page carries, named as fields:
- * a tick would claim a vault passed them. The chips name the platforms and
- * assets read, once each. */
-const CHECKS = ['Stablecoin deposit, and what it is lent against', 'Audits and auditors, linked', 'Upgrade authority, read on chain', 'Timelock on admin changes', 'What the manager can move'];
-export function VaultChecksCard({ data }) {
-  if (!data || !hasRows(data.vaults)) return null;
-  const chips = [...new Set(data.vaults.map((v) => `${v.platform} · ${v.token_symbol || v.tvl_symbol || ''}`))].slice(0, 6);
-  // The backend's own list of checks when it serves one (T6 `checks`).
-  const checks = Array.isArray(data.checks) && data.checks.length ? data.checks : CHECKS;
-  return (
-    <Card>
-      <CardTitle right={<DevTag data={data} />}>Every vault page shows</CardTitle>
-      <ul className="divide-y divide-line text-[13px]">
-        {checks.map((c) => (
-          <li key={c} className="py-2 text-fg">{c}</li>
-        ))}
-      </ul>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {chips.map((c) => (
-          <span key={c} className="h-7 px-2.5 rounded border border-line-strong text-[12px] text-fg inline-flex items-center">{c}</span>
-        ))}
-      </div>
-      {(data.deposits_note || data.notice) && <p className="mt-3 text-[11px] text-muted">{data.deposits_note || data.notice}</p>}
-    </Card>
-  );
-}
-
 /** The issuer's own words on who may hold a token, always with the link to
  *  where they are written and the date they were read. Without both, the
  *  words are not shown. */
@@ -578,50 +550,3 @@ export function InstrumentList({ title, state, group, onGroup, onOpen, onSeeAll,
     </Card>
   );
 }
-
-/* Live lists · GET /api/vaults. */
-export function VaultTable({ state, compact = false, onOpen }) {
-  const { data, error, stale, ever } = state || {};
-  if (!data && !(error && ever)) return null;
-  if (!data || !hasRows(data.vaults)) {
-    return (
-      <Card>
-        <div className="flex items-center justify-between gap-2"><h3 className="text-[15px] font-semibold text-fg">Vaults</h3><span className="text-[12px] text-muted">Deposits happen on each venue; Tnega never holds funds.</span></div>
-        <p className="mt-3 text-[13px] text-muted">{data ? 'No qualifying vault found.' : "Couldn't read the vaults. Try again later."}</p>
-      </Card>
-    );
-  }
-  return (
-    <Card pad={false} className={`overflow-x-auto ${stale ? 'opacity-60' : ''}`}>
-      <div className="px-4 pt-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2"><h3 className="text-[15px] font-semibold text-fg">Vaults</h3><DevTag data={data} /></div>
-        <span className="text-[12px] text-muted">Deposits happen on each venue; Tnega never holds funds.</span>
-      </div>
-      <table className={`w-full mt-2 text-[13px] ${compact ? '' : 'min-w-[560px]'}`}>
-        <thead>
-          <tr className="text-muted text-left text-[12px]">
-            <th className="font-medium px-4 py-2">Vault</th>
-            <th className="font-medium py-2">Admin / manager and audits</th>
-            {!compact && <th className="font-medium py-2">Assets and controls</th>}
-            <th className="font-medium py-2 text-right">TVL</th>
-            {!compact && <th className="font-medium px-4 py-2 text-right">Fees and lockup</th>}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {data.vaults.map((v) => (
-            <tr key={v.key || `${v.platform}-${v.name}`} className={onOpen ? 'cursor-pointer hover:bg-inset/60' : ''} onClick={onOpen ? () => onOpen(v) : undefined}>
-              <td className="px-4 py-2.5"><div className="text-fg font-semibold">{v.name}</div><div className="text-[12px] text-muted">{v.platform} · {v.chain}</div></td>
-              <td className="py-2.5 text-fg">{v.manager}<div className="text-[12px] text-muted">{v.audits}</div></td>
-              {!compact && <td className="py-2.5 text-fg">{v.assets}<div className="text-[12px] text-muted">{v.controls}</div></td>}
-              <td className="py-2.5 pr-4 md:pr-0 text-right tabular-nums text-fg" title={v.tvl_basis}>{fmtUsd0(v.tvl_usd)}<div className="text-[11px] text-muted">{v.tvl_source === 'computed_from_chain' ? 'computed from chain' : v.tvl_source === 'vault_recorded' ? `as recorded by the vault${(v.tvl_recorded_at || v.tvl_last_written) ? `, recorded ${String(v.tvl_recorded_at || v.tvl_last_written).slice(0, 10)}` : ''}` : ''}{v.stale ? ', stale' : ''}{v.nested_in ? ', inside another listed vault' : ''}</div><span className="sr-only">{v.tvl_basis}</span></td>
-              {!compact && <td className="px-4 py-2.5 text-right text-fg">{v.fees}<div className="text-[12px] text-muted">{v.lockup}</div></td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  );
-}
-
-export { fmtPct };
-export const useSorted = (rows, key) => useMemo(() => [...(rows || [])].sort((a, b) => (a[key] ?? 0) - (b[key] ?? 0)), [rows, key]);

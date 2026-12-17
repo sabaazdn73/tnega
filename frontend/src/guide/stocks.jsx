@@ -8,7 +8,7 @@ function Body() {
     <>
       <Q q="What the two lists show">
         <p>Tokenized stocks and tokenized ETFs, one row per stock or ETF. A stock is often tokenized several times, by different issuers and on different chains; each of those tokens is a version. A row shows one of them: the version with the lowest all-in price per share that fills the list&apos;s order size ($1,000 unless the list says otherwise). Open a row to see every version (<See id="stock-page">One stock&apos;s page</See>).</p>
-        <p>The search in the header looks through stocks and ETFs, and through vaults only when its answer says vaults were searched. A match that Tnega does not list is shown apart, with the reason it is not listed.</p>
+        <p>The search in the header looks through stocks and ETFs. A match that Tnega does not list is shown apart, with the reason it is not listed.</p>
       </Q>
       <Terms items={[
         ['Per share, all-in', <>What one share of the stock costs through this version, with every cost of buying it included. How it is worked out: <See id="costs">How costs are measured</See>.</>],

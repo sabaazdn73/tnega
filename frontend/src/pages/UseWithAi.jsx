@@ -3,7 +3,7 @@
 // /ai. Point your own assistant at this site's MCP server: the endpoint and
 // the one-line install on the face, the clients and the tools in short, and
 // one worked example. The endpoint, the commands, the tools and the client
-// list come from HowItWorksPage.jsx, so this page and the guide's section
+// list come from mcpServer.jsx, so this page and the guide's section
 // (guide/useWithAi.jsx, which renders the full McpDetails) cannot disagree.
 //
 // THE EXAMPLE. Real answers of the live server, trimmed, with the time they
@@ -19,7 +19,7 @@ import React from 'react';
 import { ArrowRight, Terminal as TerminalIcon, MessageSquare, FileJson, PenLine } from 'lucide-react';
 import {
   McpFront, MCP_TITLE, MCP_LINE, MCP_ENDPOINT, MCP_ADD_COMMAND, MCP_NPX_COMMAND, MCP_TOOLS, CodeBlock,
-} from '../HowItWorksPage';
+} from '../mcpServer';
 import { Tip } from '../dashboard/cards';
 import GuideLink from '../guide/GuideLink';
 import { PageFrame } from './PageFrame';

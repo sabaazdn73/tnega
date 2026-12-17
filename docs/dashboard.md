@@ -50,8 +50,7 @@ no value series is stored for a wallet, so there is no chart.
 total in the middle. The legend gives each class's share as a whole
 percentage; the shares add up to 100. A class with a value above zero that
 rounds to 0 reads "<1%", never "0%". Beside each share,
-"90 of 124" means 90 of the 124 positions in that class carry a value. Vaults
-read "not checked" (see below).
+"90 of 124" means 90 of the 124 positions in that class carry a value.
 
 **Positions.** Every position read, largest value first, with its chain and
 issuer, its value and its balance, and for a stock or ETF its Buy-in (the
@@ -111,22 +110,13 @@ multiplier changes for the wallet, which Tnega does not read yet. The value
 chart is "not measured yet" too: no value history is stored for a wallet.
 
 **One card per class.** Below the positions, one coloured card each for
-Stocks, ETFs, Vaults and Tokens, and "Other listed" when the wallet holds a
+Stocks, ETFs and Tokens, and "Other listed" when the wallet holds a
 listed version with no stock or ETF type recorded. Each shows the class total,
 how many of its positions are valued, and the first five positions, with
 "+N more in Positions" for the rest.
 
-![The class cards for the example address: Stocks, ETFs, Vaults ("Not checked", 32 listed on Solana, needs a Solana address), Tokens and Other listed](images/dashboard-class-cards.png)
-
-**Vaults** are not checked: the vaults Tnega lists are on Solana, and an EVM
-address cannot hold them. The card links to the vault list and is not counted
-in the total or the allocation.
-
-**Hyperliquid.** Under the class cards, the address's Hyperliquid record: the
-perp account value per dex read, open positions and spot balances.
-
 **The eye.** The eye button on the Portfolio card hides every amount on the
-page, the Hyperliquid figures included. The choice is kept in this browser
+page. The choice is kept in this browser
 only.
 
 ![The Dashboard in the dark theme with amounts hidden: every dollar figure replaced by dots, the shares and counts still shown](images/dashboard-amounts-hidden-dark.png)
@@ -139,10 +129,9 @@ when.
 - **Stocks, ETFs and Other listed**: `balanceOf` on every listed tokenized version on Ethereum, Base, Arbitrum, BNB Chain, Robinhood Chain and HyperEVM, at one block per chain. On 1 October that was 5,909 versions. Solana and unlisted tokens are not read.
 - **Their dollar value**: the balance times the pre-trade mid price of the version's deepest pool, as measured by Tnega's cost engine at a stated block, with the pool's stablecoin counted at $1. A mid price, not what a sale would receive. A version with no measured price shows "no value".
 - **Tokens**: each chain's own coin, valued at an on-chain 30-minute average, and the stablecoins an order can be paid with (USDC; USDT and USDC on BNB Chain; USDG on Robinhood Chain), counted at $1. USD1, U, USD₮0 and USDe are read but not valued. No other token is read.
-- **Hyperliquid**: the address's record on Hyperliquid, read by the server.
 
-The address is sent in the body of `POST /api/wallet/holdings`,
-`POST /api/wallet/trades` and `POST /api/wallet/habits`, never in a URL. See [Privacy](privacy.md).
+The address is sent in the body of `POST /api/wallet/holdings` and
+`POST /api/wallet/trades`, never in a URL. See [Privacy](privacy.md).
 
 ## When a read is partial or fails
 

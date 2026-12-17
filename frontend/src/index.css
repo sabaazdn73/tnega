@@ -69,13 +69,12 @@
    above the 3:1 WCAG asks of a graphical object. The card hairline (line on
    surface) is decorative, so 3:1 does not apply to it.
 
-   STOCK GREYS AND INDIGO IN DARK. Older components (Explore and the agent
-   pages) use Tailwind's gray-500 to 950 and indigo in dark: variants. Stock
+   STOCK GREYS AND INDIGO IN DARK. Some components use Tailwind's gray-500
+   to 950 and indigo in dark: variants. Stock
    gray-900 is navy, so in dark those greys take neutral steps of this
    palette (tailwind.config.js reads them as roles; light keeps the stock
    values). Dark gray-500 is 150/150/152 so gray-500 text clears 4.5:1 on
-   inset (4.98). Indigo there becomes the logo blue family: those pages use
-   it as their chart and highlight colour.
+   inset (4.98). Indigo there becomes the logo blue family.
 
    The `dark` class lives on <html>, set before first paint by the inline
    script in index.html and kept current by theme/ThemeProvider.jsx.
@@ -107,14 +106,13 @@
   /* The Dashboard's asset-class colours (tailwind cls-*), from the brand:
      the logo blue (#3D7BFF, the charts' blue) for stocks, and the Fendi
      badge / launch-film gradient, sampled from 05-dashboard-getquin-style
-     and fendi-head-512 and lifted to full strength: purple for ETFs, gold
-     for vaults, pink for tokens, orange for listed tokens with no type.
+     and fendi-head-512 and lifted to full strength: purple for ETFs,
+     pink for tokens, orange for listed tokens with no type.
      Fills, slices and marks only; text on them is never these colours. The
      same in both themes: each is at least 3:1 against the dark card, and on
      a light card it sits beside a label in --fg. */
   --cls-stocks: 61 123 255;
   --cls-etfs: 139 99 214;
-  --cls-vaults: 217 164 65;
   --cls-tokens: 224 96 122;
   --cls-other: 224 138 72;
   /* Tailwind's stock values; dark replaces them (see above). */

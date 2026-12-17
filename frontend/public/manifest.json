@@ -1,7 +1,7 @@
 {
   "name": "Tnega",
   "short_name": "Tnega",
-  "description": "Tokenized stocks, ETFs and vaults across issuers and chains, with what each costs to buy at your size, and what your wallet holds.",
+  "description": "Tokenized stocks and ETFs across issuers and chains, with what each costs to buy at your size, and what your wallet holds.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

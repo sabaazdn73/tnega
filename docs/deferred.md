@@ -22,13 +22,10 @@ Contents:
 6. [Backed / xStocks API reads (E20) and what hangs on them](#6-backed--xstocks-api-reads-e20-and-what-hangs-on-them)
 7. [Phase 5: Solana](#7-phase-5-solana)
 8. [Phase 6: custom baskets](#8-phase-6-custom-baskets)
-9. [Phase 7: vaults](#9-phase-7-vaults), including Hyperliquid vault deposits
 10. [Two animations, after the web version is complete](#10-two-animations-after-the-web-version-is-complete)
 11. [MCP on our own chain reads instead of Zerion and LI.FI](#11-mcp-on-our-own-chain-reads-instead-of-zerion-and-lifi)
 12. [Jupiter: not used](#12-jupiter-not-used)
-13. [Other deferred items already recorded elsewhere in these docs](#13-other-deferred-items-already-recorded-elsewhere-in-these-docs)
-14. [Budget index: a free BSC fallback after the QuickNode trial](#14-budget-index-a-free-bsc-fallback-after-the-quicknode-trial)
-15. [Before commercial launch: written permission from DefiLlama, LI.FI (Earn data display), CoinGecko, the logo sources and any other third-party data source](#15-before-commercial-launch-written-permission)
+15. [Before commercial launch: written permission from LI.FI, the logo sources and any other third-party data source](#15-before-commercial-launch-written-permission)
 
 ---
 
@@ -443,46 +440,6 @@ report.
 
 ---
 
-## 9. Phase 7: vaults
-
-**What it is.** Phase 7's first step is read-only due diligence of vaults:
-Solana real-world-asset vaults on Kamino, GLAM and Voltr, and Hyperliquid
-vaults. Deposits, and vaults created by users, are a separate and later part.
-
-**Status.** Plan only, as of 2026-09-25. Nothing is built.
-
-**What blocks it.**
-
-- The read-only step: completion of the web version, and the owner's approval
-  of the plan.
-- Deposits and user-created vaults: the owner's own legal opinion. In the
-  owner's words: "Deposits and user-created vaults are deferred until I have a
-  legal opinion".
-
-**What unblocks it.** For the read-only step, the two approvals above. For
-deposits and user-created vaults, the owner's legal opinion.
-
-**Research done.** Plan notes are being written; the owner will add a research
-report.
-
-### Hyperliquid vault deposits
-
-**What it is.** Depositing into a Hyperliquid vault from the user's own wallet.
-The later signing path is a `vaultTransfer` L1 action, signed by the user's
-wallet; our server signs nothing.
-
-**Status.** Deferred since 2026-09-25. The read-only due diligence of
-Hyperliquid vaults comes first, and is plan only.
-
-**What blocks it.** The owner's legal opinion, as for all deposits in phase 7.
-
-**What unblocks it.** The owner's legal opinion, then an approved plan and a
-real run.
-
-**Signing details.** TO BE ADDED from the phase 7 plan.
-
----
-
 ## 10. Two animations, after the web version is complete
 
 **What it is.**
@@ -648,94 +605,9 @@ cross-venue comparison; not planned.
 
 ---
 
-## 13. Other deferred items already recorded elsewhere in these docs
-
-Each is described in full on its own page; they are listed here so this page
-is complete.
-
-| Item | Blocked by | Unblocked by | Where |
-|---|---|---|---|
-| Re-ingesting about 9,100 working BSC agents 8004scan never indexed | A large write during hackathon judging | Judging closing | [Known Limitations](limitations.md) |
-| Trust8004 as a third registry source | Deferred until judging closes | Judging closing | [Known Limitations](limitations.md) |
-| More memory for the backend instance | Standing rule against paid infrastructure changes without an explicit decision | Funding, or the failure mode worsening | [The 512Mi Memory Ceiling](memory-ceiling.md) |
-| Remaining contract test coverage | Deferred until after the deadline (2026-09-07) | Time after the deadline | [Contract Coverage Gaps](contract-coverage-gaps.md) |
-| Tnega PayBox | No settlement rail: MoonPay declined (entry 4) | A rail decision | [Future: Tnega PayBox](future-tnega-paybox.md) |
-| Perpetuals agent (Avantis on Base) | Calldata comes from Avantis's live transaction builder, and orders fill asynchronously or expire in about 15 to 30 seconds | An integration built for that shape, or a read-only positions view if wanted | [Native Agents](native-agents.md#investigated-and-not-built) |
-| Tokenized assets agent | The RWA data researched on 2026-09-02 was CoinGecko's, whose free tier's terms, on the owner's reading, do not cover this site | A data source whose terms do, or our own chain reads | [Native Agents](native-agents.md#investigated-and-not-built) |
-| Lending and borrowing agent | Needs a collateral-enablement step and a live health-factor and liquidation-risk display | Building those as one complete piece | [Native Agents](native-agents.md#investigated-and-not-built) |
-| Token Radar (trending pools), removed 2026-09-25 | GeckoTerminal's terms do not clearly allow commercial use | Our own chain reads: rank BSC pools by recent PancakeSwap v3 Swap events, read with getLogs in 5,000-block chunks by our server, which reads the BNB price on chain the same way. Built only if the owner wants the skill kept, since the Skills page leaves the navigation | [CoinGecko Removed](coingecko-removal-2026-09-25.md#geckoterminal-removed-the-same-day) |
-
----
-
-## 14. Budget index: a free BSC fallback after the QuickNode trial
-
-**What it is.** A free public BSC endpoint for the budget index
-(`backend/core/budget_index.py`) to fall back on once the QuickNode trial ends
-(30 days). The index reads AgentBudgetEscrow logs with `eth_getLogs`, back to
-budget #1's block, 120,311,961, in 4,901-block pages.
-
-**Status.** Deferred since 2026-09-26. The mechanism is built:
-`BSC_FALLBACK_RPC_URLS` (comma-separated) is tried after bloXroute and
-QuickNode, QuickNode is switched off for the process on its first 401 or 403,
-and public calls are counted in `rpc_credits` at 0 credits under
-`public:<host>`. What is deferred is the default list, which is empty.
-
-**What blocks it.** No free endpoint tested passes both required checks: the
-known-log control (an unfiltered `eth_getLogs` at block 120,311,961 must
-return at least one log) and one 4,901-block Drawn-topic page from that
-block. Measured from a local machine on 2026-09-26, one or two requests each:
-
-| Endpoint | Control at 120,311,961 | 4,901-block page | Range cap seen | Terms |
-|---|---|---|---|---|
-| bsc-rpc.publicnode.com | HTTP 403, -32602 "Archive requests require a personal token" | same | none seen at the head: a 4,901-block page at the head answered `[]` | Unclear. The PublicNode terms (publicnode.com/terms, read 2026-09-26) ban "commercial solicitation", not commercial use of the RPC |
-| bsc.drpc.org | HTTP 429, code 15 "Public endpoint rate limit" | HTTP 400, code 35 "ranges over 10000 blocks are not supported on free plan", also for 1,000 recent blocks | a 100-block unfiltered page near the head hit "max results 20000" | Unclear: the terms page is script-rendered and could not be read without a browser |
-| bsc-dataseed.bnbchain.org | -32005 "limit exceeded" | same | getLogs disabled | Excluded on function. BNB Chain's JSON-RPC docs (docs.bnbchain.org, read 2026-09-26) say "eth_getLogs is disabled on below Mainnet endpoints". The defibit and ninicoin dataseeds answer the same |
-| 1rpc.io/bnb | -32000 "header not found" | -32602 "eth_getLogs is limited to 0 - 50 blocks range" | 50 blocks | Unclear: the terms page is script-rendered |
-| bsc-mainnet.public.blastapi.io | HTTP 429, rate-limited | same | not measurable | not read |
-| bsc.meowrpc.com | "The method eth_getLogs is not supported" | HTTP 429 | not supported | not read |
-| rpc.ankr.com/bsc | "Unauthorized: You must authenticate your request with an API key" | same | needs a key | not read |
-| bsc.blockpi.network/v1/rpc/public | HTTP 521 | same | down | not read |
-| binance.llamarpc.com | connection refused | same | down | not read |
-
-**The load-balancer caveat, for any fallback added later.** A public
-endpoint is a pool of backend nodes behind one URL, and consecutive
-requests can land on different nodes. The control can reach an archive node
-while the next page reaches a pruned one, which may answer `[]` with HTTP
-200 for a range it does not hold. A control passed once per pass therefore
-proves less on a public endpoint than on a single provider. Any public
-fallback must be checked per page, not once per pass. Since 2026-09-26 the
-code does this for every URL in `BSC_FALLBACK_RPC_URLS`: its control is
-asked again on each empty page it returns, never read from the pass cache.
-That narrows the gap but does not close it, because the control and the page
-can still reach different nodes within the same second; a depth-aware probe
-as in option 2 would be closer still.
-
-**What unblocks it.** Any one of:
-
-1. A free endpoint that serves archive `eth_getLogs` at 4,901 blocks.
-   Add it to `DEFAULT_BSC_PUBLIC_FALLBACKS` after the two checks, or set it in
-   `BSC_FALLBACK_RPC_URLS` on Render.
-2. A depth-aware control. publicnode serves recent ranges, and once the
-   backlog is cleared during the trial, only recent ranges are needed. The
-   control could prove a provider at the depth of each page, not at budget
-   #1: an unfiltered `eth_getLogs` over a few blocks at the page's start
-   should return logs. One block near the head returned 208 logs on
-   2026-09-26; that nearly every BSC block carries some logs is expected
-   from its traffic but was not checked block by block, so the probe should
-   span a few blocks rather than rely on one. This changes the empty-page
-   safety rule, so it needs the owner's go-ahead. On publicnode's terms, the
-   facts are: they are unclear for this use (see the table), and the
-   owner's rule for unclear terms is to use the source, labelled, with the
-   source recorded here. That is not a finding that the terms allow it.
-3. A paid plan: QuickNode after the trial, or a keyed free tier (Ankr,
-   NodeReal, Alchemy) under a key held as a server secret.
-
----
-
 ## 15. Before commercial launch: written permission
 
-From DefiLlama, LI.FI (Earn data display), CoinGecko, the logo sources and
-any other third-party data source.
+From LI.FI, the logo sources and any other third-party data source.
 
 **Owner's decision, 2026-09-27**, in her words: "Tnega isn't commercial yet;
 it's in the proof-of-concept phase. Use every usable, helpful source now; I'll
@@ -743,14 +615,7 @@ get written permission when we move to commercial use."
 
 What that changed:
 
-- The DefiLlama removal is cancelled; `backend/adapters/defillama.py` stays.
-  DefiLlama's free API (api.llama.fi, no key) may also be used where it helps,
-  for example per-protocol TVL by token as a second source in vault due
-  diligence.
-- LI.FI Earn figures may be displayed now; the display-rights flag is
-  dropped.
-- The same applies to other useful free sources, including CoinGecko's free
-  API if something needs it.
+- Useful free sources may be used now.
 - Every figure still carries its source label, and chain reads stay the
   primary source wherever we have them.
 
@@ -761,9 +626,6 @@ phase these sources are used with a source label on every figure.
 
 | Source | Where it is used (as of 2026-09-27) | What needs permission |
 |---|---|---|
-| DefiLlama | `backend/adapters/defillama.py` (api.llama.fi/protocols); `backend/adapters/native_staking.py` (yields.llama.fi/pools, api.llama.fi/protocols); planned as a second TVL source in vault due diligence; browser reads in `frontend/src/yieldHistory.js` (yields.llama.fi/chart) and `frontend/src/tradingAgent.js` (coins.llama.fi/percentage) | DefiLlama terms 8.6, 8.7 and 8.10, as the owner named them (quote the clause text from defillama.com/terms when this entry is filed) |
-| LI.FI (Earn data display) | Vault figures from LI.FI Earn, when the vault work shows them (entry 9) | Display of Earn data |
-| CoinGecko | `backend/core/status_checks.py` and any later use; the BNB price moved to our own on-chain average on 2026-09-25 (`backend/core/bnb_usd.py`) | Re-serving or displaying its data |
 | xStocks token images | `frontend/scripts/build_logos.py` fetches the `logo` of each xStocks token from api.xstocks.fi/api/v2/public/assets once and the site serves its own copies (`frontend/public/logos/v/`); shown for an xStocks version only. This is a use of the xStocks API that entry 6 holds back for figures; it is an image, not a figure, and is covered by the decision above. | Display of the issuer's token images |
 | Wikimedia Commons company logos, and fund issuers' marks for ETFs (State Street, iShares by BlackRock, Vanguard, ProShares) | The same script, through Wikidata (P414 listing on a US exchange, P8972 icon or P154 logo), a few files matched by hand; files marked public domain or under a free licence only, each with its licence, author and trademark note in `frontend/public/logos/sources.json`, listed on the Data sources page | Commons files carry their own licences; the logos are trademarks of the companies, shown to identify them. Ask each company before commercial use of its mark. |
 | Not used: financialmodelingprep.com logos | Checked 2026-09-27 and rejected: its terms forbid displaying its data on a website without a specific agreement ("Data Display") | Not applicable |

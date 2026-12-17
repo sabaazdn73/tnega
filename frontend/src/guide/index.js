@@ -30,7 +30,6 @@ export const GUIDE_ORDER = [
   ['costs', 'costs.jsx'],
   ['trading', 'trading.jsx'],
   ['issuer-controls', 'issuerControls.jsx'],
-  ['vaults', 'vaults.jsx'],
   ['my-etfs', 'myEtfs.jsx'],
   ['dashboard', 'dashboard.jsx'],
   ['use-with-ai', 'useWithAi.jsx'],

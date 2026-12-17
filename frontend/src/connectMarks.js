@@ -1,7 +1,7 @@
 // connectMarks.js
 //
 // The clients that can point at this project's MCP server, and the marks shown
-// beside their names on the How It Works page. Data only; HowItWorksPage.jsx
+// beside their names on the Use with AI page. Data only; mcpServer.jsx
 // renders it.
 //
 // THE STANDARD, which is the one dataSources.js already holds every logo to
@@ -37,15 +37,6 @@
 // work at all. Not listed until somebody connects one end to end.
 // Claude on mobile: the custom-connectors article names the web app, Cowork
 // and Desktop, and nothing extends it to mobile.
-
-/** The extension's toolbar icon, Fendi's head filling its square (written
- *  here by extension-store/icons.py from the site's mark; the packaged
- *  icon-128.png carries the store's 16px padding and would draw smaller). It
- *  is what a reader finds in their browser toolbar. Kept in
- *  public/ so it is served from this site at a fixed path. A file in public/
- *  is served verbatim by Vite with no content hash, which is the same rule the
- *  marks below are held to. 128x128 PNG with transparency. */
-export const EXTENSION_MARK = '/extension-mark-128.png';
 
 export const MCP_CLIENTS = [
   {

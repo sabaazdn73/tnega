@@ -1,8 +1,6 @@
 // ui/detail.jsx
 //
-// The shape a vault page and a public basket page share, following the
-// layout and information order of Hyperliquid's vault pages (owner's
-// reference, ~/Desktop/Tnega-design-reference/hyperliquid-vaults/): a
+// The shape of a public basket page (owner's design reference): a
 // breadcrumb, a big name and a short address, the action buttons at the top
 // right, four stat cards, a tabbed card on the left and a chart on the right,
 // then tabbed tables along the bottom. Drawn in Tnega's own tokens only.
@@ -164,9 +162,9 @@ export function Field({ label, children, prov = null }) {
 export function provText(p) {
   if (!p) return null;
   const slot = p.slot ? `, slot ${Number(p.slot).toLocaleString('en-US')}` : '';
-  // T6 qualifies a class in words, e.g. "A (positions as recorded by the
-  // vault)": the account was read on chain, but what it states is the
-  // vault's own record.
+  // A class can be qualified in words, e.g. "A (as recorded by the issuer)":
+  // the account was read on chain, but what it states is the issuer's own
+  // record.
   const qual = String(p.class || '').match(/^A \((.+)\)$/);
   const note = p.note ? `; ${p.note}` : '';
   if (qual) return `Read on chain${slot}; ${qual[1]}${note}`;

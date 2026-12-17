@@ -33,8 +33,7 @@ import { updatePageMeta } from './seoMeta.js';
 // nothing to the download; it has no sidebar entry, and a link to it from
 // another page opens it on GitHub.
 // Keep this list and the negative patterns below in step (import.meta.glob
-// takes literals only), and backend/scripts/build_sitemap.py leaves the same
-// pages out of sitemap.xml.
+// takes literals only), and public/sitemap.xml leaves the same pages out.
 const NOT_IN_APP = new Set(['deferred.md']);
 const docModules = import.meta.glob(['../../docs/*.md', '!../../docs/deferred.md'], { eager: true, query: '?raw', import: 'default' });
 const REPO_DOCS_URL = `${GITHUB_URL}/blob/main/docs`;
@@ -469,10 +468,9 @@ export default function DocsPage({ path, navigate, onBack, isMobile }) {
 
         <div className="flex gap-8 items-start">
           {!isMobile && (
-            // 16rem rather than 14rem: several entries wrapped to two lines
-            // at 224px ("Drawable Budgets: Integration Guide", "Data
-            // Handling and Third-Party Terms"), and the extra 32px comes out
-            // of space that was empty anyway.
+            // 16rem rather than 14rem: long entries wrapped to two lines at
+            // 224px ("Tokenized Equity Measurements and Their Provenance"),
+            // and the extra 32px comes out of space that was empty anyway.
             // self-stretch is what makes the sticky child below actually
             // stick. The row is `items-start`, which sizes this aside to its
             // own content, and a sticky element cannot travel inside a parent

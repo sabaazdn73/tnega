@@ -56,8 +56,8 @@ export default function DataSourcesPage({ onBack }) {
 
         <h1 className="text-2xl font-bold mb-1">Resources</h1>
         <p className="text-sm text-muted mb-5">
-          Every external service this project uses, what each one does here, and whether it is
-          actually running. Live reachability for the ones marked as checked is tracked on{' '}
+          Every external service Tnega Finance uses, what each one does here, and whether it is
+          actually running. How fresh the cost measurements are is on{' '}
           <a href="/status" className="text-accent hover:underline">/status</a>.
         </p>
 

@@ -5,9 +5,9 @@
 // the funded one's balances, because a late RPC answer for the old address was
 // written under the chain id alone.
 //
-// Runs the real hooks (src/wallet/useEquityHoldings.js,
-// src/wallet/useHabits.js) through React's own reconciler, with mock routes
-// whose answers arrive in a chosen order, and checks, for each:
+// Runs the real hook (src/wallet/useEquityHoldings.js) through React's own
+// reconciler, with mock routes whose answers arrive in a chosen order, and
+// checks:
 //   B answers before A; A's late answer does not replace B's state, the
 //   page does not stay on "loading", and A's answer is kept for A.
 // (The browser-side token read this once also covered, useEvmHoldings.js,
@@ -27,7 +27,6 @@ const entry = `
   import React from 'react';
   import Reconciler from 'react-reconciler';
   import { useEquityHoldings } from '${src}useEquityHoldings.js';
-  import { useHabits } from '${src}useHabits.js';
 
   const host = {
     supportsMutation: true, isPrimaryRenderer: true, noTimeout: -1,
@@ -42,7 +41,7 @@ const entry = `
     getCurrentEventPriority: () => 16, detachDeletedInstance() {},
   };
   const R = Reconciler(host);
-  export { useEquityHoldings, useHabits };
+  export { useEquityHoldings };
 
   export function mount(useHook, address) {
     const out = { value: null };
@@ -72,7 +71,7 @@ function check(name, cond, detail = '') {
 const tick = () => new Promise((r) => setTimeout(r, 10));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = false;
-const { mount, useEquityHoldings, useHabits } = await import(outfile);
+const { mount, useEquityHoldings } = await import(outfile);
 
 const A = '0xAAAA000000000000000000000000000000000001';
 const B = '0xBBBB000000000000000000000000000000000002';
@@ -111,9 +110,7 @@ async function race(name, useHook, answer) {
     read(out.value.data) === 'A-data' && waits.length === 2, JSON.stringify({ d: out.value.data, n: waits.length }));
 }
 
-const habitsAnswer = Object.assign((tag) => ({ holdings: tag }), { read: (d) => d?.holdings });
 const equityAnswer = Object.assign((tag) => ({ status: 'read', stocks: [{ key: tag }] }), { read: (d) => d?.stocks?.[0]?.key });
-await race('useHabits', useHabits, habitsAnswer);
 await race('useEquityHoldings', useEquityHoldings, equityAnswer);
 
 console.log(`\n${pass} passed, ${failures.length} failed\n`);

@@ -20,9 +20,9 @@
 // individual space to a hyphen WITHOUT collapsing runs, two consecutive
 // spaces (e.g. either side of a removed em-dash) really do produce a
 // double hyphen. This has to match exactly, because the docs/*.md files
-// already contain hand-written anchor links (e.g.
-// `limitations.md#altana-passkey-session-hiring--built-and-correct-...`)
-// that depend on this exact behavior.
+// contain hand-written anchor links (e.g.
+// `stocks-and-etfs.md#details-buy-and-sell`) that depend on this exact
+// behavior.
 export function slugify(text) {
   return String(text)
     .toLowerCase()

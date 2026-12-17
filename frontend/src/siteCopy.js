@@ -20,13 +20,13 @@ import { DATA_LIVE } from './dataLive.js';
 const PREVIEW = {
   ogTitle: 'Wealth, borderless.',
   ogDescription: 'Every tokenized stock, on every chain, and what it really costs you to buy.',
-  appDescription: 'Tokenized stocks, ETFs and vaults across issuers and chains, with what each costs to buy at your size, and what your wallet holds.',
+  appDescription: 'Tokenized stocks and ETFs across issuers and chains, with what each costs to buy at your size, and what your wallet holds.',
 };
 
 const TODAY = {
   docTitle: 'Tnega: Wealth, borderless.',
   ...PREVIEW,
-  description: 'Connect your wallet to see what it holds on Hyperliquid, BNB Chain, Arbitrum and Robinhood Chain, and what its Hyperliquid trading has cost it.',
+  description: 'Connect your wallet to see the tokenized stocks and ETFs it holds on six chains, read from the chain.',
 };
 
 const LIVE = {

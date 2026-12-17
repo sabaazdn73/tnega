@@ -11,8 +11,6 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 
-// Vaults are not in the search index (T2's coverage says so), so the field
-// does not offer them.
 export const SEARCH_PLACEHOLDER = 'Search stocks and ETFs';
 
 export function searchPath(q) {

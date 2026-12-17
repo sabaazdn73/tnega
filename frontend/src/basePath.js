@@ -20,9 +20,9 @@
 //                   it, so no page had to change its links.
 //
 // OLD ADDRESSES KEEP WORKING. A finance path without the prefix (a bookmark,
-// a /sign/<id> link from the MCP server, the Chrome extension's /market and
-// /chain/hyperliquid) is moved under /finance by main.jsx before anything
-// renders, with replaceState, so Back never returns to the old form.
+// a /sign/<id> link from the MCP server) is moved under /finance by main.jsx
+// before anything renders, with replaceState, so Back never returns to the
+// old form.
 //
 // A plain module, no React, so a headless check can import it.
 
@@ -30,7 +30,7 @@ export const FINANCE_BASE = '/finance';
 
 // Files served as they are from public/, never routed: a link to one must
 // not get the prefix. A path with a file extension is a file too.
-const STATIC_PREFIXES = ['/receipts/', '/fonts/', '/logos/', '/weekly/', '/agent-hero/', '/town/', '/eval/', '/bridge/', '/notebook/', '/gauntlet/'];
+const STATIC_PREFIXES = ['/receipts/', '/fonts/', '/logos/', '/town/', '/eval/', '/bridge/', '/notebook/', '/gauntlet/', '/bim/', '/hava/', '/photography/'];
 const isStaticPath = (p) => STATIC_PREFIXES.some((s) => p.startsWith(s)) || /\.[a-z0-9]{2,5}$/i.test(p);
 
 let active = false;

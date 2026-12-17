@@ -1,16 +1,13 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Loader2 } from 'lucide-react';
-import AgentMarketplaceApp from './AgentMarketplaceApp.web.jsx';
-import AgentMarketplaceMobileApp from './AgentMarketplaceApp.mobile.jsx';
+import FinanceApp from './FinanceApp.web.jsx';
+import FinanceAppMobile from './FinanceApp.mobile.jsx';
 import StatusPage from './StatusPage.jsx';
 import SignInPage from './pages/SignInPage.jsx';
 import DataSourcesPage from './DataSourcesPage.jsx';
 import PrivacyPage from './PrivacyPage.jsx';
-import HackathonPartnersPage from './HackathonPartnersPage.jsx';
 import DocsPage from './DocsPage.jsx';
-import CanaryTestingPanel from './CanaryTestingPanel.jsx';
-import { EcosystemBoundary, EcosystemFallback, hasWebGL } from './shell/EcosystemFallback.jsx';
-import { NAV_TO_PATH, resolvePath, tabForPath, isExplorePath, isSignPath, isReceiptPath } from './routePaths.js';
+import { NAV_TO_PATH, resolvePath, tabForPath, isSignPath, isReceiptPath } from './routePaths.js';
 import { updatePageMeta } from './seoMeta.js';
 import { appPathname, stripBase } from './basePath.js';
 import { SITE_COPY } from './siteCopy.js';
@@ -31,29 +28,15 @@ const PAGE_META = {
   // index.html and the manifest at build time (siteCopy.js).
   '/': { ...SITE_COPY },
   '/stocks': { title: 'Stocks & ETFs', description: 'Tokenized stocks and ETFs from every issuer we read, on every chain, and every version of each.' },
-  '/vaults': { title: 'Vaults', description: 'Real-asset vaults, read-only: who manages each, its audits and controls, and what it holds, read on chain.' },
   '/my-etfs': { title: 'My ETFs', description: 'Baskets of up to five tokenized stocks and ETFs, with the all-in cost and the largest size their thinnest leg allows.' },
   '/dashboard': { title: 'Dashboard', description: "Your wallet's tokenized equities, their value, cost and allocation, read from the chain." },
   '/issuer-controls': { title: 'Issuer controls', description: 'Who can pause, freeze, burn or seize, and upgrade each tokenized stock and ETF we list, read on chain with the evidence for each, and who may hold it in the issuer\'s own words.' },
-  '/guide': { title: 'Read before you start', description: 'What each part of Tnega means: the stock lists and pages, how costs are measured, what is checked before a trade, issuer controls, vaults, My ETFs, the dashboard and signing.' },
+  '/guide': { title: 'Read before you start', description: 'What each part of Tnega Finance means: the stock lists and pages, how costs are measured, what is checked before a trade, issuer controls, My ETFs, the dashboard and signing.' },
   '/ai': { title: 'Use with AI', description: "Point your own assistant at Tnega's MCP server: the endpoint, the one-line install, and the tools it serves today: measurements to read, and orders it prepares for you to sign in your own wallet." },
   '/signin': { title: 'Sign in', description: 'Connect a wallet and sign one message to show the wallet is yours. No account, no password, no funds moved.' },
-  // Explore keeps its path: every shared link, the sitemap and the Chrome
-  // Web Store listing point at /market.
-  '/market': { title: 'Explore agents', description: 'Browse and hire verified AI agents and bots across BNB Chain, Ethereum, Arbitrum and Robinhood Chain, with payment held on-chain until the work is delivered.' },
-  '/my-agents': { title: 'My Agents', description: 'Track every agent job you\'ve hired through Tnega and its live, on-chain status.' },
-  '/status': { title: 'Status', description: 'Live pass/fail checks against every external service Tnega depends on.' },
+  '/status': { title: 'Status', description: 'How fresh the cost measurements are, chain by chain, and which build is answering.' },
   '/data-sources': { title: 'Data Sources', description: 'Every external data provider Tnega uses, and what each one is used for.' },
-  '/partners': { title: 'Hackathon Partners', description: 'The tracks and partners this project was built for, and how each integration works.' },
-  '/ecosystem': { title: 'Ecosystem', description: 'A visual map of every agent category on Tnega, sized by its live agent count.' },
-  // The Chrome extension's hosted privacy policy. The Web Store listing links
-  // straight here, so it needs its own title and canonical rather than the
-  // homepage's.
-  '/privacy': { title: 'Privacy', description: 'What the Tnega website and the Tnega Chrome extension read, what they send, and what they store.' },
-  // The Hyperliquid tab's own address, linked from the extension's panel.
-  // ChainViewTabs.jsx reads the path and opens that tab; routePaths.js names
-  // /chain/<view> as one of Explore's own addresses.
-  '/chain/hyperliquid': { title: 'Hyperliquid', description: 'Post-only rejection measured across the tracked Hyperliquid makers, and the coverage behind each number.' },
+  '/privacy': { title: 'Privacy', description: 'What the Tnega website reads, what it sends, and what it stores.' },
   // Every /sign/<id> takes this entry, with /sign as its canonical: the id
   // is one order for one wallet, so it is never published as the page's
   // address. The page also sets noindex, and vercel.json sends
@@ -61,10 +44,6 @@ const PAGE_META = {
   '/sign': { title: 'Sign an order', description: 'An order prepared through Tnega, shown in full and signed in your own wallet.' },
 };
 
-// Lazy-loaded: pulls in three.js/@react-three/fiber/drei (~800KB) only for
-// visitors who open /ecosystem, zero cost added to the
-// Marketplace's own default load. See EcosystemGlobePage.jsx for why.
-const EcosystemGlobePage = lazy(() => import('./EcosystemGlobePage.jsx'));
 // Lazy too: the signing page brings its own wallet config for the buy
 // chains (sign/signWagmi.js), which must not be created for any other page.
 const SignOrderPage = lazy(() => import('./sign/SignOrderPage.jsx'));
@@ -72,11 +51,8 @@ const SignOrderPage = lazy(() => import('./sign/SignOrderPage.jsx'));
 // adapter for itself (receipt/ReceiptPage.jsx).
 const ReceiptPage = lazy(() => import('./receipt/ReceiptPage.jsx'));
 
-/** No router library added for one standalone route, a plain
- * window.location.pathname check, matching this project's existing
- * preference for small hand-rolled solutions over new dependencies for a
- * single case. distinct URL either way: /ecosystem is reachable
- * directly, bookmarkable, and not mixed into any tab's state. */
+/** No router library: a plain window.location.pathname check, kept in step
+ * with the address bar through pushState and popstate. */
 function useRoute() {
   // The address is settled before anything renders (routePaths.js,
   // resolvePath): the trailing slash goes, an old path takes its new one, and
@@ -164,40 +140,20 @@ function AppRoutes({ tree }) {
   const isMobile = useIsMobile();
   const [path, navigate, search] = useRoute();
 
-  // "/" is the Dashboard for everyone (2026-09-25). A connected wallet's
-  // holdings show at its top, so there is no separate landing for a signed-in
-  // visitor any more, and no redirect to one.
-
- // per-route title/description/canonical (seoMeta.js). Docs pages
-  // are deliberately excluded here, DocsPage.jsx sets its own,
- // per-document title once it knows which doc is open.
+  // Per-route title, description and canonical (seoMeta.js). Docs pages set
+  // their own, per document, in DocsPage.jsx.
   useEffect(() => {
     if (path.startsWith('/docs')) return;
     // Every path reaching here is one of the site's pages (useRoute replaced
-    // the rest with "/"). The ones without an entry are Explore's agent pages
-    // and chain views, which take Explore's copy until the agent loads.
+    // the rest with "/").
     const bare = path.split('#')[0];
     if (isSignPath(bare)) { updatePageMeta({ ...PAGE_META['/sign'], path: '/sign' }); return; }
     if (isReceiptPath(bare)) return; // receipt/ReceiptPage.jsx sets its own
     const known = Object.prototype.hasOwnProperty.call(PAGE_META, bare);
-    const detailParent = bare.startsWith('/stocks/') ? '/stocks' : bare.startsWith('/vaults/') ? '/vaults' : bare.startsWith('/my-etfs/') ? '/my-etfs' : null;
-    const meta = known ? PAGE_META[bare] : PAGE_META[detailParent || (isExplorePath(bare) ? '/market' : '/')];
-    // Spread rather than naming each field. Listing them one by one silently
-    // drops anything added to PAGE_META later: ogTitle was added and went
-    // missing here, so the homepage kept publishing a bare "Tnega" headline
-    // while index.html's static tag said otherwise.
-    //
-    // The canonical is the page's OWN path, even when the route is not in
-    // PAGE_META. It used to fall back to "/" along with the copy, which meant
-    // every one of ~14,900 agent pages published
-    // <link rel="canonical" href="https://www.tnega.app/">: each one telling
-    // Google it was a duplicate of the homepage and should not be indexed in
-    // its own right. That is the entire long tail of this site -- the pages
-    // that would rank for an agent's name or a specific capability --
-    // volunteering to be dropped.
-    //
-    // The agent views overwrite title and description with the real agent
-    // once it has loaded; this is the floor, not the final answer.
+    const detailParent = bare.startsWith('/stocks/') ? '/stocks' : bare.startsWith('/my-etfs/') ? '/my-etfs' : null;
+    const meta = known ? PAGE_META[bare] : PAGE_META[detailParent || '/'];
+    // Spread rather than naming each field, so a field added to PAGE_META
+    // later is not silently dropped. The canonical is the page's own path.
     updatePageMeta({ ...meta, path: bare });
   }, [path]);
 
@@ -241,8 +197,7 @@ function AppRoutes({ tree }) {
     );
   }
 
-  // WHERE "BACK" GOES FROM A STANDALONE PAGE, IN ONE PLACE. The Dashboard,
-  // since 2026-09-25; it was Explore while "/" was the agent listing.
+  // Where "Back" goes from a standalone page, in one place.
   const backHome = () => navigate('/');
 
   // A Tnega Receipt (receipt/ReceiptPage.jsx): standalone, its own Solana
@@ -268,50 +223,18 @@ function AppRoutes({ tree }) {
     return <PrivacyPage onBack={backHome} />;
   }
 
-  if (path === '/partners') {
-    return <HackathonPartnersPage onBack={backHome} />;
-  }
-
   if (path === '/docs' || path.startsWith('/docs/') || path.startsWith('/docs#')) {
     return <DocsPage path={path} navigate={navigate} onBack={backHome} isMobile={isMobile} />;
   }
 
-  if (path === '/canary') {
-    return <CanaryTestingPanel onBack={backHome} />;
-  }
-
-  if (path === '/ecosystem') {
-    // No WebGL, no globe: say so instead of loading 900KB that will throw.
-    // The boundary catches whatever the check does not predict. See
-    // shell/EcosystemFallback.jsx.
-    if (!hasWebGL()) return <EcosystemFallback onBack={backHome} />;
-    return (
-      <EcosystemBoundary onBack={backHome}>
-      <Suspense fallback={
-        <div className="min-h-screen bg-page flex items-center justify-center">
-          <Loader2 size={28} className="animate-spin text-accent" />
-        </div>
-      }>
-        <EcosystemGlobePage onBack={backHome} />
-      </Suspense>
-      </EcosystemBoundary>
-    );
-  }
-
-  // Which tab a path opens: routePaths.js. Explore's agent pages
-  // (/agent/<id>, /chain-agent/...) and /chain/<view> open Explore, named
-  // explicitly; a path the site does not serve never gets this far, because
-  // useRoute has already replaced it with "/".
+  // Which tab a path opens: routePaths.js. A path the site does not serve
+  // never gets this far, because useRoute has already replaced it with "/".
   // The hash is not part of the path that names a tab: /guide#costs opens
   // the guide.
-  const initialNav = tabForPath(path.split('#')[0], search);
+  const initialNav = tabForPath(path.split('#')[0]);
   const onNavChange = (id) => navigate(NAV_TO_PATH[id] || '/');
   const query = new URLSearchParams(search).get('q') || '';
   const shellProps = {
-    onOpenEcosystem: () => navigate('/ecosystem'),
-    onOpenDataSources: () => navigate('/data-sources'),
-    onOpenPartners: () => navigate('/partners'),
-    onOpenDocs: () => navigate('/docs'),
     onNavigate: navigate,
     path,
     query,
@@ -319,11 +242,10 @@ function AppRoutes({ tree }) {
     onNavChange,
   };
 
- // Genuinely different components, not one component with responsive
-  // CSS, per the earlier design requirement (mobile is its own
-  // information architecture, not a shrunk desktop grid).
+  // Two shells, not one with responsive CSS: the phone has its own layout (a
+  // bottom bar and a menu sheet), not a shrunk desktop grid.
   return isMobile
-    ? <AgentMarketplaceMobileApp {...shellProps} />
-    : <AgentMarketplaceApp {...shellProps} />;
+    ? <FinanceAppMobile {...shellProps} />
+    : <FinanceApp {...shellProps} />;
 }
 

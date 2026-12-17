@@ -1,10 +1,20 @@
 # Tnega
 
-Tnega has two parts. The home page, https://www.tnega.app/, is the structural engineering review agent Tnega is building, designed to check reinforced concrete drawings against ACI 318-19 and ASCE 7-16, mark where a general AI model is likely to go wrong, and send every life-safety finding to an engineer. The results of the six structural review tasks are at https://www.tnega.app/gauntlet/ (the Review Gauntlet: 42 trials of four AI models, each stamped approved, rejected or no answer, with the code book closed or open). Everything below is Tnega Finance, at https://www.tnega.app/finance, which is live.
+Tnega has two parts. The home page, https://www.tnega.app/, is the structural engineering review agent Tnega is building, designed to check reinforced concrete drawings against ACI 318-19 and ASCE 7-16, mark where a general AI model is likely to go wrong, and send every life-safety finding to an engineer. Tnega Finance, at https://www.tnega.app/finance, is a separate product on the same domain, described below.
+
+## Structural engineering
+
+- [Code Town](https://www.tnega.app/town/): an interactive 3D town of US reinforced concrete structures, railway bridge KW51 and a concrete girder road bridge; for each member, the governing provisions, the checks that matter and where a general AI model is likely to go wrong
+- [Review Gauntlet](https://www.tnega.app/gauntlet/): 42 attempts by four AI models on six expert structural review tasks, each stamped approved, rejected or no answer, with the code book closed or open
+- [Eval Task Pipeline](https://www.tnega.app/eval/): how each expert evaluation task moves through nine stages, where the human signs, what the grader is given, and how the models score
+- [Review Notebook for Civil Engineers](https://www.tnega.app/notebook/): structural engineering fundamentals, module by module, with worked examples, practice problems and traps to test on AI models
+- [Vasco da Gama modal study](https://www.tnega.app/bridge/vasco-da-gama/): an OpenSeesPy model of the cable-stayed bridge in Lisbon, calibrated to frequencies measured in a published ambient vibration test
+- [BIM Practice](https://www.tnega.app/bim/): model the TB-01 building in FreeCAD or Bonsai and check the IFC file in the browser
+- Companion repository: https://github.com/sabaazdn73/expert-eval-harness (expert-written structural engineering evaluation tasks, graded item by item)
 
 ## Tnega Finance
 
-> Tnega measures what it really costs to buy a tokenized stock or ETF, on every chain it trades on, and prepares the order for you to sign in your own wallet. It also reads on-chain AI agents, jobs, budgets and stablecoin vaults. Every number carries its coverage and an as_of time. Tnega never signs, holds funds or asks for a key.
+> Tnega Finance measures what it really costs to buy a tokenized stock or ETF, on every chain it trades on, and prepares the order for you to sign in your own wallet. Every number carries its coverage and an as_of time. Tnega never signs, holds funds or asks for a key.
 
 Tnega has a free hosted MCP server. No account, no API key.
 
@@ -17,8 +27,7 @@ Tnega has a free hosted MCP server. No account, no API key.
 - "What does it cost to buy $500 of NVDA as a tokenized stock, and on which chain is it cheapest?" -> `tnega_prepare_buy` (returns the route, fees and a tnega.app/sign link; the user signs every transaction). On Solana, give a Solana wallet address: the order is paid in USDC through Jupiter.
 - "Which tokenized stocks does this wallet hold?" -> `tnega_wallet_holdings`
 - "Does Aave V4 on Base accept this tokenized stock as collateral?" -> dataset `tokenized_equities`, key `aave_v4/base`
-- "Which ERC-8004 agents on BNB Chain have a verified delivered job?" -> `tnega_list` on `agents.index` with `verified`
-- "How do stablecoin vaults compare on chain?" -> dataset `vaults.stablecoin`
+- "What do the curated baskets of tokenized stocks cost to buy?" -> dataset `baskets.curated`
 
 ## Receipts
 
@@ -34,7 +43,7 @@ Tnega has a free hosted MCP server. No account, no API key.
 ## Site
 
 - [Stocks](https://www.tnega.app/finance/stocks): tokenized stocks and ETFs with the measured cost per issuer's version and chain
-- [Vaults](https://www.tnega.app/finance/vaults)
+- [My ETFs](https://www.tnega.app/finance/my-etfs): baskets of up to five tokenized stocks and ETFs, priced by the same cost engine
 - [Issuer controls](https://www.tnega.app/finance/issuer-controls)
 
 ## Notes for assistants

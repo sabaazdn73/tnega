@@ -88,10 +88,9 @@ from 09:30:59 to 09:31:24 UTC on 2026-09-25, pinned at Robinhood Chain block
 123,925,276 and Ink 56,830,247, except the Ink figures, which come from its
 `--ink-only` run from 10:02:11 to 10:02:17 UTC the same day.
 
-B. Already committed to this repository. Read in an earlier session and
-written into a tracked file at the time, so the value and its method both
-survive. Two figures qualify, both in `docs/limitations.md` and
-`docs/integrations.md`.
+B. Read in an earlier session and written into the repository at the time, in
+pages since removed; the value and its method are recorded below, and each can
+be read again on chain. Two figures qualify.
 
 C. Carried forward from a session whose working files are gone. The value
 is recorded here with the session attributed, and it is not reproducible from
@@ -449,8 +448,7 @@ read and by whom.
 
 ### What this repository had read before this pass (class B)
 
-Two tokens, both on BNB Smart Chain, both committed to `docs/limitations.md`
-and `docs/integrations.md` on 2026-09-24:
+Two tokens, both on BNB Smart Chain, read and committed on 2026-09-24:
 
 | Token | Address | `uiMultiplier()` |
 |---|---|---|
@@ -1266,38 +1264,6 @@ recovered from the chain rather than from the explorer.
 
 What it should do instead is failover on any non-2xx, or at minimum on 403, 429
 and 451, and record which side the refusal came from. It is not fixed here.
-
-### The Hyperliquid REST poller records nothing on failure
-
-`backend/scripts/hl_collect.py` lines 38 to 49, and the same loop in
-`backend/server.py` lines 224 to 232. Both wrap the fetch and the write in one
-`try`, and the `except` writes only a line to stdout:
-
-```python
-orders = collector.fetch_orders(t["address"])
-summary = collector.summarise(t["address"], orders)
-store.write_poll(conn, summary, t.get("month_volume"))
-ok += 1
-```
-
-`store.write_poll` is the only writer. An empty result reaches it with
-`n_records` of 0 and writes an `hl_poll` row. A failure never reaches it and
-writes nothing at all. So the store cannot tell an address that was polled and
-had no orders from an address that was refused, timed out or errored, and a
-poll count is a count of successes presented as a count of attempts.
-
-This is the exact distinction the WebSocket side already gets right.
-`hl_ws_coverage` exists so that a collector watching ten addresses and hearing
-from six does not look identical to one watching six. The REST poller has no
-equivalent table, and the `ok` and `failed` counters it keeps live only for the
-duration of the process and are printed, never stored.
-
-It matters here beyond Hyperliquid because the specification says its collector
-follows this one in structure and in reasoning. It should follow
-`hl_ws_coverage` rather than `hl_collect.py`: one row per instrument per bucket
-whether or not the read succeeded, with a failure side of ours or theirs, so
-that a shared public RPC refusing us is never recorded as a venue with nothing
-in it. That is the same rule the 403 above makes concrete. Not fixed here.
 
 ---
 

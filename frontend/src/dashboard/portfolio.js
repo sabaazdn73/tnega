@@ -5,15 +5,10 @@
 // own. Every dollar figure here is a sum of rows that carry a value in that
 // answer, each with its own source; nothing is estimated, and a row without
 // a value is counted as "not valued", never as zero.
-//
-// Vaults are not in the answer: the vaults Tnega lists are on Solana, and the
-// Dashboard connects an EVM address, so vaults are "not checked" and never
-// counted in the total or the allocation.
 
 export const CLASSES = {
   stocks: { id: 'stocks', label: 'Stocks', empty: 'No stocks yet', fill: 'bg-cls-stocks', text: 'text-cls-stocks', tint: 'from-cls-stocks/15', ring: 'border-cls-stocks/35', ink: 'text-white' },
   etfs: { id: 'etfs', label: 'ETFs', empty: 'No ETFs yet', fill: 'bg-cls-etfs', text: 'text-cls-etfs', tint: 'from-cls-etfs/15', ring: 'border-cls-etfs/35', ink: 'text-white' },
-  vaults: { id: 'vaults', label: 'Vaults', empty: 'Not checked', fill: 'bg-cls-vaults', text: 'text-cls-vaults', tint: 'from-cls-vaults/15', ring: 'border-cls-vaults/40', ink: 'text-black' },
   tokens: { id: 'tokens', label: 'Tokens', empty: 'No tokens yet', fill: 'bg-cls-tokens', text: 'text-cls-tokens', tint: 'from-cls-tokens/15', ring: 'border-cls-tokens/35', ink: 'text-black' },
   untyped: { id: 'untyped', label: 'Other listed', empty: 'None', fill: 'bg-cls-other', text: 'text-cls-other', tint: 'from-cls-other/15', ring: 'border-cls-other/40', ink: 'text-black' },
 };

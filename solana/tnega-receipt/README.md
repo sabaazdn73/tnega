@@ -102,9 +102,8 @@ off chain and published. Only `active` can ever change.
 - **The address is the hash.** A receipt lives at `["receipt", content_hash]`,
   so a second receipt for the same record fails at `init`. No counter, no
   lookup table, no way to rewrite history under the same hash.
-- **A pause never blocks a revocation.** The same rule as Tnega's
-  AgentBudgetEscrow, where `pause()` can never block `reclaim`. `revoke_receipt`
-  does not read `paused`, and `test_revoke.rs` fails if it starts to.
+- **A pause never blocks a revocation.** `revoke_receipt` does not read
+  `paused`, and `test_revoke.rs` fails if it starts to.
 - **Costs are bounded.** A cost in basis points above 10,000 is rejected;
   exactly 10,000 is accepted (`<=`, not `<`).
 

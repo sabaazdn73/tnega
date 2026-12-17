@@ -1,9 +1,7 @@
 // etfs/BasketDetail.jsx
 //
-// /my-etfs/<code>: a public basket, in the same page shape as a vault
-// (owner's reference, README-vaults.md §B), with a different model:
-//   Creator in place of the leader, Followers in place of depositors, and
-//   "Buy this basket" in place of Deposit.
+// /my-etfs/<code>: a public basket (ui/detail.jsx): its creator, its
+//   followers and "Buy this basket".
 //   A basket is a static list of up to five tokens and weights. Each
 //   follower buys the tokens into their own wallet: one signature per token,
 //   plus a separate approval where a token needs one (SPEC.md C.3: legs run

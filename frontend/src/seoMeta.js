@@ -60,7 +60,7 @@ export function updatePageMeta({ title, ogTitle, docTitle, description, ogDescri
 
 /** Adds <meta name="robots" content="noindex"> while `on` is true, and takes
  *  it away again. For a page shown under an address that names nothing, such
- *  as an agent the store does not hold: the page explains itself to a
+ *  as a signing link that names no order: the page explains itself to a
  *  visitor, and search engines are told not to keep the address. Returns the
  *  cleanup, for a useEffect. */
 export function setNoIndex(on) {

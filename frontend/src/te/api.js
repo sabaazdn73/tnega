@@ -53,7 +53,7 @@
 //     all_versions to each result: every listed version of its underlying,
 //     same fields as matched_versions; the issuer controls picker asks for it)
 //     { q, computed_at, total_matches?, reason? (e.g. "empty query"),
-//       coverage: { instruments, vaults: string|null, vaults_reason? },
+//       coverage: { instruments },
 //       results: [{ kind: 'instrument', underlying, symbol, name, type,
 //                   versions, issuers: [string], chains: [string],
 //                   groups, match: 'ticker'|'name'|'symbol'|'address',
@@ -180,57 +180,6 @@
 //       engine_computed_at, source, computed_at,
 //       baskets: [BREAKDOWN without cost_at_size, plus { code, name,
 //         version, created_at, cost_bps_1k }] }
-//   GET /api/vaults?platform=&limit=&offset=   (T6, branch te-vaults; limit <= 100)
-//     { computed_at, as_of, read_only, deposits, notice, rule, order,
-//       total, count, offset, limit, partial?, missing?,
-//       vaults: [{ key, name, platform, chain, group, address, manager,
-//                  audits, assets, controls, fees, lockup,
-//                  tvl_usd, tvl_amount, tvl_symbol, tvl_slot,
-//                  tvl_source: 'computed_from_chain'|'vault_recorded',
-//                  tvl_basis, tvl_reconciliation, tvl_partial,
-//                  tvl_last_written, stale?: bool (the latest read of this
-//                  vault failed; the figures are the previous read's),
-//                  nested_in?: key of the listed vault this one sits
-//                  inside (its dollars are already in that vault's TVL),
-//                  provenance: { <field>: { class: 'A'|'D', slot?, url?,
-//                                           read_on?, source? } },
-//                  read_at,
-//                  // not served by T6 yet; rendered when present:
-//                  return_30d?: { pct, basis, from, to },
-//                  series?: { share_price: [[t_ms, v]], tvl: [[t_ms, usd]] },
-//                  age_days? }],
-//       platforms: [{ platform, platform_key, chain, group,
-//                     status: 'listed'|'none_qualifying', listed, as_of,
-//                     read_at, text, reason_class?, discovered?, slot?,
-//                     excluded?: [{ reason, count }],
-//                     named_exclusions?: [{ address, name?, reason }],
-//                     upgrade?: { text, class, slot },
-//                     evidence?, sources?, sources_read_on? }] }
-//   GET /api/vaults/{platform}/{address}   (T6)
-//     { kind, platform, platform_key, chain, group, address, program, name,
-//       token: { mint, symbol, decimals }, slots,
-//       tvl: { usd, amount, symbol, slot, source, basis, reconciliation,
-//              partial, vault_recorded?: { amount, field, slot },
-//              difference_pct? },
-//       fees, lockup: { text, class, slot, ... },
-//       manager: { text, class, slot, vault_admin?, allocation_admin?,
-//                  pending_admin? (each { kind, address, text, ... }) },
-//       assets: { text, class, slot, allocations?: [{ reserve,
-//                 lending_market, market_owner_text, target_weight,
-//                 value_tokens }] },
-//       controls: { class, slot, admin?, allocation_admin?,
-//                   global_admin?: { text }, market_owners?: [string],
-//                   pause?: { text, class },
-//                   upgrade?: { programs: [{ program, state, authority,
-//                                            last_deploy_slot, slot,
-//                                            authority_detail?: { text } }] } },
-//       audits: { text, class, url, read_on, entries?: [{ auditor,
-//                 date_as_stated, scope }], note? },
-//       powers: { class, source, read_on, rows: [[role, what]], moves },
-//       read_at, row (the list row), notice,
-//       // not served by T6 yet; rendered when present:
-//       return_30d?, series?, age_days?, depositors?: [...],
-//       activity?: [...] }
 //   GET /api/baskets/{code}?size=   (codes are lowercase with hyphens:
 //     tech-4, sp500-nasdaq100, semis, gold-silver-tbills)
 //     BREAKDOWN with cost_at_size, plus { code, name, creator,
@@ -403,10 +352,6 @@
 
 import { useEffect, useState } from 'react';
 import { HEADERS_TIMEOUT_KEY } from '../apiRetry';
-
-// The vault list takes 6 to 7 s to its first byte live (2026-09-27), too
-// close to the 8 s default; its readers wait up to 15 s.
-export const VAULT_LIST_HEADERS_MS = 15000;
 
 // A dev server started with TE_API=<origin> reads that backend instead,
 // with the fixtures off (dataLive.js, vite.config.js). Dev only: a build

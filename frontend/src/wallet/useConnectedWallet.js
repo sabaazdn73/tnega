@@ -1,8 +1,7 @@
 // useConnectedWallet.js
 //
 // The one answer to "which wallet is this visitor using". Everything that
-// needs the connected address (the headers, the notification bell, My Agents,
-// the sign-in state) reads it here rather than asking wagmi, or anything
+// needs the connected address (the headers, the sign-in state) reads it here rather than asking wagmi, or anything
 // else, for itself.
 //
 // There is one source, wagmi, for an EVM wallet the visitor already has. A

@@ -22,8 +22,7 @@ import StockPage from '../stocks/StockPage';
 // Search results in T2's shape: one row per underlying, with its issuers
 // and chains, and the versions that matched (by symbol or address), each
 // with its own key and symbol, listed or not and why. Matches that are not
-// listed at all come after, with their reason. Vaults are named as searched
-// only when the answer's coverage says so.
+// listed at all come after, with their reason.
 const stockPath = (t, key) => `/stocks/${encodeURIComponent(t)}${key ? `?v=${encodeURIComponent(key)}` : ''}`;
 
 function SearchResults({ q, data, onNavigate }) {
@@ -36,8 +35,7 @@ function SearchResults({ q, data, onNavigate }) {
         <DevTag data={data} />
       </div>
       <p className="text-[12px] text-muted mb-2">
-        Searched: stocks and ETFs{data.coverage?.vaults ? ', and vaults' : ''}.
-        {data.coverage && !data.coverage.vaults ? ' Vaults are not searched here.' : ''}
+        Searched: stocks and ETFs.
       </p>
       {hasRows(data.results) ? (
         <ul className="divide-y divide-line">

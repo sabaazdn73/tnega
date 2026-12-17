@@ -5,18 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/chain_contracts_selfcheck.mjs && node scripts/csp_hash_selfcheck.mjs && node scripts/solana_selfcheck.mjs && vite build",
+    "build": "node scripts/csp_hash_selfcheck.mjs && node scripts/solana_selfcheck.mjs && vite build",
     "preview": "vite preview",
-    "check:chains": "node scripts/chain_contracts_selfcheck.mjs",
     "check:csp": "node scripts/csp_hash_selfcheck.mjs",
     "check:solana": "node scripts/solana_selfcheck.mjs"
   },
   "dependencies": {
-    "@altananetwork/sdk": "^0.9.0",
     "@noble/curves": "1.9.7",
     "@rainbow-me/rainbowkit": "^2.1.6",
-    "@react-three/drei": "^9.122.0",
-    "@react-three/fiber": "^8.18.0",
     "@solana/wallet-adapter-base": "^0.9.28",
     "@solana/wallet-adapter-react": "^0.15.40",
     "@solana/web3.js": "^1.99.0",
@@ -26,16 +22,14 @@
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-jazzicon": "^1.0.4",
-    "three": "^0.185.1",
     "viem": "^2.55.13",
     "wagmi": "^2.12.0"
   },
   "devDependencies": {
-    "@react-three/test-renderer": "^8.2.4",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.41",
+    "react-reconciler": "^0.27.0",
     "tailwindcss": "^3.4.10",
     "vite": "^5.4.0"
   }

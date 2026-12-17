@@ -1,8 +1,8 @@
 # Privacy
 
-The full privacy notice, for the website and for the Chrome extension, is on
-the site at [tnega.app/privacy](https://www.tnega.app/privacy) (last updated
-11 October 2026 when this page was last changed). This page summarises it; where
+The full privacy notice, for the website and for the MCP server, is on the
+site at [tnega.app/finance/privacy](https://www.tnega.app/finance/privacy)
+(last updated 17 December 2026 when this page was last changed). This page summarises it; where
 the two differ, the site's notice is the one that applies.
 
 ## The website
@@ -10,7 +10,7 @@ the two differ, the site's notice is the one that applies.
 - There is no account, no email address and no password. The site sets no cookies of its own and runs no analytics or advertising script.
 - Pages are served by Vercel. Figures come from Tnega's server (`agents-marketplace-q3k4.onrender.com`, on Render behind Cloudflare). The server limits each network address to a burst of 120 requests, then two a second, keeping only the address and one number in memory.
 - Connecting a wallet uses RainbowKit and WalletConnect; WalletConnect's servers receive your IP address, and a phone wallet's connection passes through WalletConnect's relay.
-- Four routes on Tnega's server receive a connected wallet's address, always in the body of the request, never in the web address: My Agents (POST /api/my-jobs), the Hyperliquid costs read (POST /api/wallet/habits), the stock and ETF holdings read (POST /api/wallet/holdings) and the trades read (POST /api/wallet/trades), which finds the address's buys and sells on chain for the buy-in and P/L. The Dashboard calls the last three when you open it with a wallet connected. The address is not written to any database or to any log by Tnega's code; what is read is kept in the server's memory only, for up to five minutes (habits), one minute (holdings) and at most thirty minutes after the last request (trades, cleared by a timer). The trades read sends the address to each chain's RPC provider as a filter for its token transfers and in balance reads at past blocks.
+- Two routes on Tnega's server receive a connected wallet's address, always in the body of the request, never in the web address: the stock and ETF holdings read (POST /api/wallet/holdings) and the trades read (POST /api/wallet/trades), which finds the address's buys and sells on chain for the buy-in and P/L. The Dashboard calls both when you open it with a wallet connected. The address is not written to any database or to any log by Tnega's code; what is read is kept in the server's memory only, for up to one minute (holdings) and at most thirty minutes after the last request (trades, cleared by a timer). The trades read sends the address to each chain's RPC provider as a filter for its token transfers and in balance reads at past blocks.
 - What the site keeps in your browser (the theme, a sign-in signature for 24 hours, the times of recent LI.FI quotes, and the wallet libraries' own keys) is listed by name on the notice. None of it is sent to Tnega's server.
 
 ## A signing link
@@ -44,15 +44,3 @@ provider under that provider's terms, not to Tnega. Tnega's server receives only
 the tool calls the assistant makes, with their arguments (for
 `tnega_prepare_buy`, the ticker, the amount and the wallet address), and, as
 with any request, the network address the call comes from.
-
-## The Chrome extension
-
-The extension runs on app.hyperliquid.xyz and eight block explorer and registry
-sites, reads the identifier in the page's URL (on app.hyperliquid.xyz it also
-reads page text, only to decide where to place its panel), and asks Tnega's server about it.
-Practice mode computes pretend fills, fees, funding and liquidation on your
-machine and sends nothing. The notice lists every site, what is read on each,
-and what is stored.
-
-For the data the project stores and the third-party terms it works within, see
-the archived [Data handling and third-party terms](data-handling.md).

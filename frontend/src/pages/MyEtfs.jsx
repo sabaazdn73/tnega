@@ -2,7 +2,7 @@
 //
 // /my-etfs and /my-etfs/<code>: the curated baskets from GET
 // /api/baskets/curated and Build your own (etfs/BasketBuilder.jsx), or one
-// curated basket (etfs/BasketDetail.jsx) in the vault page's shape. A built
+// curated basket (etfs/BasketDetail.jsx). A built
 // basket's link opens here: /my-etfs?b=<base64url> or ?legs=T:bps,...
 // (baskets/codec.js), with ?size= optional; the builder opens filled in and
 // priced. Behind DATA_LIVE (dataLive.js).

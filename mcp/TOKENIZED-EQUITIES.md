@@ -1,5 +1,11 @@
 # tokenized_equities: one dataset, no new tools
 
+> The specification this dataset was built from, kept as written. At the time
+> the repository also held other datasets and collectors (agent registries and
+> Hyperliquid readings) and the `tnega_series` tool; those were removed on
+> 2026-12-17, so references to them below are historical. The server as it
+> is now is described in [docs/mcp-tools.md](../docs/mcp-tools.md).
+
 Spec only. Nothing here is built, and nothing here changes the site, the
 collectors or the existing API. It defines one Dataset descriptor to be
 registered in `backend/mcp_server/registry.py`, the records it serves, the

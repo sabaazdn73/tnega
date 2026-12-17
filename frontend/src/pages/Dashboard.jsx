@@ -2,9 +2,8 @@
 //
 // /dashboard: the connected wallet's holdings (wallet/WalletHome.jsx, with
 // the cards in dashboard/cards.jsx): Portfolio, Positions and Allocation,
-// then Stocks, ETFs, Vaults and Tokens, all from POST /api/wallet/holdings
-// and the vault list, then the Hyperliquid account and what its habits cost
-// from POST /api/wallet/habits. With no wallet connected: a thin banner with
+// then Stocks, ETFs and Tokens, all from POST /api/wallet/holdings, and P/L
+// from POST /api/wallet/trades. With no wallet connected: a thin banner with
 // one action, as getquin shows a signed-out visitor.
 //
 // A value history (the chart and its 1D to Max ranges), buy-in and P/L,

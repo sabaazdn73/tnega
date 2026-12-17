@@ -41,7 +41,6 @@ export default {
         // each comes from). Fills and marks, not text.
         'cls-stocks': role('cls-stocks'),
         'cls-etfs': role('cls-etfs'),
-        'cls-vaults': role('cls-vaults'),
         'cls-tokens': role('cls-tokens'),
         'cls-other': role('cls-other'),
         gray: {

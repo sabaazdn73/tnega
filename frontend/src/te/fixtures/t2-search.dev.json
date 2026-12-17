@@ -2,9 +2,7 @@
  "nvidia": {
   "q": "nvidia",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [
@@ -43,9 +41,7 @@
  "": {
   "q": "",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [],
@@ -54,9 +50,7 @@
  "0xbee6b69345f376598fe16abd5592c6f844825e66": {
   "q": "0xbee6b69345f376598fe16abd5592c6f844825e66",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [
@@ -167,9 +161,7 @@
  "nvdax": {
   "q": "NVDAx",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [
@@ -255,9 +247,7 @@
  "nvda": {
   "q": "NVDA",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [
@@ -318,9 +308,7 @@
  "xsc9qvgr1efvdfglrvsmkzv3qi45ltbjeukspmx9qeh": {
   "q": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [
@@ -369,9 +357,7 @@
  "0x02fca66c1d1afb4e2a7884261eb00f63598a7436": {
   "q": "0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
   "coverage": {
-   "instruments": "every listed token (see /api/te/summary for the definition)",
-   "vaults": null,
-   "vaults_reason": "vault index not built yet (SPEC B.5, track T6); no vault is searched"
+   "instruments": "every listed token (see /api/te/summary for the definition)"
   },
   "computed_at": "2026-09-26T21:25:13Z",
   "results": [

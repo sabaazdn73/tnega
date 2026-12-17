@@ -176,12 +176,8 @@ export const wagmiConfig = getDefaultConfig({
   storage: createStorage({ storage: tolerantLocalStorage() }),
   appName: 'Tnega',
   projectId: import.meta.env.VITE_WALLETCONNECT_PROJECT_ID,
-  // Every chain the app can switch to. bsc for hiring and Sell Your Agent,
-  // arbitrum and robinhood because AgentBudgetEscrow is deployed on both and
-  // a budget there has to be opened on that chain. Ethereum, Base and
-  // HyperEVM for the buy flow (trade/), only while it is shown (above), and
-  // each chain the Buy and Sell tabs are switched on for (all six since
-  // 2026-10-01).
+  // Every chain the app can switch to: the six chains the Buy and Sell tabs
+  // and signing links work on (trade/, sign/).
   chains: ALL_CHAINS,
   transports: {
     [bsc.id]: getBscTransport(),
@@ -189,13 +185,10 @@ export const wagmiConfig = getDefaultConfig({
     // bloXroute/Infura fallback, which is BSC-specific. Arbitrum's public
     // endpoint is the one the backend already uses; Robinhood's is the only
     // one that answers, which core/rpc.py records in full.
-    // Both get a fallback rather than a single URL. Reported live
-    // 2026-09-10: a budget opened on Arbitrum showed "Timed out while
-    // waiting for transaction to be confirmed" while the transaction had
-    // been mined and the escrow was holding the funds. The transaction was
-    // never the problem; polling the receipt on a rate-limited public
-    // endpoint was. This is the same failure, and the same fix, as the
-    // 2026-08-29 incident recorded above.
+    // Both get a fallback rather than a single URL: polling a receipt on a
+    // rate-limited public endpoint can time out after the transaction was
+    // mined. The same failure, and the same fix, as the 2026-08-29 incident
+    // recorded above.
     //
     // In-order, not ranked: the primary is always tried first and the
     // backup only sees traffic when it genuinely fails.

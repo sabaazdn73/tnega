@@ -188,8 +188,8 @@ The same page in the dark theme (the theme switch is in the header):
 
 The home page (`/`) opens with the counts, a search and shortcuts to five
 tickers, then the same ranked list, one stock's versions side by side, the
-chains read, the cost per chain at a size you choose, a My ETFs example, vaults
-and issuer controls, each linking to its page.
+chains read, the cost per chain at a size you choose, a My ETFs example and
+issuer controls, each linking to its page.
 
 On a phone, the header navigation becomes a bar at the bottom of the screen:
 

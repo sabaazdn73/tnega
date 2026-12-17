@@ -4,17 +4,10 @@
 // shared by the web shell, the mobile page foot and the mobile menu sheet,
 // so all three list the same pages in the same order.
 //
-// COLUMNS (owner, 2026-09-26). No two links share a destination.
+// COLUMNS. No two links share a destination.
 //   Product  the pages of the main navigation that are live, then Issuer
 //            controls (not in the header; reached from the home page too)
-//   Tools    Explore agents; Hyperliquid order-book readings
-//            (/chain/hyperliquid; its collector's last bucket is
-//            2026-09-19, read from /api/hyperliquid/overview on 2026-09-26,
-//            so the link says it is suspended); Chrome extension, with
-//            practice mode (the store listing: practice mode is a panel of
-//            the extension on Hyperliquid's trading pages). Hyperliquid
-//            wallet costs are on the Dashboard, so they have no link of
-//            their own.
+//   Watch    the walkthrough film, on YouTube
 //   Legal    Privacy, Data sources
 //   Status   the status page, and the social accounts (real ones only)
 // Every entry is a real link with an href, so it opens in a new tab and a
@@ -23,9 +16,7 @@
 
 import React from 'react';
 import { Github, Linkedin, Youtube } from 'lucide-react';
-import { CHROME_EXTENSION_URL } from './extensionLink';
 import { PRODUCT_NAV, EXTRA_PAGES } from './shell/productNav';
-import { weeklyLinks } from './weeklyUpdates';
 
 export const GITHUB_URL = 'https://github.com/sabaazdn73/tnega';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/saba-azadegan-2974b622a';
@@ -61,19 +52,12 @@ export const FOOTER_COLUMNS = () => [
   // The main navigation's pages, then the live pages reached from elsewhere
   // (Issuer controls, shell/productNav.js ALL_EXTRA_PAGES).
   { title: 'Product', links: [...PRODUCT_NAV, ...EXTRA_PAGES].map((i) => ({ key: i.id, label: i.label, path: i.path })) },
-  { title: 'Tools', links: [
-    { key: 'market', label: 'Explore agents', path: '/market' },
-    { key: 'hl-book', label: 'Hyperliquid order-book readings', note: 'collector suspended since 19 Sept', path: '/chain/hyperliquid' },
-    { key: 'extension', label: 'Chrome extension', note: 'with practice mode', path: CHROME_EXTENSION_URL, external: true },
+  { title: 'Watch', links: [
     // The walkthrough film (DEMO_VIDEO_URL above), in a new tab.
     { key: 'walkthrough', label: 'Walkthrough', note: 'video, on YouTube', path: DEMO_VIDEO_URL, external: true },
   ] },
-  // The weekly reports (weeklyUpdates.js). They were listed on How It Works,
-  // which is no longer routed (/how-it-works now redirects), so until this
-  // column the week 2 report showed nowhere.
-  { title: 'Progress', links: weeklyLinks() },
   { title: 'Legal', links: [
-    { key: 'privacy', label: 'Privacy', path: '/privacy#website' },
+    { key: 'privacy', label: 'Privacy', path: '/privacy' },
     { key: 'sources', label: 'Data sources', path: '/data-sources' },
   ] },
   { title: 'Status', links: [
@@ -114,7 +98,7 @@ export default function SiteLinks({
 
   return (
     <footer className={className}>
-      <div className={sheet ? 'grid grid-cols-2 gap-x-6 gap-y-6' : 'grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-8'}>
+      <div className={sheet ? 'grid grid-cols-2 gap-x-6 gap-y-6' : 'grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-8'}>
         {!sheet && (
           <div className="col-span-2 md:col-span-1">
             <span className="text-[20px] font-light tracking-[0.02em] text-fg">Tnega</span>
