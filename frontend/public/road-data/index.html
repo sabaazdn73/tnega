@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open road safety data</title>
+<meta name="description" content="Open records of bridges, road works, crashes and traffic counts for Belgium, the Netherlands and Germany, from 30 public sources, joined per bridge, road and region. Map, files and code.">
+<link rel="canonical" href="https://www.tnega.app/road-data/">
+<meta property="og:title" content="Open road safety data for Belgium, the Netherlands and Germany">
+<meta property="og:description" content="Bridges, road works, crashes and traffic counts from 30 public sources, joined per bridge, road and region. Map, files and code.">
+<meta property="og:image" content="https://www.tnega.app/road-data/map.jpg">
+<meta property="og:type" content="website">
+<style>
+@font-face{font-family:'Barlow';font-style:normal;font-display:swap;font-weight:400;src:url('/gauntlet/fonts/barlow-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-display:swap;font-weight:600;src:url('/gauntlet/fonts/barlow-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-display:swap;font-weight:600;src:url('/gauntlet/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2')}
+/* SUBJECT a public dataset of roads in three countries. AUDIENCE road safety researchers. JOB send them to the map and the files.
+   IDEA a route sheet: where the data are, what they hold, how to get there. COLOUR paper white, plot ink, the blue of motorway signs for the two ways out.
+   TYPE Barlow Condensed for the title and the numbers of the table, Barlow for text (the faces of the map itself). */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141b24;--muted:#566170;--line:#cdd4dc;--blue:#0b57a4;--soft:#eef3f8;--cond:'Barlow Condensed','Arial Narrow',sans-serif;--text:'Barlow','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1b2028;--ink:#e8edf2;--muted:#9ea9b6;--line:#3a4350;--blue:#7db8ff;--soft:#232b36}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b2028;--ink:#e8edf2;--muted:#9ea9b6;--line:#3a4350;--blue:#7db8ff;--soft:#232b36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-block:clamp(20px,4vw,48px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.back{font-size:15px;color:var(--muted)}
+h1{font:600 clamp(40px,7vw,72px)/1 var(--cond);letter-spacing:.005em;margin:18px 0 6px;text-wrap:balance}
+.where{font:600 clamp(20px,3vw,28px)/1.2 var(--cond);color:var(--muted);margin:0 0 20px}
+.lead{max-width:62ch;font-size:19px;margin:0 0 22px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 28px}
+.go a{display:inline-block;padding:12px 20px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid var(--blue)}
+.go a.main{background:var(--blue);color:var(--bg)}
+figure{margin:0 0 36px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+h2{font:600 28px/1.15 var(--cond);margin:40px 0 12px}
+p{max-width:68ch;margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--muted);font-size:15px}
+td.n{font:600 21px/1.2 var(--cond)}
+ol.ways{padding-left:22px;max-width:70ch}
+ol.ways li{margin-bottom:12px}
+pre{background:var(--soft);border-radius:6px;padding:12px 14px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:8px 0 0}
+ul{padding-left:22px;max-width:70ch}
+li{margin-bottom:6px}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">Tnega, structural engineering</a>
+<h1>Open road safety data</h1>
+<p class="where">Belgium, the Netherlands and Germany</p>
+<p class="lead">Open records of bridges, road works, crashes, traffic counts and road links from 30 public sources. The tables have the same fields in each country, and every record is joined to its bridge, its road and its region.</p>
+<div class="go">
+<a class="main" href="https://sabaazdn73.github.io/open-road-safety-data-be-nl-de/">Open the map</a>
+<a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de">Files and code on GitHub</a>
+</div>
+<figure>
+<a href="https://sabaazdn73.github.io/open-road-safety-data-be-nl-de/"><img src="/road-data/map.jpg" width="1300" height="860" alt="Map of the province of Limburg in Belgium with its bridges and a panel that lists 846 bridges, 24,459 injury crashes and 34,423 records of works"></a>
+<figcaption>The province of Limburg on the map. A region, a province or the surroundings of a point can be saved as tables.</figcaption>
+</figure>
+
+<h2>What is in it</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Records</th><th>Belgium</th><th>Netherlands</th><th>Germany</th></tr></thead>
+<tbody>
+<tr><td>Bridges, one row per bridge</td><td class="n">5,739</td><td class="n">7,029</td><td class="n">41,499</td></tr>
+<tr><td>Injury crashes with a place</td><td class="n">289,862</td><td class="n">208,503</td><td class="n">2,219,353</td></tr>
+<tr><td>Records of road works</td><td class="n">752,876</td><td class="n">9,231</td><td class="n">none</td></tr>
+<tr><td>Traffic counting places</td><td class="n">2,911</td><td class="n">4,381</td><td class="n">10,910</td></tr>
+<tr><td>Road links with modelled traffic</td><td class="n">390,889</td><td class="n">675,706</td><td class="n">3,290,486</td></tr>
+</tbody>
+</table>
+</div>
+<p>Also in the files: limit signs, pavement surface, detours, dangerous points and safety measures, where a country publishes them. Version 1.1.0, data as of 22 December 2026.</p>
+
+<h2>Why it exists</h2>
+<p>These records are open, but each body publishes its own file, in its own format and language. A study of one bridge or one road needs many of them at once. Here they are in one place, with the source and the licence of every record, so that a researcher can start from the place and not from the search for files.</p>
+
+<h2>Three ways to use it</h2>
+<ol class="ways">
+<li><a href="https://sabaazdn73.github.io/open-road-safety-data-be-nl-de/">On the map.</a> Type a town or a region, for example Limburg, Hasselt or Bayern, and save the tables of that place.</li>
+<li>By address. Every file is a Parquet file with its own address and needs no account.
+<pre>import pandas as pd
+base = "https://raw.githubusercontent.com/sabaazdn73/open-road-safety-data-be-nl-de/main/"
+bridges = pd.read_parquet(base + "clusters/bridges_BE.parquet")</pre></li>
+<li>With the script of the repository, for one region, one bridge, one road or the surroundings of a point.
+<pre>python code/extract.py --region Hasselt --out hasselt</pre></li>
+</ol>
+
+<h2>Take part</h2>
+<p>A source is missing, or a value is wrong? <a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de/issues/new/choose">Open an issue</a> with one of the two forms. <a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de/blob/main/CONTRIBUTING.md">The guide</a> says which sources fit and what a pull request holds.</p>
+
+<h2>Read before use</h2>
+<ul>
+<li>A crash near a bridge or near works is a relation in space. It is not evidence of a cause.</li>
+<li>The lists of bridges differ in coverage between the countries, and so do the scales of condition marks.</li>
+<li>Every source keeps its own licence. The repository lists the holder and the attribution line of each.</li>
+</ul>
+
+<footer>Maintained by Saba Azadegan, independent researcher. <a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de/blob/main/README.md">Full description</a>, <a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de/blob/main/DATA_LICENCES.md">sources and licences</a>, <a href="https://github.com/sabaazdn73/open-road-safety-data-be-nl-de/blob/main/CHECKS.md">checks</a>.</footer>
+</div>
+</body>
+</html>

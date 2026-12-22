@@ -137,6 +137,11 @@
       "source": "/hava",
       "destination": "/hava/",
       "permanent": false
+    },
+    {
+      "source": "/road-data",
+      "destination": "/road-data/",
+      "permanent": false
     }
   ],
   "rewrites": [

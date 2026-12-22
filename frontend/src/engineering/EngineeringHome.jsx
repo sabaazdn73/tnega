@@ -99,6 +99,8 @@ const WORK = [
     text: 'For civil engineers evaluating frontier models on structural review.' },
   { name: 'BIM practice', status: 'Live', tone: 'live', href: '/bim/', link: 'Start practising',
     text: 'A free structural BIM course with an automatic checker, so anyone can practise without paid software.' },
+  { name: 'Open road safety data', status: 'Live', tone: 'live', href: '/road-data/', link: 'Open the data', newTab: true,
+    text: 'Open records of bridges, road works, crashes and traffic counts for Belgium, the Netherlands and Germany, from 30 public sources, joined per bridge, road and region. With a map, and files on GitHub that anyone can add to.' },
   { name: 'Review agent', status: 'Open to pilots', tone: 'dev', href: LINKEDIN, link: 'Talk about a pilot', newTab: true,
     text: 'Designed to check reinforced concrete drawings against the code of record and send every life-safety finding to an engineer.' },
 ];
