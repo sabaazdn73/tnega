@@ -10,7 +10,7 @@ Tnega has two parts. The home page, https://www.tnega.app/, is the structural en
 - [Review Notebook for Civil Engineers](https://www.tnega.app/notebook/): structural engineering fundamentals, module by module, with worked examples, practice problems and traps to test on AI models
 - [Vasco da Gama modal study](https://www.tnega.app/bridge/vasco-da-gama/): an OpenSeesPy model of the cable-stayed bridge in Lisbon, calibrated to frequencies measured in a published ambient vibration test
 - [BIM Practice](https://www.tnega.app/bim/): model the TB-01 building in FreeCAD or Bonsai and check the IFC file in the browser
-- [Open road safety data](https://www.tnega.app/road-data/): open records of bridges, road works, crashes and traffic counts for Belgium, the Netherlands and Germany from 30 public sources, joined per bridge, road and region; map at https://sabaazdn73.github.io/open-road-safety-data-be-nl-de/, files and code at https://github.com/sabaazdn73/open-road-safety-data-be-nl-de
+- [Open road safety data](https://www.tnega.app/road-data/): open records of bridges, road works, crashes and traffic counts for Belgium, the Netherlands and Germany from 58 public sources, joined per bridge, road and region; map at https://sabaazdn73.github.io/open-road-safety-data-be-nl-de/, files and code at https://github.com/sabaazdn73/open-road-safety-data-be-nl-de
 - Companion repository: https://github.com/sabaazdn73/expert-eval-harness (expert-written structural engineering evaluation tasks, graded item by item)
 
 ## Tnega Finance
